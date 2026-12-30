@@ -48,6 +48,9 @@
     var max = maxStars();
     var pct = max ? Math.round(total / max * 100) : 0;
     var rank = getRank(total);
+    var score = st.score || 0;
+    var lv = Math.floor(score / 100) + 1;
+    var xpPct = score % 100;
     var allDone = LESSONS.length > 0 && LESSONS.every(function (l) { return (st.stars[l.id] || 0) >= 1; });
     var cards = ORDER.map(function (sub, i) {
       var m = window.SUBJECT_META[sub];
@@ -76,6 +79,7 @@
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
+      '<div class="xp-row"><span class="xp-lv">Lv.' + lv + '</span><div class="xp-bar"><i style="width:' + xpPct + '%"></i></div><span class="xp-num">' + score + ' XP</span></div>' +
       '<div class="toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
         '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +

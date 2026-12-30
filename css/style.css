@@ -127,6 +127,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .boss-result h2{margin:8px 0}
 .boss-result p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
 .btn-block{display:block;width:100%;margin-top:10px}
+/* ===== 自动进入下一步倒计时 ===== */
+.auto-next{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.auto-next .an-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.auto-next .an-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6cff,#ffd76e);animation:anFill 12s linear forwards}
+.auto-next.manual .an-bar i{animation-play-state:paused;opacity:.35}
+@keyframes anFill{from{width:0}to{width:100%}}
+/* ===== XP 等级条 ===== */
+.xp-row{display:flex;align-items:center;gap:10px;margin:8px 4px 0}
+.xp-lv{font-size:12px;font-weight:900;color:#ffd76e;background:rgba(255,215,110,.14);border:1px solid rgba(255,215,110,.45);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.xp-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6cff,#ffd76e);box-shadow:0 0 12px rgba(255,215,110,.5)}
+.xp-num{font-size:12px;color:var(--muted);white-space:nowrap}
+/* ===== 答错抖动 ===== */
+.q-option.wrong{animation:optShake .42s}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes bounceIn{0%{opacity:0;transform:translateY(18px) scale(.8)}60%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:none}}
 

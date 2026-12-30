@@ -138,6 +138,21 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .boss-result h2{margin:8px 0}
 .boss-result p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
 .btn-block{display:block;width:100%;margin-top:10px}
+/* ===== 自动进入下一步倒计时 ===== */
+.auto-next{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.auto-next .an-bar{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.auto-next .an-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6cff,#ffd76e);animation:anFill 12s linear forwards}
+.auto-next.manual .an-bar i{animation-play-state:paused;opacity:.35}
+@keyframes anFill{from{width:0}to{width:100%}}
+/* ===== XP 等级条 ===== */
+.xp-row{display:flex;align-items:center;gap:10px;margin:8px 4px 0}
+.xp-lv{font-size:12px;font-weight:900;color:#ffd76e;background:rgba(255,215,110,.14);border:1px solid rgba(255,215,110,.45);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.xp-bar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.xp-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6cff,#ffd76e);box-shadow:0 0 12px rgba(255,215,110,.5)}
+.xp-num{font-size:12px;color:var(--muted);white-space:nowrap}
+/* ===== 答错抖动 ===== */
+.q-option.wrong{animation:optShake .42s}
+@keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes bounceIn{0%{opacity:0;transform:translateY(18px) scale(.8)}60%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:none}}
 
@@ -3928,6 +3943,10 @@ window.Lesson = (function () {
   var cur = null;
   var st = null;
   var simDispose = null;
+  var autoNextTimer = null;
+  function clearAutoNext() {
+    if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
+  }
   var cb = {};
 
   var STEPS = [
@@ -4047,6 +4066,7 @@ window.Lesson = (function () {
           '<div class="sim-box" id="simBox"></div>' +
           '<div class="sim-tip">▶ 自动演示中 · 你一动手（拖一拖 / 点一点）它就听你的' + (p.tip ? '　·　' + p.tip : '') + '</div>' +
           (p.hook ? '<div class="mem-chip"><span class="mem-ico">⚡</span><span class="mem-t">1 秒记住</span><span class="mem-tx">' + p.hook + '</span></div>' : '') +
+          '<div class="auto-next" id="autoNext"><div class="an-bar"><i></i></div><span id="autoNextLabel">12s 后自动' + (isLast ? '开始练习' : '下一页') + '</span></div>' +
           '<div class="ls-nav">' +
             '<button class="btn" data-ls="page-prev"' + (st.pageIdx === 0 ? ' disabled' : '') + '>← 上一页</button>' +
             '<button class="btn btn-primary" data-ls="page-next">' + (isLast ? '开始练习 →' : '下一页 →') + '</button>' +
@@ -4056,6 +4076,27 @@ window.Lesson = (function () {
     var box = document.getElementById('simBox');
     simDispose = window.Sims.mount(p.sim, box, p.simOpts || {});
     if (p.hook) showHookSplash(p.hook);
+    /* 时间轴自动进入下一步：12 秒倒计时，用户一动手就转手动 */
+    var secs = 12;
+    var anLabel = document.getElementById('autoNextLabel');
+    autoNextTimer = setInterval(function () {
+      secs--;
+      if (anLabel) anLabel.textContent = secs + 's 后自动' + (isLast ? '开始练习' : '下一页');
+      if (secs <= 0) {
+        clearAutoNext();
+        var btn = app.querySelector('[data-ls="page-next"]');
+        if (btn) btn.click();
+      }
+    }, 1000);
+    if (box) box.addEventListener('pointerdown', function () {
+      clearAutoNext();
+      var an = document.getElementById('autoNext');
+      if (an) {
+        an.classList.add('manual');
+        var lb = an.querySelector('span');
+        if (lb) lb.textContent = '手动模式（点「' + (isLast ? '开始练习' : '下一页') + '」继续）';
+      }
+    }, { once: true });
   }
 
   /* ---------- 4. 练习（逐选项错因） ---------- */
@@ -4163,6 +4204,7 @@ window.Lesson = (function () {
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
+    clearAutoNext();
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -4188,6 +4230,7 @@ window.Lesson = (function () {
   function handleClick(e) {
     var t = e.target.closest('[data-ls]');
     if (!t || !cur) return;
+    clearAutoNext();
     var act = t.dataset.ls;
     var m = meta(cur.subject);
     if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
@@ -4297,6 +4340,9 @@ window.Lesson = (function () {
     var max = maxStars();
     var pct = max ? Math.round(total / max * 100) : 0;
     var rank = getRank(total);
+    var score = st.score || 0;
+    var lv = Math.floor(score / 100) + 1;
+    var xpPct = score % 100;
     var allDone = LESSONS.length > 0 && LESSONS.every(function (l) { return (st.stars[l.id] || 0) >= 1; });
     var cards = ORDER.map(function (sub, i) {
       var m = window.SUBJECT_META[sub];
@@ -4325,6 +4371,7 @@ window.Lesson = (function () {
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
+      '<div class="xp-row"><span class="xp-lv">Lv.' + lv + '</span><div class="xp-bar"><i style="width:' + xpPct + '%"></i></div><span class="xp-num">' + score + ' XP</span></div>' +
       '<div class="toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
         '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +

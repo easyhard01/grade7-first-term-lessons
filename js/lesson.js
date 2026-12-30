@@ -6,6 +6,10 @@ window.Lesson = (function () {
   var cur = null;
   var st = null;
   var simDispose = null;
+  var autoNextTimer = null;
+  function clearAutoNext() {
+    if (autoNextTimer) { clearInterval(autoNextTimer); autoNextTimer = null; }
+  }
   var cb = {};
 
   var STEPS = [
@@ -125,6 +129,7 @@ window.Lesson = (function () {
           '<div class="sim-box" id="simBox"></div>' +
           '<div class="sim-tip">▶ 自动演示中 · 你一动手（拖一拖 / 点一点）它就听你的' + (p.tip ? '　·　' + p.tip : '') + '</div>' +
           (p.hook ? '<div class="mem-chip"><span class="mem-ico">⚡</span><span class="mem-t">1 秒记住</span><span class="mem-tx">' + p.hook + '</span></div>' : '') +
+          '<div class="auto-next" id="autoNext"><div class="an-bar"><i></i></div><span id="autoNextLabel">12s 后自动' + (isLast ? '开始练习' : '下一页') + '</span></div>' +
           '<div class="ls-nav">' +
             '<button class="btn" data-ls="page-prev"' + (st.pageIdx === 0 ? ' disabled' : '') + '>← 上一页</button>' +
             '<button class="btn btn-primary" data-ls="page-next">' + (isLast ? '开始练习 →' : '下一页 →') + '</button>' +
@@ -134,6 +139,27 @@ window.Lesson = (function () {
     var box = document.getElementById('simBox');
     simDispose = window.Sims.mount(p.sim, box, p.simOpts || {});
     if (p.hook) showHookSplash(p.hook);
+    /* 时间轴自动进入下一步：12 秒倒计时，用户一动手就转手动 */
+    var secs = 12;
+    var anLabel = document.getElementById('autoNextLabel');
+    autoNextTimer = setInterval(function () {
+      secs--;
+      if (anLabel) anLabel.textContent = secs + 's 后自动' + (isLast ? '开始练习' : '下一页');
+      if (secs <= 0) {
+        clearAutoNext();
+        var btn = app.querySelector('[data-ls="page-next"]');
+        if (btn) btn.click();
+      }
+    }, 1000);
+    if (box) box.addEventListener('pointerdown', function () {
+      clearAutoNext();
+      var an = document.getElementById('autoNext');
+      if (an) {
+        an.classList.add('manual');
+        var lb = an.querySelector('span');
+        if (lb) lb.textContent = '手动模式（点「' + (isLast ? '开始练习' : '下一页') + '」继续）';
+      }
+    }, { once: true });
   }
 
   /* ---------- 4. 练习（逐选项错因） ---------- */
@@ -241,6 +267,7 @@ window.Lesson = (function () {
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
+    clearAutoNext();
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -266,6 +293,7 @@ window.Lesson = (function () {
   function handleClick(e) {
     var t = e.target.closest('[data-ls]');
     if (!t || !cur) return;
+    clearAutoNext();
     var act = t.dataset.ls;
     var m = meta(cur.subject);
     if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }

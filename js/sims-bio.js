@@ -270,7 +270,12 @@
         var endX = x0 + bw / 2 + 25 + (i % 4) * 34, endY = y - 35 + Math.floor(i / 4) * 62;
         var x = targetDark ? startX + (endX - startX) * f : startX;
         var yy = targetDark ? startY + (endY - startY) * f : startY + 8;
-        emoji(ctx, '🐜', x, yy, 18);
+        // 鼠妇：背腹扁平、身体分节，不能画成蚂蚁
+        ctx.save(); ctx.translate(x, yy); ctx.rotate(i * 0.7);
+        ctx.fillStyle = '#a99bff'; ctx.strokeStyle = '#ded8ff'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (var s = -2; s <= 2; s++) line(ctx, s * 3, -5, s * 3, 5, 'rgba(30,25,70,.7)', 1);
+        ctx.restore();
       }
       var dark = Math.round(9 * time / 10), light = 10 - dark;
       txt(ctx, '明亮 ' + light + ' 只　｜　阴暗 ' + dark + ' 只', cx, y + bh / 2 + 30, { size: 17, color: C.gold, align: 'center' });

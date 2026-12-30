@@ -142,6 +142,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* ===== 答错抖动 ===== */
 .q-option.wrong{animation:optShake .42s}
 @keyframes optShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+/* ===== 主观题自测（压轴大题） ===== */
+.subj-block{margin-top:16px;padding:14px;border-radius:16px;background:rgba(255,215,110,.06);border:1px solid rgba(255,215,110,.35)}
+.subj-block h3{font-size:15px;color:#ffd76e;margin:0 0 10px;line-height:1.5}
+.subj-item{padding:12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:10px}
+.subj-q{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:6px}
+.subj-score{color:#ffd76e;font-weight:900}
+.subj-text{font-size:14.5px;line-height:1.8;white-space:pre-line}
+.subj-input{width:100%;min-height:88px;margin:10px 0 8px;padding:10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);color:#fff;font-size:14px;line-height:1.6;resize:vertical}
+.subj-ans{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.3)}
+.subj-points ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.9;color:#c7c3f0}
+.subj-answer{margin-top:8px;font-size:13.5px;line-height:1.9;white-space:pre-line;color:#e8e6ff}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes bounceIn{0%{opacity:0;transform:translateY(18px) scale(.8)}60%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:none}}
 

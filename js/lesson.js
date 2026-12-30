@@ -201,6 +201,22 @@ window.Lesson = (function () {
     for (var i = 0; i < 3; i++) {
       starsHtml += '<span class="star ' + (i < st.stars ? 'lit' : '') + '" style="animation-delay:' + (0.25 + i * 0.3) + 's">★</span>';
     }
+    var subjHtml = '';
+    if (cur.subjective && cur.subjective.length) {
+      subjHtml = '<div class="subj-block"><h3>📝 主观题自测（压轴大题 · 对照评分要点拿满分）</h3>' +
+        cur.subjective.map(function (s, i) {
+          return '<div class="subj-item">' +
+            '<div class="subj-q"><b>大题 ' + (i + 1) + '</b>' + (s.score ? '<span class="subj-score">' + s.score + ' 分</span>' : '') + '</div>' +
+            '<div class="subj-text">' + s.q + '</div>' +
+            '<textarea class="subj-input" placeholder="先自己写一遍解答，再点下方按钮对照评分要点"></textarea>' +
+            '<button class="btn btn-sm" data-ls="subj-toggle" data-i="' + i + '">查看评分要点与参考答案</button>' +
+            '<div class="subj-ans" id="subjAns' + i + '" hidden>' +
+              (s.points && s.points.length ? '<div class="subj-points"><b>评分要点：</b><ul>' + s.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div>' : '') +
+              '<div class="subj-answer"><b>参考答案：</b>' + s.answer + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') + '</div>';
+    }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar() + stepper() +
         '<div class="result-card">' +
@@ -213,6 +229,7 @@ window.Lesson = (function () {
           '</div>' +
           '<div class="result-actions"><button class="btn btn-primary" data-ls="to-think">继续：思考与迁移 →</button></div>' +
         '</div>' +
+        subjHtml +
       '</div>';
   }
 
@@ -295,6 +312,11 @@ window.Lesson = (function () {
     if (!t || !cur) return;
     clearAutoNext();
     var act = t.dataset.ls;
+    if (act === 'subj-toggle') {
+      var sEl = document.getElementById('subjAns' + t.dataset.i);
+      if (sEl) sEl.hidden = !sEl.hidden;
+      return;
+    }
     var m = meta(cur.subject);
     if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
     if (act === 'to-pre') { st.step = 'pre'; st.preIdx = 0; st.prePick = -1; st.preDone = false; C.sfx.click(); render(); return; }

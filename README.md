@@ -1,5 +1,7 @@
 # 初一上 · 互动仿真课件
 
+🌐 **在线体验（GitHub Pages）**：<https://easyhard01.github.io/grade7-first-term-lessons/>
+
 > **看一遍就记住** —— 35 节独立互动仿真课件，覆盖初一上学期六科期末考点。
 > 纯离线单文件 HTML：手机、电脑打开即用，零依赖、无需联网、无需安装。
 

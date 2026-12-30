@@ -78,6 +78,7 @@
       '</div>' +
       '<div class="toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
+        '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button>' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
         '<button class="btn btn-sm" data-act="sound">' + (st.sound ? '🔊 音效开' : '🔇 音效关') + '</button>' +
@@ -219,7 +220,110 @@
     else if (state.screen === 'list') renderList();
     else if (state.screen === 'wrong') renderWrong();
     else if (state.screen === 'cert') renderCert();
+    else if (state.screen === 'boss') renderBoss();
     if (state.screen !== 'lesson') window.scrollTo(0, 0);
+  }
+
+  /* ---------- 期末大魔王（Boss 战：答对 -100 HP，答错掉红心，3 心用完失败） ---------- */
+  var boss = null;
+
+  function bossPool() {
+    var qs = [];
+    LESSONS.forEach(function (l) {
+      (l.quiz || []).forEach(function (q) { qs.push({ q: q, lesson: l }); });
+    });
+    for (var i = qs.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = qs[i]; qs[i] = qs[j]; qs[j] = tmp;
+    }
+    return qs;
+  }
+
+  function newBoss() {
+    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: bossPool(), over: null, fb: null, hit: 0 };
+  }
+
+  function startBoss() { boss = newBoss(); state.screen = 'boss'; render(); }
+
+  function bossAnswer(k) {
+    if (!boss || boss.over || boss.fb) return;
+    var item = boss.pool[boss.idx];
+    if (!item) return;
+    var q = item.q, right = k === q.a;
+    boss.fb = { k: k, right: right, why: (q.why && q.why[k]) || '', explain: q.explain || '' };
+    if (right) {
+      boss.hp = Math.max(0, boss.hp - 100);
+      boss.hit++;
+      if (boss.hp <= 0) boss.over = 'win';
+      try { C.sfx.correct(); C.burst(window.innerWidth / 2, 200, 26, 1); } catch (err) {}
+    } else {
+      boss.hearts--;
+      if (boss.hearts <= 0) boss.over = 'lose';
+      try { C.sfx.wrong(); } catch (err2) {}
+    }
+    render();
+  }
+
+  function bossNext() {
+    if (!boss || boss.over) return;
+    boss.fb = null;
+    boss.idx = (boss.idx + 1) % boss.pool.length;
+    render();
+  }
+
+  function renderBoss() {
+    if (!boss) boss = newBoss();
+    var item = boss.pool[boss.idx];
+    var hpPct = Math.max(0, Math.round(boss.hp / boss.max * 100));
+    var hearts = '';
+    for (var i = 0; i < 3; i++) hearts += i < boss.hearts ? '❤️' : '🖤';
+    var html = '<div class="boss-wrap">' +
+      '<div class="boss-head">' +
+        '<button class="btn btn-sm" data-act="home">← 首页</button>' +
+        '<div class="boss-title">👹 期末大魔王</div>' +
+        '<div class="boss-hearts">' + hearts + '</div>' +
+      '</div>' +
+      '<div class="boss-arena">' +
+        '<div class="boss-emoji' + (boss.fb && boss.fb.right ? ' hit' : '') + '">' +
+          (boss.over === 'win' ? '💀' : boss.over === 'lose' ? '😈' : '👹') +
+        '</div>' +
+        '<div class="boss-bar"><i style="width:' + hpPct + '%"></i></div>' +
+        '<div class="boss-hp">HP ' + boss.hp + ' / ' + boss.max + ' · 答对一题 -100</div>' +
+      '</div>';
+    if (boss.over === 'win') {
+      html += '<div class="boss-result"><div class="br-em">🏆</div><h2>大魔王被打败了！</h2>' +
+        '<p>剩余生命 ' + (boss.hearts > 0 ? new Array(boss.hearts + 1).join('❤️') : '') + '　你已经具备期末冲刺的实力！</p>' +
+        '<button class="btn btn-gold" data-act="boss">再战一次</button></div>';
+    } else if (boss.over === 'lose') {
+      html += '<div class="boss-result"><div class="br-em">💀</div><h2>被大魔王击败了</h2>' +
+        '<p>回到课程把错题再看一遍，再来挑战！</p>' +
+        '<button class="btn btn-gold" data-act="boss">重新挑战</button></div>';
+    } else if (item) {
+      var q = item.q;
+      var m = window.SUBJECT_META[item.lesson.subject] || { icon: '📘', name: '' };
+      var optsHtml = q.opts.map(function (o, k) {
+        var cls = 'boss-opt';
+        if (boss.fb) {
+          if (k === q.a) cls += ' right';
+          else if (k === boss.fb.k) cls += ' wrong';
+        }
+        return '<button class="' + cls + '" data-act="boss-opt" data-k="' + k + '">' + o + '</button>';
+      }).join('');
+      html += '<div class="boss-q">' +
+        '<div class="boss-sub">' + m.icon + ' ' + m.name + ' · ' + item.lesson.name + '</div>' +
+        '<div class="boss-qtext">' + q.q + '</div>' +
+        '<div class="boss-opts">' + optsHtml + '</div>' +
+        (boss.fb
+          ? '<div class="boss-fb ' + (boss.fb.right ? 'ok' : 'bad') + '">' +
+              (boss.fb.right ? '💥 暴击！大魔王 -100 HP' : '💔 被反击了！' + (boss.fb.why ? '　' + boss.fb.why : '')) +
+              (boss.fb.explain ? '<div class="boss-ex">' + boss.fb.explain + '</div>' : '') +
+            '</div>' +
+            '<button class="btn btn-primary btn-block" data-act="boss-next">下一招 →</button>'
+          : '') +
+      '</div>';
+    }
+    html += '</div>';
+    app.innerHTML = html;
   }
 
   /* ---------- 事件 ---------- */
@@ -235,6 +339,9 @@
     else if (act === 'wrong') { state.screen = 'wrong'; render(); }
     else if (act === 'cert') { state.screen = 'cert'; render(); }
     else if (act === 'poster') { showPoster(); }
+    else if (act === 'boss') { startBoss(); }
+    else if (act === 'boss-opt') { bossAnswer(+t.dataset.k); }
+    else if (act === 'boss-next') { bossNext(); }
     else if (act === 'sound') {
       var on = C.Store.toggleSound();
       t.textContent = on ? '🔊 音效开' : '🔇 音效关';

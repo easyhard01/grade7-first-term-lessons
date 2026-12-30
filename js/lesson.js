@@ -96,6 +96,23 @@ window.Lesson = (function () {
   }
 
   /* ---------- 3. 讲解（仿真页面） ---------- */
+  /* 1 秒记忆开场海报：进入讲解页先“一秒定住”口诀（借鉴：盯住它 1 秒就记住） */
+  function showHookSplash(hook) {
+    var el = document.createElement('div');
+    el.className = 'hook-splash';
+    el.innerHTML = '<div class="hs-ring"></div>' +
+      '<div class="hs-tag">⚡ 1 秒记忆</div>' +
+      '<div class="hs-text">' + hook + '</div>' +
+      '<div class="hs-sub">盯住它，1 秒记住 · 随后自动播放动画</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function () { if (el.parentNode) el.parentNode.removeChild(el); });
+    setTimeout(function () {
+      if (!el.parentNode) return;
+      el.classList.add('out');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 400);
+    }, 2400);
+  }
+
   function renderPage() {
     var m = meta(cur.subject), p = cur.pages[st.pageIdx];
     var isLast = st.pageIdx >= cur.pages.length - 1;
@@ -116,6 +133,7 @@ window.Lesson = (function () {
       '</div>';
     var box = document.getElementById('simBox');
     simDispose = window.Sims.mount(p.sim, box, p.simOpts || {});
+    if (p.hook) showHookSplash(p.hook);
   }
 
   /* ---------- 4. 练习（逐选项错因） ---------- */

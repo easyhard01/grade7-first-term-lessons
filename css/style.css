@@ -78,6 +78,55 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   align-items:center;justify-content:center;gap:10px;padding:16px;animation:fadeUp .25s both}
 .poster-mask canvas{width:min(86vw, 340px);height:auto;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.65)}
 .poster-tip{color:#c7c3f0;font-size:12.5px;text-align:center}
+/* ===== 1 秒记忆开场海报 ===== */
+.hook-splash{position:fixed;inset:0;z-index:93;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 40%,#1b1550,#07061a 78%);
+  animation:hsIn .3s both}
+.hook-splash.out{opacity:0;transition:opacity .35s}
+.hs-ring{position:absolute;width:min(70vw,290px);height:min(70vw,290px);border-radius:50%;
+  border:2px dashed rgba(255,215,110,.45);animation:hsSpin 7s linear infinite}
+.hs-ring::after{content:"";position:absolute;inset:22px;border-radius:50%;
+  border:4px dotted rgba(142,245,196,.35);animation:hsSpin 11s linear infinite reverse}
+.hs-tag{position:relative;font-size:14px;font-weight:900;color:#ffd76e;letter-spacing:2px;padding:5px 16px;
+  border-radius:99px;background:rgba(255,215,110,.14);border:1px solid rgba(255,215,110,.5)}
+.hs-text{position:relative;font-size:22px;font-weight:900;color:#fff;line-height:1.6;max-width:88vw;
+  text-shadow:0 0 24px rgba(255,215,110,.5);animation:hsPop .5s cubic-bezier(.2,1.6,.4,1) both}
+.hs-sub{position:relative;font-size:12.5px;color:#8a86b5}
+@keyframes hsSpin{to{transform:rotate(360deg)}}
+@keyframes hsIn{from{opacity:0}to{opacity:1}}
+@keyframes hsPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* ===== 期末大魔王 Boss 战 ===== */
+.boss-wrap{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+.boss-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.boss-title{font-weight:900;font-size:15px}
+.boss-hearts{font-size:16px;letter-spacing:2px}
+.boss-arena{position:relative;text-align:center;padding:10px 0 6px}
+.boss-emoji{font-size:76px;line-height:1;display:inline-block;animation:bossBreath 2.4s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 22px rgba(255,80,120,.6))}
+.boss-emoji.hit{animation:bossShake .45s}
+@keyframes bossBreath{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes bossShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px) rotate(-6deg)}75%{transform:translateX(10px) rotate(6deg)}}
+.boss-bar{height:16px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin:10px auto 4px;max-width:420px;border:1px solid var(--line)}
+.boss-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff4d6d,#ff9f43);
+  transition:width .35s ease;box-shadow:0 0 16px rgba(255,77,109,.7)}
+.boss-hp{font-size:12px;color:var(--muted)}
+.boss-q{margin-top:12px;padding:14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.boss-sub{font-size:12px;color:var(--muted);margin-bottom:6px}
+.boss-qtext{font-size:16px;font-weight:800;line-height:1.6;margin-bottom:10px}
+.boss-opts{display:flex;flex-direction:column;gap:8px}
+.boss-opt{padding:11px 14px;border-radius:12px;font-size:14.5px;font-weight:700;text-align:left;color:#fff;
+  background:rgba(124,108,255,.16);border:1px solid rgba(160,150,255,.4)}
+.boss-opt.right{background:rgba(61,220,151,.25);border-color:#3ddc97}
+.boss-opt.wrong{background:rgba(244,63,94,.22);border-color:#f43f5e}
+.boss-fb{margin-top:10px;font-size:13.5px;line-height:1.6;padding:10px 12px;border-radius:12px}
+.boss-fb.ok{background:rgba(61,220,151,.14);color:#8ef5c4}
+.boss-fb.bad{background:rgba(244,63,94,.14);color:#ff8ba0}
+.boss-ex{color:#c7c3f0;margin-top:4px}
+.boss-result{text-align:center;padding:20px 10px}
+.boss-result .br-em{font-size:60px}
+.boss-result h2{margin:8px 0}
+.boss-result p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.btn-block{display:block;width:100%;margin-top:10px}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes bounceIn{0%{opacity:0;transform:translateY(18px) scale(.8)}60%{opacity:1;transform:translateY(-5px) scale(1.06)}100%{transform:none}}
 

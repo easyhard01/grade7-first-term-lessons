@@ -167,6 +167,7 @@ window.Lesson = (function () {
     var m = meta(cur.subject);
     if (st.quizFinished) return renderQuizDone();
     var q = cur.quiz[st.quizIdx], L = 'ABCDEF';
+    if (q.type === 'fill') return renderFill(q, m);
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
       if (st.answered) {
@@ -193,6 +194,52 @@ window.Lesson = (function () {
           '<div class="q-options">' + opts + '</div>' + fb +
         '</div>' +
       '</div>';
+  }
+
+  /* 填空答案规范化：去空格、全角转半角、统一负号与括号、忽略大小写和“度/℃/°” */
+  function normFill(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\s　]+/g, '')
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 65248); })
+      .replace(/[－—–]/g, '-')
+      .replace(/[（]/g, '(').replace(/[）]/g, ')')
+      .replace(/，/g, ',')
+      .toLowerCase()
+      .replace(/度$|℃$|°$/g, '');
+  }
+
+  /* 填空题（天津期末填空专项）：自动判分 + 解析 + 计入星级 */
+  function renderFill(q, m) {
+    var fb = '';
+    if (st.answered) {
+      var ok = st.pick === 1;
+      fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="fb-title">' + (ok ? '🎉 答对了！' : '💡 正确答案与解析') + '</div>' +
+        '<div class="fb-exp">你的答案：<b>' + C.esc(st.fillText || '（空）') + '</b><br>正确答案：<b>' + C.esc(q.accept[0]) + '</b>' +
+        '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
+        '<div class="next-row"><button class="btn ' + (ok ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
+          (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
+    }
+    app.innerHTML =
+      '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
+        '<div class="q-card">' +
+          '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
+          '<div class="q-text"><span class="qno">填空</span>' + q.q + '</div>' +
+          '<div class="fill-row"><input class="fill-input" id="fillInput" autocomplete="off" placeholder="填答案（分数写成 3/4，负数写 -3）"' +
+            (st.answered ? ' disabled value="' + C.esc(st.fillText || '').replace(/"/g, '&quot;') + '"' : '') + '>' +
+          '<button class="btn btn-primary" data-ls="fill-check"' + (st.answered ? ' disabled' : '') + '>提交</button></div>' + fb +
+        '</div>' +
+      '</div>';
+    if (!st.answered) {
+      var inp = document.getElementById('fillInput');
+      if (inp) inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var b = app.querySelector('[data-ls="fill-check"]');
+          if (b) b.click();
+        }
+      });
+    }
   }
 
   function renderQuizDone() {
@@ -336,6 +383,24 @@ window.Lesson = (function () {
       st.pageIdx++; C.sfx.click();
       if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; }
       render(); return;
+    }
+    if (act === 'fill-check') {
+      if (st.answered) return;
+      var fq = cur.quiz[st.quizIdx];
+      var inp = document.getElementById('fillInput');
+      var raw = inp ? inp.value : '';
+      var val = normFill(raw);
+      var fok = val !== '' && (fq.accept || []).some(function (a) { return normFill(a) === val; });
+      st.answered = true; st.fillText = raw; st.pick = fok ? 1 : 0;
+      if (fok) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
+      else {
+        C.sfx.wrong();
+        C.Store.addWrong({
+          sid: cur.subject, qid: cur.id + ':' + st.quizIdx, subject: m.name, stage: cur.name,
+          q: fq.q, your: raw || '（空）', right: fq.accept[0], explain: fq.explain || ''
+        });
+      }
+      render(true); return;
     }
     if (act === 'quiz-opt') {
       if (st.answered) return;

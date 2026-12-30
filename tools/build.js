@@ -23,6 +23,7 @@ const files = [
   'js/lessons-geo.js',
   'js/lessons-polity.js',
   'js/lessons-final.js',
+  'js/lessons-fill.js',
   'js/lesson.js',
   'js/app.js'
 ];

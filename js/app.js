@@ -68,8 +68,8 @@
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
         '<p class="sub">35 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b></p>' +
         '<div class="hero-stats">' +
-          '<div class="hs"><b>41</b><span>节互动课</span></div>' +
-          '<div class="hs"><b>287</b><span>道错因练习</span></div>' +
+          '<div class="hs"><b>43</b><span>节互动课</span></div>' +
+          '<div class="hs"><b>300+</b><span>道分级练习</span></div>' +
           '<div class="hs"><b>24</b><span>道主观大题</span></div>' +
           '<div class="hs"><b>6</b><span>大科目</span></div>' +
         '</div>' +

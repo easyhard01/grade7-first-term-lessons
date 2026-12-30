@@ -11,9 +11,10 @@
     english: { name: '英语', icon: '🔤', color: '#10b981', tag: '名词 · 时态 · 介词 · 交际' },
     history: { name: '历史', icon: '🏛️', color: '#f59e0b', tag: '史前 · 夏商周 · 秦汉 · 南北朝' },
     geo: { name: '地理', icon: '🌍', color: '#06b6d4', tag: '地球 · 地图 · 大洲 · 气候' },
-    polity: { name: '道法', icon: '🌟', color: '#a855f7', tag: '少年 · 友谊 · 师长 · 生命' }
+    polity: { name: '道法', icon: '🌟', color: '#a855f7', tag: '少年 · 友谊 · 师长 · 生命' },
+    bio: { name: '生物', icon: '🧬', color: '#22c55e', tag: '细胞 · 植物 · 动物 · 微生物 · 实验' }
   };
-  var ORDER = ['math', 'chinese', 'english', 'history', 'geo', 'polity'];
+  var ORDER = ['math', 'chinese', 'english', 'history', 'geo', 'polity', 'bio'];
   var RANKS = [
     { min: 75, name: '全科王者', em: '👑' },
     { min: 50, name: '学霸预备役', em: '🏆' },
@@ -64,14 +65,14 @@
     }).join('');
     app.innerHTML =
       '<div class="hero">' +
-        '<div class="hero-tag">🔥 初一上学期 · 期末冲刺 · 六科全考点</div>' +
+        '<div class="hero-tag">🔥 初一上学期 · 期末冲刺 · 七科全考点</div>' +
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
-        '<p class="sub">35 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b></p>' +
+        '<p class="sub">53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b></p>' +
         '<div class="hero-stats">' +
-          '<div class="hs"><b>43</b><span>节互动课</span></div>' +
-          '<div class="hs"><b>300+</b><span>道分级练习</span></div>' +
-          '<div class="hs"><b>24</b><span>道主观大题</span></div>' +
-          '<div class="hs"><b>6</b><span>大科目</span></div>' +
+          '<div class="hs"><b>53</b><span>节互动课</span></div>' +
+          '<div class="hs"><b>430+</b><span>道分级练习</span></div>' +
+          '<div class="hs"><b>44</b><span>道主观大题</span></div>' +
+          '<div class="hs"><b>7</b><span>大科目</span></div>' +
         '</div>' +
       '</div>' +
       '<div class="progress-row">' +

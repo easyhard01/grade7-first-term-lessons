@@ -1232,6 +1232,8 @@
         if (!r.ok) throw new Error((d && (d.message || d.msg)) || ('HTTP ' + r.status));
         if (!d || d.ok !== true) throw new Error((d && d.msg) || '删除失败');
         C.toast('🗑 已删除「' + (name || sid) + '」的云端存档');
+        /* 同步清理云端排行榜里同名记录，避免删了学生榜单还在 */
+        if (name) fetch(cloudBase() + '/rest/v1/scores?name=eq.' + encodeURIComponent(name), { method: 'DELETE', headers: admHeaders() }).catch(function () {});
         state.classLoaded = false;
         loadClassData(function () { if (state.screen === 'class') render(); });
       });

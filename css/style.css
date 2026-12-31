@@ -1017,3 +1017,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .home-task{font-size:13px}
   .rk-btns .btn{min-height:36px}
 }
+@keyframes cmpTail{0%,100%{transform:rotate(0deg)}50%{transform:rotate(6deg)}}
+.cmp-svg .cmp-tail{animation:cmpTail 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:12% 76%}
+@media (prefers-reduced-motion: reduce){.cmp-svg .cmp-tail{animation:none!important}}

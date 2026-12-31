@@ -1033,6 +1033,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .home-task{font-size:13px}
   .rk-btns .btn{min-height:36px}
 }
+@keyframes cmpTail{0%,100%{transform:rotate(0deg)}50%{transform:rotate(6deg)}}
+.cmp-svg .cmp-tail{animation:cmpTail 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:12% 76%}
+@media (prefers-reduced-motion: reduce){.cmp-svg .cmp-tail{animation:none!important}}
 
 </style>
 </head>
@@ -7242,13 +7245,16 @@ window.Companion = (function () {
   function drawAnimal(parts, eq, o, id) {
     var a = ANIMALS[id] || ANIMALS.char_cat;
     var fur = a.fur, fur2 = a.fur2, paw = a.paw;
-    /* 尾巴（在身体后面） */
-    if (id === 'char_cat') parts.push('<path d="M132,238 C158,240 164,214 152,200 C148,196 142,198 144,204 C150,214 146,226 130,224 Z" fill="' + fur + '"/>');
-    else if (id === 'char_dog') parts.push('<path d="M132,236 C154,230 158,212 146,204 C142,202 138,206 142,210 C148,216 142,226 130,226 Z" fill="' + fur + '"/>');
-    else if (id === 'char_rabbit') parts.push('<circle cx="150" cy="244" r="13" fill="' + fur2 + '" stroke="#e4dcf5" stroke-width="2"/>');
-    else if (id === 'char_fox') parts.push('<path d="M128,242 C164,250 182,220 168,198 C158,184 138,190 142,200 C158,206 164,224 130,226 Z" fill="' + fur + '"/><path d="M158,196 C170,196 178,208 176,220 C170,210 162,206 152,206 Z" fill="' + fur2 + '"/>');
-    else if (id === 'char_bear') parts.push('<circle cx="150" cy="248" r="9" fill="' + fur + '"/>');
-    else if (id === 'char_dino') parts.push('<path d="M126,238 C164,244 184,230 180,208 C176,192 158,190 156,202 C168,208 172,224 130,226 Z" fill="' + fur + '"/><polygon points="166,196 172,184 176,200" fill="' + a.earIn + '"/><polygon points="154,192 158,180 164,192" fill="' + a.earIn + '"/>');
+    /* 尾巴（在身体后面，带轻微摆动动画） */
+    var tail = '';
+    if (id === 'char_cat') tail = '<path d="M132,238 C158,240 164,214 152,200 C148,196 142,198 144,204 C150,214 146,226 130,224 Z" fill="' + fur + '"/>';
+    else if (id === 'char_dog') tail = '<path d="M132,236 C154,230 158,212 146,204 C142,202 138,206 142,210 C148,216 142,226 130,226 Z" fill="' + fur + '"/>';
+    else if (id === 'char_rabbit') tail = '<circle cx="150" cy="244" r="13" fill="' + fur2 + '" stroke="#e4dcf5" stroke-width="2"/>';
+    else if (id === 'char_fox') tail = '<path d="M128,242 C164,250 182,220 168,198 C158,184 138,190 142,200 C158,206 164,224 130,226 Z" fill="' + fur + '"/><path d="M158,196 C170,196 178,208 176,220 C170,210 162,206 152,206 Z" fill="' + fur2 + '"/>';
+    else if (id === 'char_bear') tail = '<circle cx="150" cy="248" r="9" fill="' + fur + '"/>';
+    else if (id === 'char_panda') tail = '<circle cx="148" cy="242" r="10" fill="' + fur + '" stroke="#dcd6ee" stroke-width="2"/>';
+    else if (id === 'char_dino') tail = '<path d="M126,238 C164,244 184,230 180,208 C176,192 158,190 156,202 C168,208 172,224 130,226 Z" fill="' + fur + '"/><polygon points="166,196 172,184 176,200" fill="' + a.earIn + '"/><polygon points="154,192 158,180 164,192" fill="' + a.earIn + '"/>';
+    if (tail) parts.push('<g class="cmp-tail">' + tail + '</g>');
     /* 脚 */
     if (id === 'char_panda') {
       parts.push('<ellipse cx="82" cy="262" rx="16" ry="12" fill="' + paw + '"/><ellipse cx="118" cy="262" rx="16" ry="12" fill="' + paw + '"/>');
@@ -7267,9 +7273,8 @@ window.Companion = (function () {
     } else {
       parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="' + fur2 + '"/>');
     }
-    /* 脖子（动物也要有脖子，和身体、头自然连接） */
-    parts.push('<rect x="87" y="130" width="26" height="44" rx="12" fill="' + fur + '"/>');
-    parts.push('<rect x="94" y="140" width="12" height="28" rx="6" fill="' + fur2 + '" opacity="0.55"/>');
+    /* 短短的小脖子（只露出一点，比例自然） */
+    parts.push('<rect x="90" y="139" width="20" height="24" rx="9" fill="' + fur + '"/>');
     /* 头 */
     parts.push('<circle cx="100" cy="106" r="38" fill="' + fur + '"/>');
     if (id === 'char_cat') {
@@ -7322,6 +7327,9 @@ window.Companion = (function () {
       parts.push('<circle cx="94" cy="116" r="1.8" fill="' + a.nose + '"/><circle cx="106" cy="116" r="1.8" fill="' + a.nose + '"/><path d="M92,124 Q100,130 108,124" stroke="#2f7a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>');
       parts.push('<rect x="93" y="128" width="4" height="4" rx="1" fill="#fff"/><rect x="100" y="129" width="4" height="4" rx="1" fill="#fff"/>');
     }
+    /* 胸前蓬松绒毛：遮住脖子根，让头身衔接更自然可爱 */
+    parts.push('<ellipse cx="100" cy="160" rx="17" ry="8" fill="' + fur + '" stroke="rgba(0,0,0,.08)" stroke-width="1"/>');
+    parts.push('<ellipse cx="100" cy="161" rx="9" ry="5" fill="' + fur2 + '" opacity="0.9"/>');
     drawBlush(parts, 116, 'rgba(255,140,150,0.5)');
     /* 穿衣服（小背心，不遮住动物特征） */
     animalVest(parts, o);
@@ -9240,6 +9248,8 @@ window.Lesson = (function () {
         if (!r.ok) throw new Error((d && (d.message || d.msg)) || ('HTTP ' + r.status));
         if (!d || d.ok !== true) throw new Error((d && d.msg) || '删除失败');
         C.toast('🗑 已删除「' + (name || sid) + '」的云端存档');
+        /* 同步清理云端排行榜里同名记录，避免删了学生榜单还在 */
+        if (name) fetch(cloudBase() + '/rest/v1/scores?name=eq.' + encodeURIComponent(name), { method: 'DELETE', headers: admHeaders() }).catch(function () {});
         state.classLoaded = false;
         loadClassData(function () { if (state.screen === 'class') render(); });
       });

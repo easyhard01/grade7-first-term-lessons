@@ -868,6 +868,26 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .gate-err{min-height:18px;margin:6px 0 4px;font-size:12px;color:#ff8fa3}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @media(max-width:640px){.fun-grid{grid-template-columns:repeat(2,1fr)}.fun-card{padding:10px 8px}.fun-em{font-size:20px}}
+/* ===== 手机答题：答完自动吸底「下一题」，不滑屏也能点 ===== */
+@media (max-width:820px){
+  .q-options{gap:8px}
+  .q-text{margin-bottom:12px;line-height:1.55}
+  .quiz-head{margin-bottom:8px}
+  .q-option.dis{padding:10px 12px;font-size:14px;border-radius:13px;line-height:1.45}
+  .q-option.dis .key{width:26px;height:26px;font-size:12px;border-radius:8px}
+  .ls-steps,.item-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ls-steps::-webkit-scrollbar,.item-bar::-webkit-scrollbar{display:none}
+  .item-btn{flex:none}
+  body.ls-answered .q-feedback{margin-bottom:76px}
+  body.ls-answered .q-feedback .next-row{
+    position:fixed;left:0;right:0;bottom:0;z-index:90;margin:0;
+    display:flex;justify-content:center;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(180deg,rgba(10,8,28,0),rgba(10,8,28,.95) 45%);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  body.ls-answered .q-feedback .next-row .btn{width:100%;max-width:520px;padding:13px 16px;font-size:15.5px;border-radius:14px}
+}
 
 </style>
 </head>
@@ -6452,6 +6472,7 @@ window.Lesson = (function () {
   }
   function start(lesson, callbacks) {
     disposeSim();
+    document.body.classList.remove('ls-answered');
     cur = lesson;
     cb = callbacks || {};
     st = newState(lesson);
@@ -6771,10 +6792,24 @@ window.Lesson = (function () {
       '</div>';
   }
 
+  /* 答完题：底部吸住「下一题」，并把错因滚进屏幕，手机上不用滑屏 */
+  function syncQuizBar() {
+    var on = st.step === 'quiz' && st.answered && !st.quizFinished;
+    document.body.classList.toggle('ls-answered', !!on);
+    if (!on) return;
+    var fb = app.querySelector('.q-feedback.show');
+    if (!fb) return;
+    var r = fb.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight - 70) {
+      window.scrollTo(0, Math.max(0, window.pageYOffset + r.top - 10));
+    }
+  }
+
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
     clearAutoNext();
+    document.body.classList.remove('ls-answered');
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -6783,6 +6818,7 @@ window.Lesson = (function () {
     else if (st.step === 'think') renderThink();
     else renderSummary();
     if (!noScroll) window.scrollTo(0, 0);
+    syncQuizBar();
   }
 
   /* ---------- 事件 ---------- */
@@ -6896,7 +6932,7 @@ window.Lesson = (function () {
       return;
     }
     var m = meta(cur.subject);
-    if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
+    if (act === 'exit') { disposeSim(); document.body.classList.remove('ls-answered'); if (cb.exit) cb.exit(); return; }
     if (act === 'to-pre') { st.step = 'pre'; st.preIdx = 0; st.prePick = -1; st.preDone = false; C.sfx.click(); render(); return; }
     if (act === 'pre-opt') {
       if (st.preDone) return;

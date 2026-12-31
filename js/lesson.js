@@ -50,6 +50,7 @@ window.Lesson = (function () {
   }
   function start(lesson, callbacks) {
     disposeSim();
+    document.body.classList.remove('ls-answered');
     cur = lesson;
     cb = callbacks || {};
     st = newState(lesson);
@@ -369,10 +370,24 @@ window.Lesson = (function () {
       '</div>';
   }
 
+  /* 答完题：底部吸住「下一题」，并把错因滚进屏幕，手机上不用滑屏 */
+  function syncQuizBar() {
+    var on = st.step === 'quiz' && st.answered && !st.quizFinished;
+    document.body.classList.toggle('ls-answered', !!on);
+    if (!on) return;
+    var fb = app.querySelector('.q-feedback.show');
+    if (!fb) return;
+    var r = fb.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight - 70) {
+      window.scrollTo(0, Math.max(0, window.pageYOffset + r.top - 10));
+    }
+  }
+
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
     clearAutoNext();
+    document.body.classList.remove('ls-answered');
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -381,6 +396,7 @@ window.Lesson = (function () {
     else if (st.step === 'think') renderThink();
     else renderSummary();
     if (!noScroll) window.scrollTo(0, 0);
+    syncQuizBar();
   }
 
   /* ---------- 事件 ---------- */
@@ -494,7 +510,7 @@ window.Lesson = (function () {
       return;
     }
     var m = meta(cur.subject);
-    if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
+    if (act === 'exit') { disposeSim(); document.body.classList.remove('ls-answered'); if (cb.exit) cb.exit(); return; }
     if (act === 'to-pre') { st.step = 'pre'; st.preIdx = 0; st.prePick = -1; st.preDone = false; C.sfx.click(); render(); return; }
     if (act === 'pre-opt') {
       if (st.preDone) return;

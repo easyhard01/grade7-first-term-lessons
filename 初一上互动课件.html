@@ -6102,7 +6102,7 @@ window.Lesson = (function () {
           '<h3>🎫 我的成绩码（发给同学 / 家长群）</h3>' +
           '<div class="rk-code" id="rkCode">' + C.esc(code) + '</div>' +
           '<div class="rk-btns">' +
-            '<button class="btn btn-sm" data-act="copyCode">📋 复制成绩码</button>' +
+            '<button class="btn btn-sm" data-act="copyCode">📋 复制分享文案（发群）</button>' +
             '<button class="btn btn-sm" data-act="importOpen">📥 粘贴同学的码</button>' +
           '</div>' +
           '<div id="rkImportBox" class="rk-import" hidden>' +
@@ -6367,7 +6367,13 @@ window.Lesson = (function () {
       var nv = ((document.getElementById('rkName') || {}).value || '').trim().slice(0, 12) || '我';
       rankData.profile.name = nv; rankSave(); C.toast('昵称已保存：' + nv); render();
     }
-    else if (act === 'copyCode') { copyText(myCode()); }
+    else if (act === 'copyCode') {
+      var rc = syncMyScore();
+      var shareTxt = '【初一上期末闯关】' + rc.name + '：总 XP ' + rc.score + ' · ⭐' + rc.stars +
+        '　成绩码：' + myCode() +
+        '　同款链接：https://easyhard01.github.io/grade7-first-term-lessons/';
+      copyText(shareTxt);
+    }
     else if (act === 'importOpen') {
       var box = document.getElementById('rkImportBox');
       if (box) box.hidden = !box.hidden;

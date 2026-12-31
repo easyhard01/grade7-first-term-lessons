@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "startedAt": "2026-12-31T02:37:30.751Z",
+  "specification": {
+    "path": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+    "sha256": "073106aa112f29f18facb89d54e1419f351f088beae377d13e305b39e2cb5f82",
+    "bytes": 5870
+  },
+  "artifact": {
+    "path": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+    "sha256": "639b1a0f5f839bdff2c038f65221e6d6bf455e2ebfa64910ce1791b64f070a34",
+    "bytes": 935714
+  },
+  "stages": {
+    "browser-check": {
+      "status": "not-run",
+      "execution": "not-requested"
+    },
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "E:\\TeamBuddy\\tools\\qwen-cli\\node.exe",
+        "c:\\Users\\H362\\.trae-cn\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+        "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "073106aa112f29f18facb89d54e1419f351f088beae377d13e305b39e2cb5f82",
+          "bytes": 5870
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2286,
+      "command": [
+        "E:\\TeamBuddy\\tools\\qwen-cli\\node.exe",
+        "c:\\Users\\H362\\.trae-cn\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "explainer",
+        "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+        "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "b6da4910-a8b8-4437-b3a8-968ca64c4711",
+        "ok": true,
+        "command": "deliver",
+        "type": "explainer",
+        "input": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+        "output": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+        "explainer": {
+          "preparedSha256": "0e50c6de32004238116ce6b892d659f945592b9a3e1e0cc01348a1bd9e550494",
+          "dependencies": [
+            {
+              "kind": "diagram-spec",
+              "id": "score-flow",
+              "inline": true,
+              "sha256": "461df5a82ed8c2c04643c6d46ea3f840a4b7d71d7be0972ec863bbcfb6c5e994",
+              "bytes": 1498
+            },
+            {
+              "kind": "diagram-spec",
+              "id": "fun-wheel",
+              "inline": true,
+              "sha256": "f2e30e1e92620c7ed2e8c8b3076338c0d96aaae4470c4146b4df8335f73dfb3c",
+              "bytes": 1345
+            }
+          ]
+        },
+        "specification": {
+          "sha256": "073106aa112f29f18facb89d54e1419f351f088beae377d13e305b39e2cb5f82",
+          "bytes": 5870
+        },
+        "artifact": {
+          "sha256": "639b1a0f5f839bdff2c038f65221e6d6bf455e2ebfa64910ce1791b64f070a34",
+          "bytes": 935714
+        },
+        "validation": {
+          "checksPassed": 4,
+          "checkCount": 4,
+          "compositionProfile": "showcase",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 0
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 941,
+      "command": [
+        "E:\\TeamBuddy\\tools\\qwen-cli\\node.exe",
+        "c:\\Users\\H362\\.trae-cn\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+        "family": "explainer",
+        "artifact": {
+          "sha256": "639b1a0f5f839bdff2c038f65221e6d6bf455e2ebfa64910ce1791b64f070a34",
+          "bytes": 935714
+        },
+        "checks": [
+          {
+            "name": "explainer_structure",
+            "ok": true,
+            "details": [
+              "74 unique DOM IDs"
+            ]
+          },
+          {
+            "name": "explainer_payload_identity",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "explainer_dependencies",
+            "ok": true,
+            "details": [
+              "2 frozen dependencies"
+            ]
+          },
+          {
+            "name": "explainer_native_diagrams",
+            "ok": true,
+            "details": [
+              "score-flow: pass",
+              "fun-wheel: pass"
+            ]
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "showcase",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 0
+          },
+          "issues": [],
+          "nativeDiagrams": [
+            {
+              "id": "score-flow",
+              "receipt": {
+                "ok": true,
+                "file": "C:\\Users\\H362\\AppData\\Local\\Temp\\archify-explainer-check-ylcN5n\\child.html",
+                "artifact": {
+                  "sha256": "4e38bb7bfcf21c99881038e3ef969aadfabfb3cf62a07062a6a37b36b6506efe",
+                  "bytes": 814618
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 59.8,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 7.948717948717949,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 38,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 0,
+                    "shortEndpointSegmentCount": 0,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "mock-to-full-1",
+                      "from": "mock",
+                      "to": "full"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 7.948717948717949,
+                    "semanticTextCount": 14
+                  },
+                  "issues": []
+                }
+              }
+            },
+            {
+              "id": "fun-wheel",
+              "receipt": {
+                "ok": true,
+                "file": "C:\\Users\\H362\\AppData\\Local\\Temp\\archify-explainer-check-vJZAJf\\child.html",
+                "artifact": {
+                  "sha256": "1daeedf26cfcbe7677b4ee2cf9785131ecb7b3daced483cb0db5cfda440d95f2",
+                  "bytes": 814499
+                },
+                "checks": [
+                  {
+                    "name": "single_svg",
+                    "ok": true,
+                    "details": [
+                      "found 1 <svg> block(s)"
+                    ]
+                  },
+                  {
+                    "name": "finite_svg",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "orthogonal_arrows",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "label_route_clearance",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_crossings",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "relationship_corridors",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "container_border_runs",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "route_rhythm",
+                    "ok": true,
+                    "details": []
+                  },
+                  {
+                    "name": "legend_clearance",
+                    "ok": true,
+                    "details": []
+                  }
+                ],
+                "composition": {
+                  "schemaVersion": 1,
+                  "profile": "showcase",
+                  "status": "pass",
+                  "summary": {
+                    "errors": 0,
+                    "warnings": 0
+                  },
+                  "metrics": {
+                    "properCrossings": 0,
+                    "resolvedCrossovers": 0,
+                    "ambiguousCorridors": 0,
+                    "arrowheadCollisions": 0,
+                    "containerBorderRuns": 0,
+                    "labelRouteClearanceIssues": 0,
+                    "labelCanvasOverflowIssues": 0,
+                    "minLabelRouteClearance": 22,
+                    "desktopReadabilityIssues": 0,
+                    "viewportHeightIssues": 0,
+                    "minProjectedNodeTextPx": 8,
+                    "maxBends": 0,
+                    "routesOverSuggestedBends": 0,
+                    "maxStretch": 1,
+                    "routesOverSuggestedStretch": 0,
+                    "minSegmentPx": 8,
+                    "minInteriorSegmentPx": null,
+                    "shortSegmentCount": 3,
+                    "shortEndpointSegmentCount": 3,
+                    "shortInteriorSegmentCount": 0,
+                    "microSegmentCount": 0
+                  },
+                  "suggestedLimits": {
+                    "bendsPerRelationship": 2,
+                    "stretch": 1.35,
+                    "segmentPx": 16,
+                    "microSegmentPx": 8
+                  },
+                  "routeReview": {
+                    "crossings": [],
+                    "detours": []
+                  },
+                  "leadingSpace": {
+                    "measured": false,
+                    "reviewSuggested": false
+                  },
+                  "desktopReadability": {
+                    "budgetBasis": "legacy-930",
+                    "readerContract": "declared-wide-v1",
+                    "availableDiagramWidth": 930,
+                    "actualBudgetPx": 930,
+                    "limit": "legacy",
+                    "requestedTargetPx": null,
+                    "requestedTargetMet": null,
+                    "hardFloorPx": 6,
+                    "hardFloorMet": true,
+                    "minimumOwner": {
+                      "kind": "edge",
+                      "id": "answer-to-streak-1",
+                      "from": "answer",
+                      "to": "streak"
+                    },
+                    "minimumSourceTextPx": 8,
+                    "minimumProjectedTextPx": 8,
+                    "semanticTextCount": 13
+                  },
+                  "issues": []
+                }
+              }
+            }
+          ]
+        },
+        "diagnostics": [],
+        "provenance": "current",
+        "deliveryReceiptId": "b6da4910-a8b8-4437-b3a8-968ca64c4711"
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.finalize.json",
+    "summaryReceipt": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-12-31T02:37:36.544Z",
+  "durationMs": 5794,
+  "update": {
+    "status": "unavailable",
+    "installedVersion": null,
+    "availableVersion": null,
+    "releaseNotes": null,
+    "checkedAt": null,
+    "source": null,
+    "noticeRequired": false,
+    "noticeText": null,
+    "reason": "timeout"
+  }
+}

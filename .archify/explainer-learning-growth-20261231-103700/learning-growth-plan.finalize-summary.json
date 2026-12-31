@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "explainer",
+  "quality": "showcase",
+  "specification": {
+    "path": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+    "sha256": "073106aa112f29f18facb89d54e1419f351f088beae377d13e305b39e2cb5f82",
+    "bytes": 5870
+  },
+  "artifact": {
+    "path": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+    "sha256": "639b1a0f5f839bdff2c038f65221e6d6bf455e2ebfa64910ce1791b64f070a34",
+    "bytes": 935714
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "not-run"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.finalize.json",
+    "summaryReceipt": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5794,
+  "browserCheck": {
+    "requested": false,
+    "ran": false
+  }
+}

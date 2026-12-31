@@ -359,6 +359,7 @@ window.Lesson = (function () {
             (cur.summary || []).map(function (s, i) { return '<div class="ls-sum-item"><b>' + (i + 1) + '</b><span>' + s + '</span></div>'; }).join('') +
           '</div>' +
           '<div class="hook">' + cur.hook + '</div>' +
+          '<div class="ls-nav" style="margin-bottom:8px"><button class="btn btn-gold" data-ls="oral">🗣️ 讲给家长听（3 句话）</button></div>' +
           '<div class="ls-nav">' +
             '<button class="btn" data-ls="exit">← 返回课程列表</button>' +
             '<button class="btn" data-ls="restart">再学一遍</button>' +
@@ -448,11 +449,45 @@ window.Lesson = (function () {
     else C.sfx.star();
   }
 
+  /* 3 句话讲给家长听：用自己的话复述，检验是否真懂 */
+  function showOral() {
+    if (!cur) return;
+    var lines = [
+      '我今天学的是《' + cur.name + '》，它在' + (meta(cur.subject).name || '') + '里很重要。',
+      '记住了一个要点：' + (((cur.summary || [])[0]) || ((cur.goal || [])[0]) || ''),
+      '一句话口诀：' + (cur.hook || '')
+    ];
+    var el = document.createElement('div');
+    el.className = 'oral-mask';
+    el.innerHTML = '<div class="oral-card">' +
+      '<h3>🗣️ 讲给家长听（3 句话）</h3>' +
+      '<p class="oral-tip">把下面 3 句用自己的话讲给爸爸妈妈听，讲完点按钮领 2 星币</p>' +
+      lines.map(function (s, i) { return '<div class="oral-line"><b>' + (i + 1) + '</b><span>' + C.esc(s) + '</span></div>'; }).join('') +
+      '<div class="oral-btns"><button class="btn btn-sm btn-primary" id="oralDone">✅ 我讲完了（+2 星币）</button><button class="btn btn-sm" id="oralClose">先不讲</button></div>' +
+    '</div>';
+    document.body.appendChild(el);
+    function close() { if (el.parentNode) el.parentNode.removeChild(el); }
+    el.addEventListener('click', function (e) { if (e.target === el) close(); });
+    document.getElementById('oralClose').addEventListener('click', close);
+    document.getElementById('oralDone').addEventListener('click', function () {
+      var s = C.Store.get();
+      if (!s.oral) s.oral = {};
+      if (s.oral[cur.id] !== C.today()) {
+        s.oral[cur.id] = C.today();
+        C.Store.addCoins(2); C.Store.save();
+        C.toast('🎉 讲完啦！+2 星币');
+      } else C.toast('今天这节课已经讲过啦，换一节课再讲～');
+      try { C.confettiRain(36); } catch (e) {}
+      close();
+    });
+  }
+
   function handleClick(e) {
     var t = e.target.closest('[data-ls]');
     if (!t || !cur) return;
     clearAutoNext();
     var act = t.dataset.ls;
+    if (act === 'oral') { showOral(); return; }
     if (act === 'subj-toggle') {
       var sEl = document.getElementById('subjAns' + t.dataset.i);
       if (sEl) sEl.hidden = !sEl.hidden;

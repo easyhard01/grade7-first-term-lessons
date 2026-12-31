@@ -773,6 +773,24 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .subject-card .stars-row{margin-top:auto;padding-top:12px}
 .subject-card:hover{transform:none;border-color:var(--sc);box-shadow:0 10px 26px rgba(0,0,0,.36),0 0 0 1px var(--sc) inset}
 @media(max-width:640px){.subject-card{min-height:136px;padding:13px 12px}.hero-compact h1{font-size:23px}}
+/* 讲给家长听 / 短视频素材 / 预习微课记忆卡 */
+.oral-mask{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,6,20,.8);backdrop-filter:blur(6px)}
+.oral-card{width:100%;max-width:460px;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(40,34,96,.98),rgba(18,16,44,.98));border:1px solid rgba(255,215,110,.5);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.oral-card h3{margin:0 0 8px;font-size:18px;color:#ffd76e;text-align:center}
+.oral-tip{font-size:12px;color:var(--muted);text-align:center;line-height:1.6;margin:0 0 12px}
+.oral-line{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;line-height:1.6}
+.oral-line b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#1b1548;background:#ffd76e}
+.oral-btns{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.vid-wrap{display:flex;justify-content:center;margin:12px 0}
+.vid-wrap canvas{width:240px;max-width:70vw;height:auto;border-radius:18px;border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45);background:#0e0b29}
+.fcard{position:relative;padding:10px 4px;min-height:150px;display:flex;flex-direction:column;gap:8px}
+.fcard-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 4px}
+.fcard-list{display:flex;flex-direction:column;gap:8px}
+.fcard-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit;color:#fff}
+.fcard-item.on{border-color:#ffd76e;background:rgba(255,215,110,.14);box-shadow:0 0 18px rgba(255,215,110,.25)}
+.fcard-item .fw{font-size:15px;font-weight:900;color:#ffd76e;flex:none}
+.fcard-item .fd{font-size:12px;color:#d8d5f5;line-height:1.5}
+.fcard-hook{margin-top:4px;padding:8px 10px;border-radius:12px;font-size:12px;line-height:1.5;color:#ffe9b0;background:rgba(255,215,110,.08);border:1px dashed rgba(255,215,110,.4)}
 /* 通用玩法卡片 */
 .fun-hero{display:flex;align-items:center;gap:14px}
 .fun-flame{font-size:40px;line-height:1;animation:pulse 1.4s infinite}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b6da4910-a8b8-4437-b3a8-968ca64c4711",
+  "status": "current",
+  "command": "deliver",
+  "type": "explainer",
+  "input": "e:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\candidate.archify.md",
+  "output": "E:\\EnglishTalk\\Trae\\.archify\\explainer-learning-growth-20261231-103700\\learning-growth-plan.html",
+  "specification": {
+    "sha256": "073106aa112f29f18facb89d54e1419f351f088beae377d13e305b39e2cb5f82",
+    "bytes": 5870
+  },
+  "artifact": {
+    "sha256": "639b1a0f5f839bdff2c038f65221e6d6bf455e2ebfa64910ce1791b64f070a34",
+    "bytes": 935714
+  },
+  "explainer": {
+    "preparedSha256": "0e50c6de32004238116ce6b892d659f945592b9a3e1e0cc01348a1bd9e550494",
+    "dependencies": [
+      {
+        "kind": "diagram-spec",
+        "id": "score-flow",
+        "inline": true,
+        "sha256": "461df5a82ed8c2c04643c6d46ea3f840a4b7d71d7be0972ec863bbcfb6c5e994",
+        "bytes": 1498
+      },
+      {
+        "kind": "diagram-spec",
+        "id": "fun-wheel",
+        "inline": true,
+        "sha256": "f2e30e1e92620c7ed2e8c8b3076338c0d96aaae4470c4146b4df8335f73dfb3c",
+        "bytes": 1345
+      }
+    ]
+  }
+}

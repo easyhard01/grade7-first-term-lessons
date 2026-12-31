@@ -194,6 +194,7 @@ window.Core = (function () {
           if (d && typeof d === 'object') {
             data.stars = d.stars || {};
             data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
+            data.wrong.forEach(function (w) { if (typeof w.dueAt !== 'number') { w.st = w.st || 0; w.dueAt = Date.now(); } });
             data.score = d.score || 0;
             data.sound = d.sound !== false;
             data.items = merge(defItems(), d.items || {});
@@ -246,14 +247,37 @@ window.Core = (function () {
         if (lvInfo(data.score).lv >= 10) grantBadge('lv10');
       },
       addWrong: function (item) {
-        // 同一题去重
+        // 同一题去重；新错题当天就要重做（间隔 1/3/7 天队列）
         data.wrong = data.wrong.filter(function (w) { return !(w.sid === item.sid && w.qid === item.qid); });
+        item.st = 0; item.dueAt = Date.now();
         data.wrong.push(item);
         save();
       },
       removeWrong: function (sid, qid) {
         data.wrong = data.wrong.filter(function (w) { return !(w.sid === sid && w.qid === qid); });
         save();
+      },
+      /* ---- 错题间隔重做：今天到期的错题 ---- */
+      wrongDue: function () {
+        var now = Date.now();
+        return (data.wrong || []).filter(function (w) { return !w.dueAt || w.dueAt <= now; });
+      },
+      /* 重做结果：答对进下一阶段（3 天 → 7 天 → 掌握移除）；答错回到当天 */
+      reviewResult: function (sid, qid, ok) {
+        var w = null;
+        for (var i = 0; i < data.wrong.length; i++) if (data.wrong[i].sid === sid && data.wrong[i].qid === qid) { w = data.wrong[i]; break; }
+        if (!w) return { ok: !!ok, mastered: true, gone: true };
+        if (!ok) { w.st = 0; w.dueAt = Date.now(); save(); return { ok: false, mastered: false, st: 0, dueAt: w.dueAt }; }
+        var st = w.st || 0;
+        if (st >= 2) {
+          data.wrong = data.wrong.filter(function (x) { return !(x.sid === sid && x.qid === qid); });
+          save();
+          return { ok: true, mastered: true, st: 3, dueAt: 0 };
+        }
+        w.st = st + 1;
+        w.dueAt = Date.now() + (st === 0 ? 3 : 7) * 86400000;
+        save();
+        return { ok: true, mastered: false, st: w.st, dueAt: w.dueAt };
       },
       toggleSound: function () { data.sound = !data.sound; save(); return data.sound; },
       /* ---- 星币 / 装扮（盲盒、皮肤墙） ---- */

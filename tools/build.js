@@ -17,6 +17,7 @@ const files = [
   'js/sims-geo.js',
   'js/sims-polity.js',
   'js/sims-bio.js',
+  'js/sims-future.js',
   'js/lessons-math.js',
   'js/lessons-chinese.js',
   'js/lessons-english.js',
@@ -26,6 +27,7 @@ const files = [
   'js/lessons-final.js',
   'js/lessons-fill.js',
   'js/lessons-bio.js',
+  'js/lessons-future.js',
   'js/exams.js',
   'js/lesson.js',
   'js/app.js'

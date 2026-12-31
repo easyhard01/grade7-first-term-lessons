@@ -40,11 +40,11 @@
   /* 学期规划（版面预留）：live:true 表示已上线；以后做好哪学期，把对应 live 改成 true 并加该学期课件即可 */
   var TERMS = [
     { id: 'g7a', name: '初一上', stage: '七年级 · 上学期', live: true, plan: '有理数 · 整式加减 · 一元一次方程 · 几何初步' },
-    { id: 'g7b', name: '初一下', stage: '七年级 · 下学期', live: false, plan: '相交线与平行线 · 实数 · 平面直角坐标系 · 三角形 · 不等式' },
-    { id: 'g8a', name: '初二上', stage: '八年级 · 上学期', live: false, plan: '全等三角形 · 轴对称 · 整式乘法与因式分解 · 分式 · 二次根式' },
-    { id: 'g8b', name: '初二下', stage: '八年级 · 下学期', live: false, plan: '勾股定理 · 平行四边形 · 一次函数 · 数据的分析' },
-    { id: 'g9a', name: '初三上', stage: '九年级 · 上学期', live: false, plan: '一元二次方程 · 二次函数 · 旋转 · 圆 · 概率初步' },
-    { id: 'g9b', name: '初三下', stage: '九年级 · 下学期', live: false, plan: '反比例函数 · 相似 · 锐角三角函数 · 投影与视图 · 中考总复习' }
+    { id: 'g7b', name: '初一下', stage: '七年级 · 下学期', live: true, preview: true, plan: '相交线与平行线 · 实数 · 平面直角坐标系 · 三角形 · 不等式' },
+    { id: 'g8a', name: '初二上', stage: '八年级 · 上学期', live: true, preview: true, plan: '全等三角形 · 轴对称 · 整式乘法与因式分解 · 分式 · 二次根式' },
+    { id: 'g8b', name: '初二下', stage: '八年级 · 下学期', live: true, preview: true, plan: '勾股定理 · 平行四边形 · 一次函数 · 数据的分析' },
+    { id: 'g9a', name: '初三上', stage: '九年级 · 上学期', live: true, preview: true, plan: '一元二次方程 · 二次函数 · 旋转 · 圆 · 概率初步' },
+    { id: 'g9b', name: '初三下', stage: '九年级 · 下学期', live: true, preview: true, plan: '反比例函数 · 相似 · 锐角三角函数 · 投影与视图 · 中考总复习' }
   ];
   var state = { screen: 'home', term: 'g7a', subjectId: null };
   function curTerm() {
@@ -83,14 +83,14 @@
       var cnt = termLessons(tm.id).length;
       return '<button class="term-tab' + (act ? ' active' : '') + (tm.live ? '' : ' locked') + '" data-term="' + tm.id + '">' +
         '<b>' + tm.name + '</b>' +
-        '<span>' + (tm.live ? ('已上线 · ' + cnt + ' 课') : '规划中') + '</span>' +
+        '<span>' + (tm.live ? ((tm.preview ? '预习版 · ' : '已上线 · ') + cnt + ' 课') : '规划中') + '</span>' +
       '</button>';
     }).join('');
     var heroHtml =
       '<div class="hero hero-compact">' +
         '<div class="hero-top"><span class="hero-tag">🔥 初中三年 · ' + term.name + '</span>' + meChip + '</div>' +
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
-        '<p class="sub">' + (term.live ? '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>' : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
+        '<p class="sub">' + (term.live ? (term.preview ? '预习微课已上线，每科 1 节 · 完整互动仿真课陆续补齐' : '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>') : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
         '<div class="hero-line"><span><b>' + LESSONS.length + '</b> 节已上线</span><i>·</i><span><b>' + TERMS.length + '</b> 学期规划</span><i>·</i><span><b>7</b> 大科目</span><i>·</i><span><b>3</b> 年长期更新</span></div>' +
       '</div>' +
       '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期陆续更新</span></div>' +
@@ -159,13 +159,20 @@
     var s = C.Store.get();
     var daily = s.daily || {};
     var streak = daily.date === C.today() ? (daily.streak || 0) : (daily.streak || 0);
+    var dueN = C.Store.wrongDue().length;
+    var wrongN = (s.wrong || []).length;
+    var wk = weakSubjects()[0];
+    var wkName = wk && window.SUBJECT_META[wk.sub] ? window.SUBJECT_META[wk.sub].name : '自动';
     var fun = [
       { act: 'daily', em: '🔥', t: '每日一题', s: '连胜 ' + streak + ' 天 · 答对 +10XP' },
       { act: 'rush', em: '⚡', t: '限时抢答', s: '10 秒一题 · 越快分越高' },
-      { act: 'revive', em: '🩹', t: '错题复活赛', s: '答对就清错题 + 星币' },
+      { act: 'review', em: '🩹', t: '错题重做', s: dueN ? ('今天待重做 ' + dueN + ' 道 · 1/3/7 天') : ('今日已清 · 错题本 ' + wrongN + ' 道') },
+      { act: 'mock', em: '📝', t: '混合限时整卷', s: '20 题 15 分钟 · 可满分重刷' },
+      { act: 'train', em: '🎯', t: '薄弱专项特训', s: '当前最弱：' + wkName + ' · 针对练' },
       { act: 'goal', em: '🎯', t: '今日目标', s: '定个小目标领星币' },
       { act: 'shop', em: '🛍️', t: '盲盒商店', s: '星币 ' + (s.coins || 0) + ' · 抽头像称号' },
       { act: 'pk', em: '🧩', t: '小组 PK', s: '红蓝黄三队比总分' },
+      { act: 'video', em: '🎬', t: '短视频素材', s: '15 秒动画 · 可下载分享' },
       { act: 'parent', em: '👨‍👩‍👧', t: '家长查看', s: '进度 / 错题 / 排名' },
       { act: 'wall', em: '🏅', t: '成就皮肤墙', s: '徽章 + 装扮展示' }
     ];
@@ -217,13 +224,15 @@
   /* ---------- 错题本 ---------- */
   function renderWrong() {
     var list = C.Store.get().wrong;
+    var dueN = C.Store.wrongDue().length;
     var html;
     if (!list.length) {
       html = '<div class="empty">🎉 太棒了，错题本是空的！<br>继续学课件，保持零失误～</div>';
     } else {
-      html = '<div class="wrong-list">' + list.slice().reverse().map(function (w) {
+      html = (dueN ? '<div class="g-card" style="border-color:rgba(255,215,110,.55)"><h3>⏰ 今天有 ' + dueN + ' 道错题到期</h3><div class="rk-note">按 1 → 3 → 7 天节奏重做：连续通过 3 轮就掌握并移出错题本。</div><div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="review">开始今日重做 →</button></div></div>' : '<div class="g-card"><div class="rk-note">今天的错题已经重做完；下一批到期时会自动出现在这里。</div></div>') +
+        '<div class="wrong-list">' + list.slice().reverse().map(function (w) {
         return '<div class="wrong-item">' +
-          '<span class="wt">' + w.subject + ' · ' + w.stage + '</span>' +
+          '<span class="wt">' + C.esc(w.subject) + ' · ' + C.esc(w.stage) + ' <i style="font-style:normal;color:rgba(255,215,110,.85)">· ' + reviewBadgeText(w) + '</i></span>' +
           '<div class="wq">' + w.q + '</div>' +
           '<div class="wa">你的答案：<span class="you">' + C.esc(w.your) + '</span>　正确答案：<b>' + C.esc(w.right) + '</b><br>💡 ' + C.esc(w.explain) + '</div>' +
         '</div>';
@@ -255,12 +264,25 @@
       '</div>';
   }
 
-  /* ---------- 分享成绩卡 ---------- */
+  /* ---------- 分享成绩卡（带二维码与链接） ---------- */
+  var PAGE_URL = 'https://easyhard01.github.io/grade7-first-term-lessons/';
+  var QR_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANwAAADcAQMAAAAhlF3CAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAB7UlEQVRYhdWYy5GEMAxERfngo0MgFGeGmcwIhRA4cqDQdktmZ2ZrA5BdRfF5HBButSWLDDWScmyS94bThCOd0vjsiggPfPK8XXkH0BU3eNhwmmLCque84a5dBaeieK8hwFdgqLovSbdFypZ0bAjhMMY1u4biQtMQXrg5M2ehnP4ILBD0/MSTBVG9OvxO3kHg2wJXh6rnP/4YBDKUc+axitQ7H0LHucq+RIQY+Pbqf3trelTmJ2TVf/xY8M765fFZVzqPRISFa2eVt8cDYFXiJMWDsJobVpPcxrvVQFm7RIT49kn3evmlDSSARTYclDrhLrnH2yT5cIEFg4newlBmGuOaD8rpQ0PBoCo11HOTtQl/uB6yjAgnGCNFY8aonCCVsrcrIKSGuNqjUvFwqmRYzbMihYOwGg/lkvrComM2frhrjgWLdWpYQ1FmmYbo8V1D4WAyUD0omxlW478CiwYPGuNmaYrewZo2peLdGMNBUz2Lwn4plqpmLqPB2tsgxsj6lnFCQ723jwX7UG6WcEWChpSFi7WY4eDTl5naUWZhDrx9v2U46N2yuDEyTvU4PzasIsH3vkm3StdQz+yQkCW4PKGwN54/QhkLqrumnlZmNTPQkFAeq2F9S49nqatBoedn9+0Fxmhqf29TjAOHGj8Q8pj5YN98mAAAAABJRU5ErkJggg==';
+  function rrBox(c, x0, y0, w, h, r) {
+    c.beginPath();
+    c.moveTo(x0 + r, y0);
+    c.lineTo(x0 + w - r, y0); c.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r);
+    c.lineTo(x0 + w, y0 + h - r); c.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h);
+    c.lineTo(x0 + r, y0 + h); c.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r);
+    c.lineTo(x0, y0 + r); c.quadraticCurveTo(x0, y0, x0 + r, y0);
+    c.closePath();
+  }
   function showPoster() {
     var st = C.Store.get();
     var total = C.Store.totalStars();
     var rank = getRank(total);
-    var done = termLessons().filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
+    var tl = termLessons();
+    var done = tl.filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
+    var nm = myName();
     var cv = document.createElement('canvas');
     cv.width = 720; cv.height = 960;
     var x = cv.getContext('2d');
@@ -275,37 +297,58 @@
     x.globalAlpha = 1;
     x.textAlign = 'center';
     x.fillStyle = '#ffd76e'; x.font = '900 32px "Microsoft YaHei",sans-serif';
-    x.fillText('初一上 · 期末冲刺', 360, 104);
-    x.fillStyle = '#ffffff'; x.font = '900 64px "Microsoft YaHei",sans-serif';
-    x.fillText('我学完了', 360, 196);
-    x.fillStyle = '#ffd76e'; x.font = '900 68px "Microsoft YaHei",sans-serif';
-    x.fillText(done + ' / ' + termLessons().length + ' 节互动课', 360, 292);
-    x.fillStyle = '#ffffff'; x.font = '900 50px "Microsoft YaHei",sans-serif';
-    x.fillText(rank.em + ' ' + rank.name, 360, 402);
-    x.fillStyle = '#ffd76e'; x.font = '900 40px "Microsoft YaHei",sans-serif';
-    x.fillText('⭐ ' + total + ' 星 / ' + maxStars(), 360, 482);
-    x.font = '700 26px "Microsoft YaHei",sans-serif';
+    x.fillText(curTerm().name + ' · 期末冲刺', 360, 88);
+    x.fillStyle = '#ffffff'; x.font = '900 58px "Microsoft YaHei",sans-serif';
+    x.fillText(nm ? (nm + ' 的成绩单') : '我学完了', 360, 168);
+    x.fillStyle = '#ffd76e'; x.font = '900 62px "Microsoft YaHei",sans-serif';
+    x.fillText(done + ' / ' + tl.length + ' 节互动课', 360, 256);
+    x.fillStyle = '#ffffff'; x.font = '900 46px "Microsoft YaHei",sans-serif';
+    x.fillText(rank.em + ' ' + rank.name, 360, 338);
+    x.fillStyle = '#ffd76e'; x.font = '900 38px "Microsoft YaHei",sans-serif';
+    x.fillText('⭐ ' + total + ' 星 / ' + maxStars(), 360, 404);
+    x.font = '700 25px "Microsoft YaHei",sans-serif';
     ORDER.forEach(function (sub, k) {
       var m = window.SUBJECT_META[sub];
       x.fillStyle = m.color;
-      x.fillText(m.icon + ' ' + m.name + '  ' + subjectStars(sub) + '⭐', 200 + (k % 2) * 320, 570 + Math.floor(k / 2) * 52);
+      x.fillText(m.icon + ' ' + m.name + '  ' + subjectStars(sub) + '⭐', 200 + (k % 2) * 320, 458 + Math.floor(k / 2) * 46);
     });
-    x.fillStyle = '#c7c3f0'; x.font = '700 22px "Microsoft YaHei",sans-serif';
-    x.fillText('看一遍就记住 · 35 节互动仿真课件', 360, 826);
-    x.fillText('—— 来挑战：你能拿几颗星？', 360, 872);
-    var box = document.createElement('div');
-    box.className = 'poster-mask';
-    box.appendChild(cv);
-    var tip = document.createElement('div');
-    tip.className = 'poster-tip';
-    tip.textContent = '📸 截图 / 长按保存，分享给同学 · 点空白关闭';
-    box.appendChild(tip);
-    box.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
-    document.body.appendChild(box);
+    function finish(qrImg) {
+      rrBox(x, 40, 640, 640, 282, 22); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill();
+      x.strokeStyle = 'rgba(255,215,110,.45)'; x.lineWidth = 2; x.stroke();
+      rrBox(x, 64, 708, 150, 150, 14); x.fillStyle = '#ffffff'; x.fill();
+      if (qrImg) x.drawImage(qrImg, 74, 718, 130, 130);
+      else {
+        x.fillStyle = '#1b1548'; x.textAlign = 'center'; x.font = '900 24px "Microsoft YaHei",sans-serif';
+        x.fillText('扫码', 139, 774); x.fillText('免费练', 139, 808);
+      }
+      x.textAlign = 'left';
+      x.fillStyle = '#ffd76e'; x.font = '900 30px "Microsoft YaHei",sans-serif';
+      x.fillText('扫码免费练 · 不用注册', 240, 744);
+      x.fillStyle = '#ffffff'; x.font = '700 22px "Microsoft YaHei",sans-serif';
+      x.fillText('每课 1 个动画 · 1 秒记住考点', 240, 792);
+      x.fillStyle = '#c7c3f0'; x.font = '600 19px "Microsoft YaHei",sans-serif';
+      x.fillText('easyhard01.github.io/', 240, 842);
+      x.fillText('grade7-first-term-lessons/', 240, 870);
+      var box = document.createElement('div');
+      box.className = 'poster-mask';
+      box.appendChild(cv);
+      var tip = document.createElement('div');
+      tip.className = 'poster-tip';
+      tip.textContent = '📸 截图 / 长按保存，分享给同学和家长 · 点空白关闭';
+      box.appendChild(tip);
+      box.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
+      document.body.appendChild(box);
+    }
+    var qr = new Image();
+    qr.onload = function () { finish(qr); };
+    qr.onerror = function () { finish(null); };
+    qr.src = QR_IMG;
   }
 
   function render() {
     if (state.screen !== 'rush') stopRushTimer();
+    if (state.screen !== 'mock') stopMockTimer();
+    if (state.screen !== 'video') stopVideoPrev();
     if (state.screen === 'home') renderHome();
     else if (state.screen === 'list') renderList();
     else if (state.screen === 'wrong') renderWrong();
@@ -317,12 +360,15 @@
     else if (state.screen === 'daily') renderDaily();
     else if (state.screen === 'shop') renderShop();
     else if (state.screen === 'pk') renderPK();
-    else if (state.screen === 'revive') renderRevive();
+    else if (state.screen === 'review') renderReview();
     else if (state.screen === 'rush') renderRush();
+    else if (state.screen === 'mock') renderMock();
+    else if (state.screen === 'train') renderTrain();
+    else if (state.screen === 'video') renderVideo();
     else if (state.screen === 'parent') renderParentView();
     else if (state.screen === 'goal') renderGoal();
     else if (state.screen === 'wall') renderWall();
-    if (state.screen !== 'lesson' && state.screen !== 'rush') window.scrollTo(0, 0);
+    if (state.screen !== 'lesson' && state.screen !== 'rush' && state.screen !== 'mock') window.scrollTo(0, 0);
   }
 
   /* ---------- 排行榜：只用 Supabase 云端榜（所有设备看到同一份） ---------- */
@@ -462,6 +508,14 @@
       .catch(function () { cb('fail'); });
   }
   var lastAutoKey = '';
+  /* 保活心跳：每次打开网页顺手查一次云端；配合 GitHub Actions 定时任务，没人访问也不停用 */
+  function cloudHeartbeat() {
+    if (!cloudReady()) return;
+    try {
+      fetch(cloudBase() + '/rest/v1/scores?select=id&limit=1', { headers: cloudHeaders(), cache: 'no-store' })
+        .then(function () {}).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
   function maybeAutoSync() {
     var r = syncMyScore();
     if (!r.name || !cloudReady()) return;
@@ -1206,75 +1260,526 @@
     '</div>';
   }
 
-  /* ---------- 5. 错题复活赛 ---------- */
-  var reviveState = null;
-  function buildRevive() {
-    var wrong = C.Store.get().wrong || [];
-    var items = [];
-    wrong.forEach(function (w) {
-      var parts = String(w.qid || '').split(':');
-      var qi = parseInt(parts.pop(), 10);
-      var lid = parts.join(':');
-      var lesson = null;
-      for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === lid) { lesson = LESSONS[i]; break; }
-      var q = lesson && lesson.quiz ? lesson.quiz[qi] : null;
-      if (q && q.type !== 'fill' && q.opts && q.opts.length) items.push({ w: w, l: lesson, q: C.qview(q) });
-    });
-    return C.shuffle(items).slice(0, 8);
+  /* ---------- 5. 错题间隔重做（1 → 3 → 7 天 → 掌握移除） ---------- */
+  var reviewState = null;
+  function fmtDay(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日';
   }
-  function startRevive() { reviveState = null; state.screen = 'revive'; render(); }
-  function renderRevive() {
-    if (!reviveState) reviveState = { list: buildRevive(), idx: 0, cleared: 0, fb: null, done: false };
-    var rs = reviveState;
-    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🩹 错题复活赛</h2></div>';
+  function resolveWrong(w) {
+    var qid = String(w.qid || ''), parts, qi, lesson, q, i;
+    if (qid.indexOf('exam:') === 0) {
+      parts = qid.split(':');
+      var sub = parts[1], idx = parseInt(parts[2], 10);
+      var ex = null;
+      for (i = 0; i < EXAMS.length; i++) if (EXAMS[i].subject === sub) { ex = EXAMS[i]; break; }
+      if (!ex) return null;
+      var flat = examFlat(ex);
+      if (!flat[idx]) return null;
+      q = flat[idx].q;
+      if (flat[idx].type === 'fill') return { type: 'fill', q: q };
+      if (q.opts && q.opts.length) return { type: 'choice', q: q };
+      return { type: 'text', q: q };
+    }
+    parts = qid.split(':');
+    qi = parseInt(parts.pop(), 10);
+    var lid = parts.join(':');
+    lesson = null;
+    for (i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === lid) { lesson = LESSONS[i]; break; }
+    q = lesson && lesson.quiz ? lesson.quiz[qi] : null;
+    if (!q) return null;
+    if (q.type === 'fill') return { type: 'fill', q: q, lesson: lesson };
+    if (q.opts && q.opts.length) return { type: 'choice', q: q, lesson: lesson };
+    return { type: 'text', q: q, lesson: lesson };
+  }
+  function buildReview() {
+    return C.Store.wrongDue().map(function (w) {
+      var r = resolveWrong(w);
+      if (!r) return null;
+      return { w: w, r: r, view: r.type === 'choice' ? C.qview(r.q) : null };
+    }).filter(function (x) { return !!x; });
+  }
+  function startReview() {
+    reviewState = { list: buildReview(), idx: 0, cleared: 0, mastered: 0, fb: null, revealed: false, done: false };
+    state.screen = 'review';
+    render();
+  }
+  function renderReview() {
+    if (!reviewState) reviewState = { list: buildReview(), idx: 0, cleared: 0, mastered: 0, fb: null, revealed: false, done: false };
+    var rs = reviewState;
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🩹 错题重做</h2></div>';
     if (!rs.list.length) {
       var wc = (C.Store.get().wrong || []).length;
-      app.innerHTML = wrap + '<div class="g-card"><div class="rk-empty">' + (wc ? '错题本里的题是填空题，暂时不能做复活赛，去错题本复习吧～' : '🎉 错题本是空的，没有需要复活的题！') + '</div></div>' +
-        '<div class="rk-btns"><button class="btn btn-sm" data-act="wrong">📕 看错题本</button></div></div>';
+      app.innerHTML = wrap + '<div class="g-card fun-center"><div class="fun-big">' + (wc ? '⏰' : '🎉') + '</div><div class="rk-note">' +
+        (wc ? '今天到期的错题已经做完啦，错题本里还有 <b>' + wc + '</b> 道等下次到期再练。' : '错题本是空的，没有需要重做的题！') +
+        '</div><div class="rk-btns" style="justify-content:center"><button class="btn btn-sm" data-act="wrong">📕 看错题本</button><button class="btn btn-sm" data-act="rush">⚡ 限时抢答</button></div></div></div>';
       return;
     }
     if (rs.done) {
-      app.innerHTML = wrap + '<div class="g-card fun-center"><div class="fun-big">🎉</div><div class="rk-note">复活赛完成！清掉错题 <b>' + rs.cleared + '</b> 道，奖励 <b>+' + (rs.cleared * 2) + ' 星币</b></div>' +
-        '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-primary" data-act="revive">再来一轮</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
+      app.innerHTML = wrap + '<div class="g-card fun-center"><div class="fun-big">🎉</div><div class="rk-note">本轮重做完成：答对 <b>' + rs.cleared + '</b> 道，其中 <b>' + rs.mastered + '</b> 道已经掌握并移出错题本。</div>' +
+        '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-primary" data-act="review">再来一轮</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
       return;
     }
-    var it = rs.list[rs.idx], q = it.q, fb = rs.fb;
-    var opts = q.opts.map(function (o, i) {
-      var cls = '';
-      if (fb) { if (i === q.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
-      return '<button class="fun-opt' + cls + '" data-act="reviveOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
-    }).join('');
-    var fbHtml = fb ? '<div class="fun-fb ' + (fb.ok ? 'ok' : 'bad') + '">' + (fb.ok ? '✅ 答对了！这道错题已经清掉，+2 星币' : '❌ 又错了，正确答案：' + C.esc(q.opts[q.a]) + '（继续留在错题本）') +
-      '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[q.a]) || '') + '</div></div>' +
-      '<button class="btn btn-primary btn-block" data-act="reviveNext">' + (rs.idx === rs.list.length - 1 ? '看结果 →' : '下一题 →') + '</button>' : '';
+    var it = rs.list[rs.idx], r = it.r, w = it.w, q = r.q, view = it.view, fb = rs.fb;
+    var body = '';
+    if (r.type === 'choice') {
+      var opts = view.opts.map(function (o, i) {
+        var cls = '';
+        if (fb) { if (i === view.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
+        return '<button class="fun-opt' + cls + '" data-act="reviewOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+      }).join('');
+      body = '<div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>';
+    } else {
+      var ans = r.type === 'fill' ? ((q.accept && q.accept[0]) || '') : (w.right || '');
+      body = '<div class="fun-q">' + C.esc(q.q) + '</div>';
+      if (!rs.revealed) {
+        body += '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="reviewReveal">先自己回忆，再看答案</button></div>';
+      } else {
+        body += '<div class="fun-fb ok">参考答案：' + C.esc(ans) +
+          '<div class="fun-ex">💡 ' + C.esc(q.explain || w.explain || '') + '</div></div>' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="reviewSelf" data-v="1">✅ 我答对了</button>' +
+          '<button class="btn btn-sm" data-act="reviewSelf" data-v="0">❌ 我还不会</button></div>';
+      }
+    }
+    var fbHtml = fb ? '<div class="fun-fb ' + (fb.ok ? 'ok' : 'bad') + '">' + fb.msg +
+      '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[view ? view.a : 0]) || w.explain || '') + '</div></div>' +
+      '<button class="btn btn-primary btn-block" data-act="reviewNext">' + (rs.idx === rs.list.length - 1 ? '看本轮结果 →' : '下一题 →') + '</button>' : '';
     app.innerHTML = wrap +
-      '<div class="fun-rush-top"><span>第 <b>' + (rs.idx + 1) + '</b> / ' + rs.list.length + ' 题</span><span>已复活 <b>' + rs.cleared + '</b> 道</span></div>' +
-      '<div class="g-card"><h3>' + C.esc(it.w.stage || '') + ' · ' + C.esc(it.w.subject || '') + '</h3><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fbHtml + '</div>' +
+      '<div class="fun-rush-top"><span>第 <b>' + (rs.idx + 1) + '</b> / ' + rs.list.length + ' 题</span><span>错题重做 · 已答对 <b>' + rs.cleared + '</b> 道</span></div>' +
+      '<div class="g-card"><h3>' + C.esc(w.stage || '') + ' · ' + C.esc(w.subject || '') + ' <small style="color:#a9a6d8;font-weight:500">第 ' + ((w.st || 0) + 1) + ' 轮复习</small></h3>' + body + fbHtml + '</div>' +
     '</div>';
   }
-  function reviveAnswer(i) {
-    var rs = reviveState; if (!rs || rs.fb || rs.done) return;
-    var it = rs.list[rs.idx], ok = i === it.q.a;
-    rs.fb = { pick: i, ok: ok };
+  function reviewJudge(ok, pick) {
+    var rs = reviewState; if (!rs || rs.fb || rs.done) return;
+    var it = rs.list[rs.idx], w = it.w;
+    var res = C.Store.reviewResult(w.sid, w.qid, ok);
     C.Store.stat('answered');
+    var msg;
     if (ok) {
       rs.cleared++;
       C.Store.stat('correct'); C.Store.taskAdd('ans');
-      C.Store.removeWrong(it.w.sid, it.w.qid);
       C.Store.addCoins(2);
-      if ((C.Store.get().wrong || []).length === 0) C.Store.badge('clean');
+      if (res.mastered) {
+        rs.mastered++;
+        if ((C.Store.get().wrong || []).length === 0) C.Store.badge('clean');
+        msg = '✅ 答对了！这道题连续 3 轮都过，已经掌握并移出错题本，+2 星币';
+      } else {
+        msg = '✅ 答对了！下次复习安排在 ' + fmtDay(res.dueAt) + '，+2 星币';
+      }
       C.sfx.correct();
-    } else C.sfx.wrong();
+    } else {
+      w.st = 0;
+      msg = '❌ 还不对，已重置为今天再练，记住错因再走～';
+      C.sfx.wrong();
+    }
+    rs.fb = { ok: ok, pick: pick, msg: msg };
     render();
   }
-  function reviveNext() {
-    var rs = reviveState; if (!rs) return;
-    rs.fb = null; rs.idx++;
+  function reviewAnswer(i) {
+    var rs = reviewState; if (!rs || rs.fb || rs.done) return;
+    var it = rs.list[rs.idx];
+    if (!it.view || i === it.view.a) C.Store.get(); /* noop */
+    reviewJudge(i === it.view.a, i);
+  }
+  function reviewNext() {
+    var rs = reviewState; if (!rs) return;
+    rs.fb = null; rs.revealed = false; rs.idx++;
     if (rs.idx >= rs.list.length) rs.done = true;
     render();
   }
+  /* 补充：错题本页面显示到期信息与入口 */
+  function reviewBadgeText(w) {
+    return (w.dueAt && w.dueAt > Date.now()) ? ('下次复习 ' + fmtDay(w.dueAt)) : '今天该重做';
+  }
 
-  /* ---------- 6. 今日目标 ---------- */
+  /* ---------- 6. 混合限时整卷（20 题 · 15 分钟 · 满分重刷） ---------- */
+  var mock = null, mockTimer = null, mockLastRaw = null;
+  function stopMockTimer() { if (mockTimer) { clearInterval(mockTimer); mockTimer = null; } }
+  function fmtClock(s) { s = Math.max(0, s); var m = Math.floor(s / 60), r = s % 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function mockPool() {
+    var arr = [];
+    termLessons().forEach(function (l) {
+      (l.quiz || []).forEach(function (q, qi) {
+        if (q.type !== 'fill' && q.opts && q.opts.length) arr.push({ l: l, qi: qi, q: q });
+      });
+    });
+    return arr;
+  }
+  function startMock(raw) {
+    stopMockTimer();
+    var paper = raw || C.shuffle(mockPool()).slice(0, 20);
+    if (!paper.length) { C.toast('还没有可以组卷的题'); return; }
+    if (!raw) mockLastRaw = paper;
+    mock = { raw: paper, list: paper.map(function (it) { return { l: it.l, qi: it.qi, q: C.qview(it.q) }; }), idx: 0, ok: 0, score: 0, time: 900, fb: null, over: false };
+    state.screen = 'mock';
+    render();
+    startMockTimer();
+  }
+  function startMockTimer() {
+    stopMockTimer();
+    if (!mock || mock.over || mock.fb) return;
+    mockTimer = setInterval(function () {
+      if (!mock || mock.over || mock.fb) { stopMockTimer(); return; }
+      mock.time--;
+      var el = document.getElementById('mockTime');
+      if (el) el.textContent = fmtClock(mock.time);
+      if (mock.time <= 0) { stopMockTimer(); finishMock(true); }
+    }, 1000);
+  }
+  function finishMock(timeout) {
+    if (!mock || mock.over) return;
+    stopMockTimer();
+    mock.over = true; mock.timeout = !!timeout;
+    mock.score = mock.ok * 5;
+    if (mock.ok > 0) C.Store.addCoins(mock.ok);
+    if (mock.score >= 100) { C.Store.badge('exam100'); C.sfx.win(); try { C.confettiRain(120); } catch (e) {} }
+    else if (mock.score >= 80) C.sfx.win();
+    else C.sfx.star();
+    maybeAutoSync();
+    render();
+  }
+  function mockAnswer(i) {
+    if (!mock || mock.over || mock.fb) return;
+    stopMockTimer();
+    var it = mock.list[mock.idx], q = it.q, right = i === q.a;
+    C.Store.stat('answered');
+    if (right) {
+      mock.ok++; mock.score += 5;
+      C.Store.addScore(5); C.Store.stat('correct'); C.Store.taskAdd('ans');
+      C.sfx.correct();
+    } else {
+      C.sfx.wrong();
+      var sm = window.SUBJECT_META[it.l.subject] || {};
+      C.Store.addWrong({ sid: it.l.subject, qid: it.l.id + ':' + it.qi, subject: sm.name || '', stage: '混合整卷', q: it.l.quiz[it.qi].q, your: q.opts[i], right: q.opts[q.a], explain: q.explain || '' });
+    }
+    mock.fb = { pick: i, right: right };
+    maybeAutoSync();
+    render();
+  }
+  function mockNext() {
+    if (!mock) return;
+    mock.fb = null; mock.idx++;
+    if (mock.idx >= mock.list.length) { finishMock(false); return; }
+    render(); startMockTimer();
+  }
+  function renderMock() {
+    if (!mock) {
+      app.innerHTML = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📝 混合限时整卷</h2></div><div class="g-card"><div class="rk-empty">暂无可组卷的题目</div></div></div>';
+      return;
+    }
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 退出</button><h2>📝 混合限时整卷</h2></div>';
+    if (mock.over) {
+      var full = mock.score >= 100;
+      app.innerHTML = wrap +
+        '<div class="g-card fun-center"><div class="fun-big">' + mock.score + '<small style="font-size:18px;color:#a9a6d8"> / 100</small></div>' +
+        '<div class="rk-note">' + (mock.timeout ? '⏰ 时间到，自动交卷。' : '') + (full ? '🏆 满分！可以点「换一套新卷」继续挑战。' : '答对 ' + mock.ok + ' / ' + mock.list.length + ' 题，错题已经进入错题本，按 1/3/7 天重做。') + '</div>' +
+        '<div class="rk-btns" style="justify-content:center;margin-top:14px">' +
+          '<button class="btn btn-sm btn-primary" data-act="mockRetry">🔁 重刷这套卷（冲满分）</button>' +
+          '<button class="btn btn-sm" data-act="mockNew">📄 换一套新卷</button>' +
+          '<button class="btn btn-sm" data-act="review">🩹 去练错题</button>' +
+          '<button class="btn btn-sm" data-act="home">返回首页</button>' +
+        '</div></div></div>';
+      return;
+    }
+    var it = mock.list[mock.idx], q = it.q, fb = mock.fb;
+    var opts = q.opts.map(function (o, i) {
+      var cls = '';
+      if (fb) { if (i === q.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
+      return '<button class="fun-opt' + cls + '" data-act="mockOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+    }).join('');
+    var fbHtml = fb ? '<div class="fun-fb ' + (fb.right ? 'ok' : 'bad') + '">' + (fb.right ? '✅ 答对了 +5 分 / +5 XP' : '❌ 答错了，正确答案：' + C.esc(q.opts[q.a])) +
+      '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[q.a]) || '') + '</div></div>' +
+      '<button class="btn btn-primary btn-block" data-act="mockNext">' + (mock.idx === mock.list.length - 1 ? '交卷看成绩 →' : '下一题 →') + '</button>' : '';
+    app.innerHTML = wrap +
+      '<div class="fun-rush-top"><span>第 <b>' + (mock.idx + 1) + '</b> / ' + mock.list.length + ' 题</span><span>已得 <b>' + (mock.ok * 5) + '</b> 分</span><span>⏱ <b id="mockTime">' + fmtClock(mock.time) + '</b></span></div>' +
+      '<div class="g-card"><h3>' + ((window.SUBJECT_META[it.l.subject] || {}).name || '') + ' · ' + C.esc(it.l.name) + '</h3><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fbHtml + '</div>' +
+    '</div>';
+  }
+
+  /* ---------- 7. 薄弱考点专项特训 ---------- */
+  function weakSubjects() {
+    var st = C.Store.get(), wrong = st.wrong || [], exam = st.exam || {};
+    var arr = ORDER.map(function (sub) {
+      var ls = lessonsOf(sub);
+      var done = ls.filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
+      var wc = wrong.filter(function (w) { return w.sid === sub; }).length;
+      var er = exam[sub], best = (er && er.best) || 0;
+      var score = wc * 10 + (best && best < 100 ? (100 - best) * 0.4 : 0) + (ls.length - done) * 2;
+      return { sub: sub, wc: wc, done: done, total: ls.length, best: best, score: Math.round(score) };
+    });
+    arr.sort(function (a, b) { return b.score - a.score; });
+    return arr;
+  }
+  var train = null;
+  function startTrain(sub) {
+    var wrong = C.Store.get().wrong || [];
+    var picks = [], used = {};
+    wrong.forEach(function (w) {
+      if (w.sid !== sub || picks.length >= 5) return;
+      var r = resolveWrong(w);
+      if (r && r.type === 'choice' && r.lesson) {
+        var parts = w.qid.split(':'), qi = parseInt(parts.pop(), 10);
+        var key = r.lesson.id + ':' + qi;
+        if (!used[key]) { used[key] = 1; picks.push({ l: r.lesson, qi: qi, q: r.q }); }
+      }
+    });
+    var pool = [];
+    lessonsOf(sub).forEach(function (l) {
+      (l.quiz || []).forEach(function (q, qi) {
+        if (q.type !== 'fill' && q.opts && q.opts.length && !used[l.id + ':' + qi]) pool.push({ l: l, qi: qi, q: q });
+      });
+    });
+    pool = C.shuffle(pool);
+    while (picks.length < 10 && pool.length) { var it = pool.pop(); picks.push(it); }
+    if (!picks.length) { C.toast('这科还没有可特训的题'); return; }
+    train = { sub: sub, list: picks.map(function (it) { return { l: it.l, qi: it.qi, q: C.qview(it.q) }; }), idx: 0, ok: 0, fb: null, over: false };
+    state.screen = 'train';
+    render();
+  }
+  function trainAnswer(i) {
+    if (!train || train.over || train.fb) return;
+    var it = train.list[train.idx], q = it.q, right = i === q.a;
+    C.Store.stat('answered');
+    if (right) {
+      train.ok++; C.Store.stat('correct'); C.Store.taskAdd('ans');
+      C.Store.addScore(5); C.Store.addCoins(1);
+      C.sfx.correct();
+    } else {
+      C.sfx.wrong();
+      var sm = window.SUBJECT_META[train.sub] || {};
+      C.Store.addWrong({ sid: train.sub, qid: it.l.id + ':' + it.qi, subject: sm.name || '', stage: '专项特训', q: it.l.quiz[it.qi].q, your: q.opts[i], right: q.opts[q.a], explain: q.explain || '' });
+    }
+    train.fb = { pick: i, right: right };
+    maybeAutoSync();
+    render();
+  }
+  function trainNext() {
+    if (!train) return;
+    train.fb = null; train.idx++;
+    if (train.idx >= train.list.length) { train.over = true; C.sfx.win(); try { C.confettiRain(60); } catch (e) {} }
+    render();
+  }
+  function renderTrain() {
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🎯 薄弱专项特训</h2></div>';
+    if (!train) {
+      var wk = weakSubjects();
+      var rows = wk.map(function (x, i) {
+        var m = window.SUBJECT_META[x.sub];
+        return '<div class="rk-row' + (i === 0 && x.score > 0 ? ' me' : '') + '">' +
+          '<span class="rk-name">' + m.icon + ' ' + m.name + '</span>' +
+          '<span class="rk-stars">错题 ' + x.wc + ' · 已学 ' + x.done + '/' + x.total + ' · 模考 ' + (x.best || '--') + '</span>' +
+          '<button class="btn btn-sm btn-primary" data-act="trainStart" data-s="' + x.sub + '">特训</button></div>';
+      }).join('');
+      app.innerHTML = wrap +
+        '<div class="g-card"><h3>薄弱指数排行</h3><div class="rk-note">按「错题数 + 模考丢分 + 还没学的课」自动计算，排第一的最该先补。每组 10 题，满分 100。</div><div class="rk-list">' + rows + '</div></div></div>';
+      return;
+    }
+    if (train.over) {
+      var full = train.ok >= train.list.length;
+      app.innerHTML = wrap + '<div class="g-card fun-center"><div class="fun-big">' + Math.round(train.ok / train.list.length * 100) + '<small style="font-size:18px;color:#a9a6d8"> / 100</small></div>' +
+        '<div class="rk-note">' + (full ? '🏆 特训满分！这一科补上来了。' : '答对 ' + train.ok + ' / ' + train.list.length + ' 题，错题已经重新进入重做队列。') + '</div>' +
+        '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-primary" data-act="trainRetry">再练一组</button><button class="btn btn-sm" data-act="train">换科目</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
+      return;
+    }
+    var it = train.list[train.idx], q = it.q, fb = train.fb;
+    var m = window.SUBJECT_META[train.sub] || {};
+    var opts = q.opts.map(function (o, i) {
+      var cls = '';
+      if (fb) { if (i === q.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
+      return '<button class="fun-opt' + cls + '" data-act="trainOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+    }).join('');
+    var fbHtml = fb ? '<div class="fun-fb ' + (fb.right ? 'ok' : 'bad') + '">' + (fb.right ? '✅ 答对了 +5 XP +1 星币' : '❌ 答错了，正确答案：' + C.esc(q.opts[q.a])) +
+      '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[q.a]) || '') + '</div></div>' +
+      '<button class="btn btn-primary btn-block" data-act="trainNext">' + (train.idx === train.list.length - 1 ? '看特训结果 →' : '下一题 →') + '</button>' : '';
+    app.innerHTML = wrap +
+      '<div class="fun-rush-top"><span>' + (m.icon || '') + ' ' + (m.name || '') + ' · 第 <b>' + (train.idx + 1) + '</b> / ' + train.list.length + ' 题</span><span>已答对 <b>' + train.ok + '</b></span></div>' +
+      '<div class="g-card"><h3>' + C.esc(it.l.name) + '</h3><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fbHtml + '</div>' +
+    '</div>';
+  }
+
+  /* ---------- 8. 15 秒动画短视频素材导出 ---------- */
+  var videoSt = { lessonId: null, raf: 0, playing: false, recording: false, rec: null };
+  var videoQr = null;
+  function stopVideoPrev() {
+    videoSt.playing = false;
+    if (videoSt.raf) { cancelAnimationFrame(videoSt.raf); videoSt.raf = 0; }
+    if (videoSt.recording && videoSt.rec) { videoSt.recording = false; try { videoSt.rec.stop(); } catch (e) {} }
+  }
+  function videoLesson() {
+    var ls = termLessons();
+    for (var i = 0; i < ls.length; i++) if (ls[i].id === videoSt.lessonId) return ls[i];
+    return ls[0] || null;
+  }
+  function wrapLines(c, text, maxW) {
+    var lines = [], line = '', chars = String(text || '').split('');
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (c.measureText(test).width > maxW && line) { lines.push(line); line = chars[i]; } else line = test;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function drawVideoFrame(c, lesson, t, qr) {
+    var W = 540, H = 960;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    var g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#1b1548'); g.addColorStop(0.5, '#2a1f66'); g.addColorStop(1, '#0e1a3a');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    for (var i = 0; i < 46; i++) {
+      var sx = (i * 97 + Math.sin(t * 0.7 + i) * 20) % W, sy = ((i * 53 + t * (10 + i % 5) * 2) % H + H) % H;
+      c.globalAlpha = 0.25 + (i % 3) * 0.18; c.fillStyle = i % 4 ? '#ffffff' : '#ffd76e';
+      c.beginPath(); c.arc(sx, sy, 2 + (i % 3), 0, Math.PI * 2); c.fill();
+    }
+    c.globalAlpha = 1;
+    var m = window.SUBJECT_META[lesson.subject] || {};
+    if (t < 2.2) {
+      c.fillStyle = '#ffd76e'; c.font = '900 34px "Microsoft YaHei",sans-serif';
+      c.fillText('⚡ 1 秒记住', W / 2, 210);
+      c.fillStyle = (m.color || '#4f8cff'); c.font = '900 30px "Microsoft YaHei",sans-serif';
+      c.fillText((m.icon || '') + ' ' + (m.name || '') + ' · ' + curTerm().name, W / 2, 360);
+      c.fillStyle = '#ffffff'; c.font = '900 46px "Microsoft YaHei",sans-serif';
+      var tl = wrapLines(c, lesson.name, 440);
+      tl.forEach(function (ln, k) { c.fillText(ln, W / 2, 460 + k * 62); });
+      c.fillStyle = '#c7c3f0'; c.font = '700 22px "Microsoft YaHei",sans-serif';
+      c.fillText('看一遍就记住', W / 2, 660);
+    } else if (t < 11) {
+      var pts = (lesson.summary || []).slice(0, 3);
+      if (!pts.length) pts = [lesson.hook || lesson.name];
+      var seg = 8.8 / pts.length, idx = Math.min(pts.length - 1, Math.floor((t - 2.2) / seg));
+      var local = (t - 2.2) - idx * seg;
+      var alpha = Math.min(1, local / 0.35) * Math.min(1, (seg - local) / 0.35);
+      c.globalAlpha = Math.max(0, Math.min(1, alpha));
+      c.fillStyle = 'rgba(255,255,255,.08)';
+      rrBox(c, 44, 250, 452, 430, 28); c.fill();
+      c.strokeStyle = 'rgba(255,215,110,.55)'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#ffd76e'; c.font = '900 26px "Microsoft YaHei",sans-serif';
+      c.fillText('考点 ' + (idx + 1) + ' / ' + pts.length, W / 2, 300);
+      c.fillStyle = '#ffffff'; c.font = '900 32px "Microsoft YaHei",sans-serif';
+      var lines = wrapLines(c, pts[idx], 380);
+      var startY = 470 - (lines.length - 1) * 24;
+      lines.forEach(function (ln, k) { c.fillText(ln, W / 2, startY + k * 50); });
+      c.globalAlpha = 1;
+      for (var d = 0; d < pts.length; d++) {
+        c.beginPath(); c.arc(W / 2 - (pts.length - 1) * 16 + d * 32, 740, 7, 0, Math.PI * 2);
+        c.fillStyle = d === idx ? '#ffd76e' : 'rgba(255,255,255,.28)'; c.fill();
+      }
+    } else {
+      c.fillStyle = '#ffd76e'; c.font = '900 30px "Microsoft YaHei",sans-serif';
+      c.fillText('🔑 1 秒记忆口诀', W / 2, 130);
+      c.fillStyle = '#ffffff'; c.font = '900 34px "Microsoft YaHei",sans-serif';
+      var hl = wrapLines(c, lesson.hook || lesson.name, 430);
+      hl.forEach(function (ln, k) { c.fillText(ln, W / 2, 240 + k * 52); });
+      rrBox(c, 150, 470, 240, 240, 22); c.fillStyle = '#ffffff'; c.fill();
+      if (qr) c.drawImage(qr, 166, 486, 208, 208);
+      else { c.fillStyle = '#1b1548'; c.font = '900 24px "Microsoft YaHei",sans-serif'; c.fillText('扫码免费练', W / 2, 590); }
+      c.fillStyle = '#ffd76e'; c.font = '900 27px "Microsoft YaHei",sans-serif';
+      c.fillText('扫码免费练 · 不用注册', W / 2, 762);
+      c.fillStyle = '#c7c3f0'; c.font = '600 19px "Microsoft YaHei",sans-serif';
+      c.fillText('easyhard01.github.io/grade7-first-term-lessons/', W / 2, 808);
+    }
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(0, H - 8, W, 8);
+    c.fillStyle = '#ffd76e'; c.fillRect(0, H - 8, W * Math.min(1, t / 15), 8);
+  }
+  function drawVideoStatic() {
+    var cv = document.getElementById('vidCanvas');
+    var lesson = videoLesson();
+    if (!cv || !lesson) return;
+    drawVideoFrame(cv.getContext('2d'), lesson, 5.2, videoQr);
+  }
+  function renderVideo() {
+    var ls = termLessons();
+    if (!ls.length) { app.innerHTML = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🎬 短视频素材</h2></div><div class="g-card"><div class="rk-empty">本学期还没有课件</div></div></div>'; return; }
+    if (!videoSt.lessonId) videoSt.lessonId = ls[0].id;
+    var opts = ls.map(function (l) {
+      var m = window.SUBJECT_META[l.subject] || {};
+      return '<option value="' + l.id + '"' + (l.id === videoSt.lessonId ? ' selected' : '') + '>' + (m.icon || '') + ' ' + (m.name || '') + ' · ' + C.esc(l.name) + '</option>';
+    }).join('');
+    app.innerHTML = '<div class="growth-wrap">' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🎬 15 秒短视频素材</h2></div>' +
+      '<div class="g-card"><div class="rk-note">选一节课，生成 15 秒竖屏动画：开头 1 秒口诀 → 3 个考点 → 口诀 + 二维码。可预览、可录成 WebM 视频发抖音/视频号，也可保存封面图。</div>' +
+      '<select id="vidLesson" class="fill-input" style="margin-top:8px">' + opts + '</select>' +
+      '<div class="vid-wrap"><canvas id="vidCanvas" width="540" height="960"></canvas></div>' +
+      '<div class="rk-btns" style="justify-content:center">' +
+        '<button class="btn btn-sm btn-primary" data-act="vidPlay">▶ 预览 15 秒</button>' +
+        '<button class="btn btn-sm btn-gold" data-act="vidRecord">🎬 录制并下载视频</button>' +
+        '<button class="btn btn-sm" data-act="vidCover">🖼 保存封面 PNG</button>' +
+      '</div>' +
+      '<div class="rk-note" id="vidStatus" style="text-align:center;margin-top:8px">录制用浏览器自带功能，导出格式为 WebM；安卓/电脑 Chrome、Edge 都支持。</div>' +
+      '</div></div>';
+    if (!videoQr) {
+      videoQr = new Image();
+      videoQr.onload = function () { if (state.screen === 'video') drawVideoStatic(); };
+      videoQr.src = QR_IMG;
+    }
+    drawVideoStatic();
+  }
+  function videoPlay() {
+    var cv = document.getElementById('vidCanvas');
+    var lesson = videoLesson();
+    if (!cv || !lesson) return;
+    if (videoSt.playing) { stopVideoPrev(); return; }
+    videoSt.playing = true;
+    var ctx = cv.getContext('2d');
+    var t0 = performance.now();
+    (function loop(now) {
+      if (!videoSt.playing) return;
+      var t = ((now - t0) / 1000) % 15;
+      drawVideoFrame(ctx, lesson, t, videoQr);
+      videoSt.raf = requestAnimationFrame(loop);
+    })(t0);
+  }
+  function videoCover() {
+    var cv = document.getElementById('vidCanvas');
+    var lesson = videoLesson();
+    if (!cv || !lesson) return;
+    drawVideoFrame(cv.getContext('2d'), lesson, 5.2, videoQr);
+    var a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = (curTerm().name + '-' + lesson.name + '-封面.png').replace(/[\\/:*?"<>|]/g, '');
+    document.body.appendChild(a); a.click(); a.remove();
+    C.toast('封面已保存');
+  }
+  function videoRecord() {
+    var cv = document.getElementById('vidCanvas');
+    var lesson = videoLesson();
+    var stEl = document.getElementById('vidStatus');
+    if (!cv || !lesson) return;
+    if (!window.MediaRecorder || !cv.captureStream) { C.toast('当前浏览器不支持录制视频，请点「保存封面 PNG」'); return; }
+    if (videoSt.recording) { C.toast('正在录制中…'); return; }
+    try {
+      var stream = cv.captureStream(30);
+      var mime = (window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) ? 'video/webm;codecs=vp9' : 'video/webm';
+      var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2200000 });
+      var chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = function () {
+        videoSt.recording = false;
+        var blob = new Blob(chunks, { type: 'video/webm' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (curTerm().name + '-' + lesson.name + '-15秒.webm').replace(/[\\/:*?"<>|]/g, '');
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+        if (state.screen === 'video') { var s2 = document.getElementById('vidStatus'); if (s2) s2.textContent = '✅ 已导出 15 秒 WebM 视频，去相册/下载里查看'; }
+        C.toast('🎬 15 秒短视频已导出');
+      };
+      videoSt.rec = rec; videoSt.recording = true;
+      if (stEl) stEl.textContent = '录制中… 请停留 15 秒不要切走';
+      var ctx = cv.getContext('2d');
+      var t0 = performance.now();
+      rec.start();
+      (function loop(now) {
+        if (!videoSt.recording) return;
+        var t = (now - t0) / 1000;
+        if (t >= 15) { drawVideoFrame(ctx, lesson, 15, videoQr); try { rec.stop(); } catch (e) {} return; }
+        drawVideoFrame(ctx, lesson, t, videoQr);
+        videoSt.raf = requestAnimationFrame(loop);
+      })(t0);
+    } catch (e) { videoSt.recording = false; C.toast('录制失败：' + e.message); }
+  }
+
+  /* ---------- 9. 今日目标 ---------- */
   var GOALS = [
     { t: 'ans', name: '答对 15 道题', target: 15, em: '📚' },
     { t: 'lessons', name: '完成 2 节课', target: 2, em: '🎬' },
@@ -1611,9 +2116,25 @@
     else if (act === 'equip') { equipCos(t.dataset.k, t.dataset.v); }
     else if (act === 'pk') { state.screen = 'pk'; C.sfx.click(); render(); }
     else if (act === 'refreshPk') { cloudTried = true; C.toast('正在刷新分组…'); refreshCloud(function () { render(); }); }
-    else if (act === 'revive') { startRevive(); }
-    else if (act === 'reviveOpt') { reviveAnswer(+t.dataset.i); }
-    else if (act === 'reviveNext') { reviveNext(); }
+    else if (act === 'review') { startReview(); }
+    else if (act === 'reviewOpt') { reviewAnswer(+t.dataset.i); }
+    else if (act === 'reviewReveal') { if (reviewState) { reviewState.revealed = true; renderReview(); } }
+    else if (act === 'reviewSelf') { reviewJudge(t.dataset.v === '1', -1); }
+    else if (act === 'reviewNext') { reviewNext(); }
+    else if (act === 'mock') { startMock(null); }
+    else if (act === 'mockOpt') { mockAnswer(+t.dataset.i); }
+    else if (act === 'mockNext') { mockNext(); }
+    else if (act === 'mockRetry') { startMock(mockLastRaw); }
+    else if (act === 'mockNew') { startMock(null); }
+    else if (act === 'train') { train = null; state.screen = 'train'; C.sfx.click(); render(); }
+    else if (act === 'trainStart') { startTrain(t.dataset.s); }
+    else if (act === 'trainOpt') { trainAnswer(+t.dataset.i); }
+    else if (act === 'trainNext') { trainNext(); }
+    else if (act === 'trainRetry') { if (train) startTrain(train.sub); }
+    else if (act === 'video') { state.screen = 'video'; C.sfx.click(); render(); }
+    else if (act === 'vidPlay') { videoPlay(); }
+    else if (act === 'vidRecord') { videoRecord(); }
+    else if (act === 'vidCover') { videoCover(); }
     else if (act === 'goal') { state.screen = 'goal'; C.sfx.click(); render(); }
     else if (act === 'setGoal') { goalNow().type = t.dataset.t || 'ans'; C.Store.save(); C.sfx.click(); render(); }
     else if (act === 'claimGoal') { claimGoal(); }
@@ -1648,6 +2169,14 @@
     }
   });
 
+  app.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'vidLesson') {
+      videoSt.lessonId = e.target.value;
+      stopVideoPrev();
+      drawVideoStatic();
+    }
+  });
+
   /* ---------- 背景光球 ---------- */
   (function addOrbs() {
     var box = document.getElementById('bg-fx');
@@ -1667,6 +2196,7 @@
   })();
 
   C.initFx();
+  cloudHeartbeat();
   render();
   showNameGate();
 })();

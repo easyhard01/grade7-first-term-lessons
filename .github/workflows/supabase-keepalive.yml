@@ -1,0 +1,29 @@
+name: supabase-keepalive
+
+# Supabase 免费版项目 7 天没有任何请求会被暂停。
+# 这里每 2 天自动查一次数据库，保证即使没人打开网页也保持活跃。
+on:
+  schedule:
+    - cron: '17 3 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase database
+        run: |
+          URL="https://iofxsohpzsoogzoarckx.supabase.co/rest/v1/scores?select=id&limit=1"
+          KEY="sb_publishable_2XORHYqlR1EzatvxYSi_SQ_-gbO_36K"
+          code=$(curl -s -o /tmp/ping.json -w "%{http_code}" \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            "$URL")
+          echo "HTTP $code"
+          cat /tmp/ping.json
+          echo
+          if [ "$code" != "200" ]; then
+            echo "Supabase keepalive failed: HTTP $code"
+            exit 1
+          fi
+          echo "Supabase is active."

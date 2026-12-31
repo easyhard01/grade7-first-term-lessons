@@ -187,8 +187,9 @@ window.Core = (function () {
     function defCos() {
       return {
         av: '🦊', title: '',
-        owned: ['🦊', 'c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none'],
-        equip: { bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
+        owned: ['🦊', 'c:char_boy', 'c:char_girl', 'c:char_cat', 'c:char_dog', 'c:char_rabbit', 'c:char_panda', 'c:char_fox', 'c:char_bear', 'c:char_dino',
+          'c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none'],
+        equip: { char: 'char_boy', bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
         unlocked: []
       };
     }

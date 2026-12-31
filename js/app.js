@@ -142,7 +142,7 @@
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
       '<button class="cmp-home" data-act="shop">' +
         '<span class="cmp-thumb">' + CP.svg(cos) + '</span>' +
-        '<span class="cmp-home-tx"><b>我的学习搭子 · 小星</b>' +
+        '<span class="cmp-home-tx"><b>我的学习搭子 · ' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name.replace(' · ', ' ')) + '</b>' +
           '<span>已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + '</span>' +
           '<i>' + (cos.title ? C.esc(cos.title) : '答题、清错题、考满分就能换新装扮') + '</i></span>' +
         '<span class="cmp-go">去装扮 →</span>' +
@@ -916,7 +916,7 @@
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📊 成长中心</h2><span class="score">Lv.' + li.lv + '</span></div>' +
         '<div class="g-card cmp-growth">' +
           '<div class="cmp-stage cmp-stage-sm">' + CP.svg(cos) + '</div>' +
-          '<div class="cmp-growth-tx"><h3>🧑‍🎤 我的学习搭子 · 小星</h3>' +
+          '<div class="cmp-growth-tx"><h3>🧑‍🎤 我的学习搭子 · ' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name.replace(' · ', ' ')) + '</h3>' +
             '<div class="rk-note">已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币<br>装扮全部靠学习解锁或星币明码兑换，没有充值、没有抽奖。</div>' +
             '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
           '</div>' +
@@ -1132,7 +1132,10 @@
       var cards = items.map(function (it) {
         var own = CP.isOwned(it.id, cos), eq = cos.equip[slot.k] === it.id;
         var sub = '', btn = '';
-        if (own) {
+        if (slot.k === 'char') {
+          sub = '<div class="cmp-tag">' + (eq ? '✅ 正在使用' : '点一下就换') + '</div>';
+          if (!eq) btn = '<button class="btn btn-sm btn-primary" data-act="cmpEquip" data-id="' + it.id + '">选它</button>';
+        } else if (own) {
           sub = '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : (it.base ? '点一下换回' : '已解锁')) + '</div>';
           if (!eq) btn = '<button class="btn btn-sm btn-primary" data-act="cmpEquip" data-id="' + it.id + '">' + (it.base ? '换回' : '穿上') + '</button>';
         } else if (it.cost) {
@@ -1141,7 +1144,7 @@
         } else {
           sub = '<div class="cmp-tag lock">🔒 ' + it.needText + '</div>';
         }
-        var subHtml = it.base ? '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : '默认拥有') + '</div>' : sub;
+        var subHtml = (slot.k === 'char' || !it.base) ? sub : '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : '默认拥有') + '</div>';
         return '<div class="cmp-item' + (eq ? ' eq' : '') + (own ? ' owned' : ' locked') + '">' +
           '<div class="cmp-ico">' + it.em + '</div>' +
           '<div class="cmp-name">' + it.name + '</div>' +
@@ -1160,7 +1163,7 @@
       '<div class="g-card cmp-hero">' +
         '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
         '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
-          '<div class="rk-note">这是你的学习搭子「小星」。答题、清错题、模拟卷考满分，它就会解锁新衣服、新披风、新伙伴。</div>' +
+          '<div class="rk-note">9 种形象全部免费自选：男生、女生、小猫、小狗、小兔、熊猫、小狐、小熊、小恐龙；服装、披风、头饰、手持和小伙伴对所有形象都通用。答题、清错题、模拟卷考满分还能解锁更多装扮。</div>' +
           '<div class="cmp-rule">✅ 靠学习免费解锁　✅ 星币明码兑换<br>🚫 不能充值　🚫 没有随机抽奖　🚫 不影响做题</div>' +
           '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="poster">📤 带伙伴上成绩海报</button></div>' +
         '</div>' +
@@ -1822,7 +1825,7 @@
       '<div class="g-card cmp-hero">' +
         '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
         '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
-          '<div class="rk-note">我的学习搭子「小星」 · 已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币</div>' +
+          '<div class="rk-note">我的学习搭子「' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name) + '」 · 已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币</div>' +
           '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
         '</div>' +
       '</div>' +
@@ -1838,18 +1841,34 @@
     if (document.getElementById('nameGate')) return;
     var d = document.createElement('div');
     d.id = 'nameGate'; d.className = 'gate-mask';
-    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先给自己起个名字吧</h3>' +
+    var curCh = (C.Store.getCos().equip || {}).char || 'char_boy';
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先起个名字，再挑个学习搭子</h3>' +
       '<p>老师会在排行榜上看到这个名字；起好后会自动记住，下次打开不用再填。</p>' +
       '<input id="gateName" class="fill-input" maxlength="12" placeholder="例如：初一3班 张三">' +
+      '<div class="gate-sub">挑一个陪你学习的伙伴（男生、女生或小动物，之后还能在装扮屋换）：</div>' +
+      '<div class="gate-chars">' + CP.CHARS.map(function (ch) {
+        return '<button type="button" class="gate-char' + (ch.id === curCh ? ' active' : '') + '" data-gate-char="' + ch.id + '">' +
+          '<span>' + ch.em + '</span>' + ch.name.split(' · ')[0] + '</button>';
+      }).join('') + '</div>' +
       '<div class="gate-err" id="gateErr"></div>' +
       '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button></div>';
     document.body.appendChild(d);
+    Array.prototype.forEach.call(d.querySelectorAll('[data-gate-char]'), function (b) {
+      b.addEventListener('click', function () {
+        curCh = b.getAttribute('data-gate-char');
+        Array.prototype.forEach.call(d.querySelectorAll('.gate-char'), function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
     function submit() {
       var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
       if (!v || v === '我') { var e = document.getElementById('gateErr'); if (e) e.textContent = '名字不能为空，也不能只写“我”'; return; }
       rankData.profile.name = v; rankSave();
+      var gc = C.Store.getCos();
+      gc.equip.char = curCh;
+      C.Store.setCos({ equip: gc.equip });
       d.parentNode.removeChild(d);
-      C.toast('你好，' + v + '！名字已记住');
+      var chn = (CP.MAP[curCh] || CP.MAP.char_boy).name.replace(' · ', ' ');
+      C.toast('你好，' + v + '！' + chn + ' 会陪你一起学习');
       cloudTried = false;
       render();
       maybeAutoSync();

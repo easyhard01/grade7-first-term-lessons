@@ -924,6 +924,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .cmp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 }
 
+/* ===== 起名弹窗选伙伴 + 形象选择 ===== */
+.gate-sub{font-size:12.5px;color:#cfc9f5;margin:8px 0 2px;text-align:left}
+.gate-chars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 4px}
+.gate-char{padding:8px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.gate-char span{font-size:22px;line-height:1}
+.gate-char.active{border-color:#ffd76e;background:rgba(255,215,110,.16);box-shadow:0 0 0 2px rgba(255,215,110,.3) inset;color:#ffd76e}
+@media(max-width:820px){
+  .gate-chars{grid-template-columns:repeat(5,1fr);gap:6px}
+  .gate-char{font-size:10.5px;padding:7px 1px}
+}
+
 </style>
 </head>
 <body>
@@ -1121,8 +1132,9 @@ window.Core = (function () {
     function defCos() {
       return {
         av: '🦊', title: '',
-        owned: ['🦊', 'c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none'],
-        equip: { bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
+        owned: ['🦊', 'c:char_boy', 'c:char_girl', 'c:char_cat', 'c:char_dog', 'c:char_rabbit', 'c:char_panda', 'c:char_fox', 'c:char_bear', 'c:char_dino',
+          'c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none'],
+        equip: { char: 'char_boy', bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
         unlocked: []
       };
     }
@@ -6636,6 +6648,7 @@ window.Companion = (function () {
   }
 
   var SLOTS = [
+    { k: 'char', name: '形象', em: '🧒' },
     { k: 'bg', name: '场景', em: '🌌' },
     { k: 'outfit', name: '服装', em: '👕' },
     { k: 'cloak', name: '披风', em: '🦸' },
@@ -6645,7 +6658,28 @@ window.Companion = (function () {
   ];
 
   /* need: 学习条件自动解锁（免费）；cost: 星币明码兑换（不随机） */
+  var CHARS = [
+    { id: 'char_boy', name: '男生 · 小星', em: '🧒' },
+    { id: 'char_girl', name: '女生 · 小月', em: '👧' },
+    { id: 'char_cat', name: '小猫 · 喵喵', em: '🐱' },
+    { id: 'char_dog', name: '小狗 · 旺财', em: '🐶' },
+    { id: 'char_rabbit', name: '小兔 · 跳跳', em: '🐰' },
+    { id: 'char_panda', name: '熊猫 · 团团', em: '🐼' },
+    { id: 'char_fox', name: '小狐 · 阿狸', em: '🦊' },
+    { id: 'char_bear', name: '小熊 · 抱抱', em: '🐻' },
+    { id: 'char_dino', name: '小恐龙 · 咕噜', em: '🦕' }
+  ];
   var ITEMS = [
+    /* ---------- 形象（全部免费自选） ---------- */
+    { id: 'char_boy', slot: 'char', name: '男生 · 小星', em: '🧒', base: true, desc: '阳光男孩' },
+    { id: 'char_girl', slot: 'char', name: '女生 · 小月', em: '👧', base: true, desc: '可爱女孩' },
+    { id: 'char_cat', slot: 'char', name: '小猫 · 喵喵', em: '🐱', base: true, desc: '橘猫小可爱' },
+    { id: 'char_dog', slot: 'char', name: '小狗 · 旺财', em: '🐶', base: true, desc: '元气柴犬' },
+    { id: 'char_rabbit', slot: 'char', name: '小兔 · 跳跳', em: '🐰', base: true, desc: '长耳小白兔' },
+    { id: 'char_panda', slot: 'char', name: '熊猫 · 团团', em: '🐼', base: true, desc: '圆滚滚国宝' },
+    { id: 'char_fox', slot: 'char', name: '小狐 · 阿狸', em: '🦊', base: true, desc: '机灵小狐狸' },
+    { id: 'char_bear', slot: 'char', name: '小熊 · 抱抱', em: '🐻', base: true, desc: '温暖小熊' },
+    { id: 'char_dino', slot: 'char', name: '小恐龙 · 咕噜', em: '🦕', base: true, desc: '呆萌小恐龙' },
     /* ---------- 场景 ---------- */
     { id: 'bg_space', slot: 'bg', name: '星空教室', em: '🌌', base: true, desc: '默认场景' },
     { id: 'bg_lib', slot: 'bg', name: '安静图书馆', em: '📚', need: function (c) { return c.done >= 3; }, needText: '学完 3 节课解锁' },
@@ -6698,14 +6732,16 @@ window.Companion = (function () {
   var MAP = {};
   ITEMS.forEach(function (it) { MAP[it.id] = it; });
   var DEFAULTS = {
-    bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none',
+    char: 'char_boy', bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none',
     hat: 'hat_none', hand: 'hand_none', pet: 'pet_none'
   };
+  var CHAR_IDS = CHARS.map(function (ch) { return 'c:' + ch.id; });
 
   function defaultCos() {
     return {
-      av: '🦊', title: '', owned: ['🦊', 'c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none'],
-      equip: { bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
+      av: '🦊', title: '',
+      owned: ['🦊'].concat(CHAR_IDS, ['c:bg_space', 'c:outfit_uniform', 'c:cloak_none', 'c:hat_none', 'c:hand_none', 'c:pet_none']),
+      equip: { char: 'char_boy', bg: 'bg_space', outfit: 'outfit_uniform', cloak: 'cloak_none', hat: 'hat_none', hand: 'hand_none', pet: 'pet_none' },
       unlocked: []
     };
   }
@@ -6943,29 +6979,35 @@ window.Companion = (function () {
     return '';
   }
 
-  function svg(cosIn) {
-    var c = norm(cosIn || cos());
-    var eq = c.equip || {};
-    var u = ++UID;
-    var o = OUTFITS[eq.outfit] || OUTFITS.outfit_uniform;
-    var parts = [];
-    parts.push('<svg viewBox="0 0 220 300" width="220" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习成长伙伴" style="width:100%;height:100%;display:block">');
-    parts.push('<rect width="220" height="300" rx="18" fill="#141034"/>');
-    parts.push(bgSvg(eq.bg, u));
-    /* 披风（在身体后面） */
-    if (eq.cloak && eq.cloak !== 'cloak_none') {
-      var cl = CLOAKS[eq.cloak] || CLOAKS.cloak_red;
-      parts.push('<path d="M72,150 C46,190 40,236 52,264 C78,274 124,274 150,264 C160,236 154,190 128,150 Z" fill="' + cl[0] + '" opacity="0.9"/>');
-      parts.push('<path d="M72,150 C60,192 56,232 64,262 C84,269 104,270 112,270 C92,238 88,190 98,158 Z" fill="' + cl[1] + '" opacity="0.45"/>');
-      if (eq.cloak === 'cloak_star' || eq.cloak === 'cloak_rainbow') {
-        for (var s = 0; s < 6; s++) parts.push('<circle cx="' + (58 + s * 17) + '" cy="' + (196 + (s % 2) * 26) + '" r="2.4" fill="#fff" opacity="0.85"/>');
-      }
+  function drawEyes(parts, lash) {
+    parts.push('<ellipse cx="86" cy="107" rx="5.4" ry="7" fill="#2b2144"/><ellipse cx="114" cy="107" rx="5.4" ry="7" fill="#2b2144"/>');
+    parts.push('<circle cx="84.3" cy="104.2" r="2.1" fill="#fff"/><circle cx="112.3" cy="104.2" r="2.1" fill="#fff"/>');
+    parts.push('<circle cx="88" cy="109.6" r="1" fill="#fff" opacity="0.8"/><circle cx="116" cy="109.6" r="1" fill="#fff" opacity="0.8"/>');
+    if (lash) parts.push('<path d="M80,103 L76,100 M120,103 L124,100" stroke="#2b2144" stroke-width="2" stroke-linecap="round"/>');
+  }
+  function drawBlush(parts, cy, col) {
+    parts.push('<ellipse cx="76" cy="' + (cy || 120) + '" rx="6" ry="3.4" fill="' + (col || '#ff9aa8') + '" opacity="0.55"/><ellipse cx="124" cy="' + (cy || 120) + '" rx="6" ry="3.4" fill="' + (col || '#ff9aa8') + '" opacity="0.55"/>');
+  }
+
+  function drawHuman(parts, eq, o, female) {
+    var hair = female ? '#4a2c3f' : '#33263a';
+    var hairHi = female ? '#6b4258' : '#4a3852';
+    /* 女生长发（在身体后面） */
+    if (female) {
+      parts.push('<path d="M62,98 C48,136 48,184 62,214 C76,224 92,224 100,218 C108,224 124,224 138,214 C152,184 152,136 138,98 Z" fill="' + hair + '"/>');
     }
-    /* 腿和鞋 */
+    /* 腿和裙/裤 */
     if (o.style === 'hanfu') {
       parts.push('<path d="M72,196 L128,196 L136,262 Q100,272 64,262 Z" fill="' + o.main + '"/>');
       parts.push('<path d="M100,196 V264" stroke="' + o.dark + '" stroke-width="3" opacity="0.6"/>');
       parts.push('<rect x="78" y="264" width="18" height="10" rx="5" fill="#3a2a3a"/><rect x="104" y="264" width="18" height="10" rx="5" fill="#3a2a3a"/>');
+    } else if (female) {
+      parts.push('<rect x="85" y="230" width="13" height="38" rx="6" fill="#f3d3b8"/><rect x="104" y="230" width="13" height="38" rx="6" fill="#f3d3b8"/>');
+      parts.push('<rect x="84" y="242" width="15" height="20" rx="4" fill="#ffffff" opacity="0.9"/><rect x="103" y="242" width="15" height="20" rx="4" fill="#ffffff" opacity="0.9"/>');
+      parts.push('<path d="M66,212 L134,212 L144,258 Q100,272 56,258 Z" fill="' + o.main + '"/>');
+      parts.push('<path d="M86,218 L78,257 M100,218 L100,264 M114,218 L122,257" stroke="' + o.dark + '" stroke-width="2.4" opacity="0.55"/>');
+      parts.push('<rect x="78" y="264" width="19" height="12" rx="6" fill="#3a2a3a"/><rect x="103" y="264" width="19" height="12" rx="6" fill="#3a2a3a"/>');
+      parts.push('<rect x="80" y="269" width="15" height="3" rx="1.5" fill="#fff" opacity="0.55"/><rect x="105" y="269" width="15" height="3" rx="1.5" fill="#fff" opacity="0.55"/>');
     } else {
       parts.push('<rect x="82" y="224" width="15" height="44" rx="7" fill="' + o.pants + '"/><rect x="103" y="224" width="15" height="44" rx="7" fill="' + o.pants + '"/>');
       parts.push('<rect x="77" y="262" width="23" height="13" rx="6" fill="#24203a"/><rect x="100" y="262" width="23" height="13" rx="6" fill="#24203a"/>');
@@ -7016,14 +7058,169 @@ window.Companion = (function () {
     parts.push('<rect x="92" y="136" width="16" height="18" rx="7" fill="#f3cba9"/>');
     parts.push('<circle cx="64" cy="108" r="7" fill="#ffe0c2"/><circle cx="136" cy="108" r="7" fill="#ffe0c2"/>');
     parts.push('<circle cx="100" cy="104" r="37" fill="#ffe0c2"/>');
-    parts.push('<path d="M62,104 C58,64 82,52 100,52 C120,52 142,66 138,104 C132,86 122,80 112,80 C104,89 86,89 78,79 C72,85 66,94 62,104 Z" fill="#33263a"/>');
-    parts.push('<path d="M84,74 C92,68 108,68 116,74" fill="none" stroke="#4a3852" stroke-width="3" stroke-linecap="round" opacity="0.7"/>');
-    /* 五官 */
-    parts.push('<ellipse cx="86" cy="107" rx="5.2" ry="6.8" fill="#2b2144"/><ellipse cx="114" cy="107" rx="5.2" ry="6.8" fill="#2b2144"/>');
-    parts.push('<circle cx="84.4" cy="104.4" r="2" fill="#fff"/><circle cx="112.4" cy="104.4" r="2" fill="#fff"/>');
-    parts.push('<circle cx="88" cy="109.5" r="1" fill="#fff" opacity="0.8"/><circle cx="116" cy="109.5" r="1" fill="#fff" opacity="0.8"/>');
-    parts.push('<ellipse cx="76" cy="120" rx="6" ry="3.4" fill="#ff9aa8" opacity="0.55"/><ellipse cx="124" cy="120" rx="6" ry="3.4" fill="#ff9aa8" opacity="0.55"/>');
+    parts.push('<path d="M62,104 C58,64 82,52 100,52 C120,52 142,66 138,104 C132,86 122,80 112,80 C104,89 86,89 78,79 C72,85 66,94 62,104 Z" fill="' + hair + '"/>');
+    parts.push('<path d="M84,74 C92,68 108,68 116,74" fill="none" stroke="' + hairHi + '" stroke-width="3" stroke-linecap="round" opacity="0.7"/>');
+    if (female) {
+      parts.push('<path d="M64,96 C60,124 62,148 70,162 C64,140 64,116 68,100 Z" fill="' + hair + '"/>');
+      parts.push('<path d="M136,96 C140,124 138,148 130,162 C136,140 136,116 132,100 Z" fill="' + hair + '"/>');
+    }
+    drawEyes(parts, female);
+    drawBlush(parts, 120);
     parts.push('<path d="M94,124 Q100,130 106,124" fill="none" stroke="#b85a5a" stroke-width="2.6" stroke-linecap="round"/>');
+  }
+
+  var ANIMALS = {
+    char_cat: { fur: '#f7b267', fur2: '#ffe2bb', paw: '#ffd9a8', earIn: '#ffb3c1', nose: '#e87a8a' },
+    char_dog: { fur: '#dfa35f', fur2: '#fff1d6', paw: '#f3c98e', earIn: '#c98446', nose: '#3a2a25' },
+    char_rabbit: { fur: '#f3f0ff', fur2: '#ffffff', paw: '#ffffff', earIn: '#ffb3c8', nose: '#ff8fa8' },
+    char_panda: { fur: '#f7f7ff', fur2: '#ffffff', paw: '#2c2a3a', earIn: '#3a3748', nose: '#2c2a3a' },
+    char_fox: { fur: '#f08a3c', fur2: '#fff4e6', paw: '#5a3a2a', earIn: '#ffd0a8', nose: '#2c2033' },
+    char_bear: { fur: '#b57a4e', fur2: '#f0d3b0', paw: '#8f5c38', earIn: '#e0b48a', nose: '#3a2a22' },
+    char_dino: { fur: '#5ed08a', fur2: '#e6f7d9', paw: '#3fb06a', earIn: '#ffd76e', nose: '#2f7a52' }
+  };
+
+  function animalVest(parts, o) {
+    parts.push('<rect x="72" y="164" width="56" height="64" rx="16" fill="' + o.main + '"/>');
+    if (o.style === 'uniform') {
+      parts.push('<polygon points="86,164 100,164 100,184 86,174" fill="#fff"/><polygon points="114,164 100,164 100,184 114,174" fill="#fff"/>');
+      parts.push('<polygon points="100,180 108,185 100,197 92,185" fill="#e14b5a"/>');
+      parts.push('<circle cx="100" cy="208" r="2.2" fill="#fff"/>');
+      parts.push('<rect x="72" y="220" width="56" height="6" fill="' + o.dark + '"/>');
+    } else if (o.style === 'sport') {
+      parts.push('<rect x="72" y="164" width="56" height="8" fill="#fff" opacity="0.85"/>');
+      parts.push('<polygon points="100,190 107,195 100,202 93,195" fill="#ffd76e"/>');
+      parts.push('<rect x="72" y="220" width="56" height="6" fill="' + o.dark + '"/>');
+    } else if (o.style === 'hanfu') {
+      parts.push('<path d="M86,164 L100,190 L114,164 Z" fill="' + o.trim + '"/>');
+      parts.push('<rect x="72" y="204" width="56" height="9" fill="#ffd76e"/><circle cx="100" cy="208.5" r="3.6" fill="#ff7a95"/>');
+    } else if (o.style === 'explorer') {
+      parts.push('<rect x="80" y="176" width="40" height="30" rx="8" fill="#22335c"/>');
+      parts.push('<circle cx="100" cy="191" r="8" fill="#4fe0ff" opacity="0.9"/><circle cx="100" cy="191" r="3.6" fill="#22335c"/>');
+      parts.push('<rect x="72" y="214" width="56" height="7" fill="#4fe0ff" opacity="0.75"/>');
+    } else if (o.style === 'bachelor') {
+      parts.push('<path d="M86,164 L100,196 L114,164 L122,164 L106,224 L94,224 L78,164 Z" fill="' + o.trim + '" opacity="0.85"/>');
+      parts.push('<rect x="72" y="220" width="56" height="6" fill="#11101f"/><circle cx="100" cy="206" r="3.6" fill="#ffd76e"/>');
+    } else if (o.style === 'star') {
+      parts.push('<polygon points="' + starPts(100, 196, 13, 5.5, 5) + '" fill="#fff8e0"/>');
+      parts.push('<rect x="72" y="220" width="56" height="7" fill="' + o.dark + '"/>');
+    } else if (o.style === 'sailor') {
+      parts.push('<polygon points="82,164 100,180 118,164 126,178 100,196 74,178" fill="' + o.dark + '"/>');
+      parts.push('<polygon points="100,180 107,185 100,197 93,185" fill="' + o.trim + '"/>');
+      parts.push('<rect x="72" y="220" width="56" height="6" fill="' + o.dark + '"/>');
+    }
+  }
+
+  function drawAnimal(parts, eq, o, id) {
+    var a = ANIMALS[id] || ANIMALS.char_cat;
+    var fur = a.fur, fur2 = a.fur2, paw = a.paw;
+    /* 尾巴（在身体后面） */
+    if (id === 'char_cat') parts.push('<path d="M132,238 C158,240 164,214 152,200 C148,196 142,198 144,204 C150,214 146,226 130,224 Z" fill="' + fur + '"/>');
+    else if (id === 'char_dog') parts.push('<path d="M132,236 C154,230 158,212 146,204 C142,202 138,206 142,210 C148,216 142,226 130,226 Z" fill="' + fur + '"/>');
+    else if (id === 'char_rabbit') parts.push('<circle cx="150" cy="244" r="13" fill="' + fur2 + '" stroke="#e4dcf5" stroke-width="2"/>');
+    else if (id === 'char_fox') parts.push('<path d="M128,242 C164,250 182,220 168,198 C158,184 138,190 142,200 C158,206 164,224 130,226 Z" fill="' + fur + '"/><path d="M158,196 C170,196 178,208 176,220 C170,210 162,206 152,206 Z" fill="' + fur2 + '"/>');
+    else if (id === 'char_bear') parts.push('<circle cx="150" cy="248" r="9" fill="' + fur + '"/>');
+    else if (id === 'char_dino') parts.push('<path d="M126,238 C164,244 184,230 180,208 C176,192 158,190 156,202 C168,208 172,224 130,226 Z" fill="' + fur + '"/><polygon points="166,196 172,184 176,200" fill="' + a.earIn + '"/><polygon points="154,192 158,180 164,192" fill="' + a.earIn + '"/>');
+    /* 脚 */
+    if (id === 'char_panda') {
+      parts.push('<ellipse cx="82" cy="262" rx="16" ry="12" fill="' + paw + '"/><ellipse cx="118" cy="262" rx="16" ry="12" fill="' + paw + '"/>');
+    } else if (id === 'char_dino') {
+      parts.push('<ellipse cx="80" cy="264" rx="15" ry="10" fill="' + paw + '"/><ellipse cx="120" cy="264" rx="15" ry="10" fill="' + paw + '"/>');
+    } else {
+      parts.push('<ellipse cx="82" cy="264" rx="14" ry="10" fill="' + paw + '"/><ellipse cx="118" cy="264" rx="14" ry="10" fill="' + paw + '"/>');
+    }
+    /* 身体 */
+    if (id === 'char_panda') {
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="#ffffff"/>');
+      parts.push('<path d="M72,178 C56,188 54,212 64,224" fill="none" stroke="' + paw + '" stroke-width="14" stroke-linecap="round"/><path d="M128,178 C144,188 146,212 136,224" fill="none" stroke="' + paw + '" stroke-width="14" stroke-linecap="round"/>');
+    } else if (id === 'char_dino') {
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="24" ry="26" fill="' + fur2 + '"/>');
+      parts.push('<polygon points="68,182 58,170 74,172" fill="' + a.earIn + '"/><polygon points="72,200 60,194 74,190" fill="' + a.earIn + '"/>');
+    } else {
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="' + fur2 + '"/>');
+    }
+    /* 头 */
+    parts.push('<circle cx="100" cy="106" r="38" fill="' + fur + '"/>');
+    if (id === 'char_cat') {
+      parts.push('<polygon points="68,82 62,48 90,68" fill="' + fur + '"/><polygon points="132,82 138,48 110,68" fill="' + fur + '"/>');
+      parts.push('<polygon points="71,76 68,58 84,69" fill="' + a.earIn + '"/><polygon points="129,76 132,58 116,69" fill="' + a.earIn + '"/>');
+      parts.push('<path d="M90,72 L94,82 M100,70 L100,81 M110,72 L106,82" stroke="#c97a36" stroke-width="3" stroke-linecap="round"/>');
+      parts.push('<ellipse cx="100" cy="118" rx="14" ry="10" fill="' + fur2 + '"/>');
+      drawEyes(parts, false);
+      parts.push('<polygon points="96,112 104,112 100,118" fill="' + a.nose + '"/><path d="M100,118 Q96,124 92,121 M100,118 Q104,124 108,121" stroke="#8a4a4a" stroke-width="2" fill="none" stroke-linecap="round"/>');
+      parts.push('<path d="M72,114 L56,110 M72,119 L56,121 M128,114 L144,110 M128,119 L144,121" stroke="#d9a36a" stroke-width="2" stroke-linecap="round"/>');
+    } else if (id === 'char_dog') {
+      parts.push('<path d="M66,78 C50,82 48,112 62,122 C72,118 74,98 72,84 Z" fill="#b97f43"/><path d="M134,78 C150,82 152,112 138,122 C128,118 126,98 128,84 Z" fill="#b97f43"/>');
+      parts.push('<ellipse cx="100" cy="120" rx="18" ry="13" fill="' + fur2 + '"/>');
+      drawEyes(parts, false);
+      parts.push('<ellipse cx="100" cy="113" rx="5.5" ry="4" fill="' + a.nose + '"/>');
+      parts.push('<path d="M100,117 V123 M100,123 Q94,128 90,124 M100,123 Q106,128 110,124" stroke="#6b4a36" stroke-width="2" fill="none" stroke-linecap="round"/>');
+      parts.push('<path d="M96,128 Q100,136 104,128 Z" fill="#ff8fa3"/>');
+    } else if (id === 'char_rabbit') {
+      parts.push('<ellipse cx="78" cy="42" rx="11" ry="34" fill="' + fur + '" stroke="#e1d8f5" stroke-width="2" transform="rotate(-8 78 42)"/>');
+      parts.push('<ellipse cx="122" cy="42" rx="11" ry="34" fill="' + fur + '" stroke="#e1d8f5" stroke-width="2" transform="rotate(8 122 42)"/>');
+      parts.push('<ellipse cx="78" cy="44" rx="5.5" ry="24" fill="' + a.earIn + '" transform="rotate(-8 78 44)"/>');
+      parts.push('<ellipse cx="122" cy="44" rx="5.5" ry="24" fill="' + a.earIn + '" transform="rotate(8 122 44)"/>');
+      drawEyes(parts, true);
+      parts.push('<ellipse cx="100" cy="118" rx="6" ry="4.5" fill="' + a.nose + '"/>');
+      parts.push('<path d="M100,122 V126 M100,126 Q94,131 90,127 M100,126 Q106,131 110,127" stroke="#b87a8a" stroke-width="2" fill="none" stroke-linecap="round"/>');
+      parts.push('<rect x="96.5" y="127" width="7" height="8" rx="2" fill="#fff" stroke="#e0d6f0" stroke-width="1.5"/>');
+    } else if (id === 'char_panda') {
+      parts.push('<circle cx="66" cy="72" r="15" fill="' + paw + '"/><circle cx="134" cy="72" r="15" fill="' + paw + '"/>');
+      parts.push('<ellipse cx="86" cy="106" rx="11" ry="13" fill="' + paw + '" transform="rotate(-18 86 106)"/><ellipse cx="114" cy="106" rx="11" ry="13" fill="' + paw + '" transform="rotate(18 114 106)"/>');
+      drawEyes(parts, false);
+      parts.push('<ellipse cx="100" cy="120" rx="10" ry="7" fill="' + fur2 + '"/><ellipse cx="100" cy="116" rx="4.5" ry="3.2" fill="' + a.nose + '"/>');
+      parts.push('<path d="M100,119 Q96,124 92,121 M100,119 Q104,124 108,121" stroke="#4a4658" stroke-width="2" fill="none" stroke-linecap="round"/>');
+    } else if (id === 'char_fox') {
+      parts.push('<polygon points="66,84 56,44 92,64" fill="' + fur + '"/><polygon points="134,84 144,44 108,64" fill="' + fur + '"/>');
+      parts.push('<polygon points="68,76 62,54 84,66" fill="' + a.earIn + '"/><polygon points="132,76 138,54 116,66" fill="' + a.earIn + '"/>');
+      parts.push('<polygon points="56,48 62,38 68,48" fill="#3a2a2a"/><polygon points="144,48 138,38 132,48" fill="#3a2a2a"/>');
+      parts.push('<path d="M64,112 C72,136 88,144 100,140 C112,144 128,136 136,112 C126,104 116,104 100,118 C84,104 74,104 64,112 Z" fill="' + fur2 + '"/>');
+      drawEyes(parts, false);
+      parts.push('<ellipse cx="100" cy="118" rx="5" ry="3.8" fill="' + a.nose + '"/><path d="M100,122 Q96,127 92,124 M100,122 Q104,127 108,124" stroke="#8a5a4a" stroke-width="2" fill="none" stroke-linecap="round"/>');
+    } else if (id === 'char_bear') {
+      parts.push('<circle cx="68" cy="74" r="15" fill="' + fur + '"/><circle cx="132" cy="74" r="15" fill="' + fur + '"/>');
+      parts.push('<circle cx="68" cy="74" r="8" fill="' + a.earIn + '"/><circle cx="132" cy="74" r="8" fill="' + a.earIn + '"/>');
+      parts.push('<ellipse cx="100" cy="120" rx="17" ry="12" fill="' + fur2 + '"/>');
+      drawEyes(parts, false);
+      parts.push('<ellipse cx="100" cy="114" rx="5.5" ry="4" fill="' + a.nose + '"/><path d="M100,118 V123 M100,123 Q95,127 91,124 M100,123 Q105,127 109,124" stroke="#6b4a36" stroke-width="2" fill="none" stroke-linecap="round"/>');
+    } else if (id === 'char_dino') {
+      parts.push('<polygon points="84,70 88,56 94,68" fill="' + a.earIn + '"/><polygon points="100,66 104,52 110,66" fill="' + a.earIn + '"/><polygon points="112,70 118,58 122,72" fill="' + a.earIn + '"/>');
+      parts.push('<ellipse cx="100" cy="120" rx="20" ry="13" fill="' + fur2 + '"/>');
+      drawEyes(parts, false);
+      parts.push('<circle cx="94" cy="116" r="1.8" fill="' + a.nose + '"/><circle cx="106" cy="116" r="1.8" fill="' + a.nose + '"/><path d="M92,124 Q100,130 108,124" stroke="#2f7a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>');
+      parts.push('<rect x="93" y="128" width="4" height="4" rx="1" fill="#fff"/><rect x="100" y="129" width="4" height="4" rx="1" fill="#fff"/>');
+    }
+    drawBlush(parts, 116, 'rgba(255,140,150,0.5)');
+    /* 穿衣服（小背心，不遮住动物特征） */
+    animalVest(parts, o);
+    /* 袖子 + 小爪子 */
+    parts.push('<path d="M78,176 C66,186 60,196 58,204" fill="none" stroke="' + o.main + '" stroke-width="14" stroke-linecap="round"/>');
+    parts.push('<circle cx="56" cy="207" r="8" fill="' + (id === 'char_panda' ? paw : a.paw) + '"/>');
+    parts.push('<path d="M122,176 C134,186 140,194 143,200" fill="none" stroke="' + o.main + '" stroke-width="14" stroke-linecap="round"/>');
+    parts.push('<circle cx="144" cy="204" r="8" fill="' + (id === 'char_panda' ? paw : a.paw) + '"/>');
+  }
+
+  function svg(cosIn) {
+    var c = norm(cosIn || cos());
+    var eq = c.equip || {};
+    var u = ++UID;
+    var o = OUTFITS[eq.outfit] || OUTFITS.outfit_uniform;
+    var ch = eq.char || 'char_boy';
+    var parts = [];
+    parts.push('<svg viewBox="0 0 220 300" width="220" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习成长伙伴" style="width:100%;height:100%;display:block">');
+    parts.push('<rect width="220" height="300" rx="18" fill="#141034"/>');
+    parts.push(bgSvg(eq.bg, u));
+    /* 披风（在身体后面） */
+    if (eq.cloak && eq.cloak !== 'cloak_none') {
+      var cl = CLOAKS[eq.cloak] || CLOAKS.cloak_red;
+      parts.push('<path d="M72,150 C46,190 40,236 52,264 C78,274 124,274 150,264 C160,236 154,190 128,150 Z" fill="' + cl[0] + '" opacity="0.9"/>');
+      parts.push('<path d="M72,150 C60,192 56,232 64,262 C84,269 104,270 112,270 C92,238 88,190 98,158 Z" fill="' + cl[1] + '" opacity="0.45"/>');
+      if (eq.cloak === 'cloak_star' || eq.cloak === 'cloak_rainbow') {
+        for (var s = 0; s < 6; s++) parts.push('<circle cx="' + (58 + s * 17) + '" cy="' + (196 + (s % 2) * 26) + '" r="2.4" fill="#fff" opacity="0.85"/>');
+      }
+    }
+    if (ch === 'char_boy' || ch === 'char_girl') drawHuman(parts, eq, o, ch === 'char_girl');
+    else drawAnimal(parts, eq, o, ch);
     /* 头饰 */
     parts.push(hatSvg(eq.hat));
     /* 手持 */
@@ -7061,7 +7258,7 @@ window.Companion = (function () {
   }
 
   return {
-    SLOTS: SLOTS, ITEMS: ITEMS, MAP: MAP, DEFAULTS: DEFAULTS,
+    SLOTS: SLOTS, ITEMS: ITEMS, MAP: MAP, DEFAULTS: DEFAULTS, CHARS: CHARS,
     defaultCos: defaultCos, norm: norm, isOwned: isOwned, ownedCount: ownedCount,
     totalOwnable: totalOwnable, checkUnlocks: checkUnlocks, equip: equip, buy: buy,
     ctx: ctx, svg: svg, drawOnCanvas: drawOnCanvas
@@ -7818,7 +8015,7 @@ window.Lesson = (function () {
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
       '<button class="cmp-home" data-act="shop">' +
         '<span class="cmp-thumb">' + CP.svg(cos) + '</span>' +
-        '<span class="cmp-home-tx"><b>我的学习搭子 · 小星</b>' +
+        '<span class="cmp-home-tx"><b>我的学习搭子 · ' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name.replace(' · ', ' ')) + '</b>' +
           '<span>已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + '</span>' +
           '<i>' + (cos.title ? C.esc(cos.title) : '答题、清错题、考满分就能换新装扮') + '</i></span>' +
         '<span class="cmp-go">去装扮 →</span>' +
@@ -8592,7 +8789,7 @@ window.Lesson = (function () {
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📊 成长中心</h2><span class="score">Lv.' + li.lv + '</span></div>' +
         '<div class="g-card cmp-growth">' +
           '<div class="cmp-stage cmp-stage-sm">' + CP.svg(cos) + '</div>' +
-          '<div class="cmp-growth-tx"><h3>🧑‍🎤 我的学习搭子 · 小星</h3>' +
+          '<div class="cmp-growth-tx"><h3>🧑‍🎤 我的学习搭子 · ' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name.replace(' · ', ' ')) + '</h3>' +
             '<div class="rk-note">已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币<br>装扮全部靠学习解锁或星币明码兑换，没有充值、没有抽奖。</div>' +
             '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
           '</div>' +
@@ -8808,7 +9005,10 @@ window.Lesson = (function () {
       var cards = items.map(function (it) {
         var own = CP.isOwned(it.id, cos), eq = cos.equip[slot.k] === it.id;
         var sub = '', btn = '';
-        if (own) {
+        if (slot.k === 'char') {
+          sub = '<div class="cmp-tag">' + (eq ? '✅ 正在使用' : '点一下就换') + '</div>';
+          if (!eq) btn = '<button class="btn btn-sm btn-primary" data-act="cmpEquip" data-id="' + it.id + '">选它</button>';
+        } else if (own) {
           sub = '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : (it.base ? '点一下换回' : '已解锁')) + '</div>';
           if (!eq) btn = '<button class="btn btn-sm btn-primary" data-act="cmpEquip" data-id="' + it.id + '">' + (it.base ? '换回' : '穿上') + '</button>';
         } else if (it.cost) {
@@ -8817,7 +9017,7 @@ window.Lesson = (function () {
         } else {
           sub = '<div class="cmp-tag lock">🔒 ' + it.needText + '</div>';
         }
-        var subHtml = it.base ? '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : '默认拥有') + '</div>' : sub;
+        var subHtml = (slot.k === 'char' || !it.base) ? sub : '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : '默认拥有') + '</div>';
         return '<div class="cmp-item' + (eq ? ' eq' : '') + (own ? ' owned' : ' locked') + '">' +
           '<div class="cmp-ico">' + it.em + '</div>' +
           '<div class="cmp-name">' + it.name + '</div>' +
@@ -8836,7 +9036,7 @@ window.Lesson = (function () {
       '<div class="g-card cmp-hero">' +
         '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
         '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
-          '<div class="rk-note">这是你的学习搭子「小星」。答题、清错题、模拟卷考满分，它就会解锁新衣服、新披风、新伙伴。</div>' +
+          '<div class="rk-note">9 种形象全部免费自选：男生、女生、小猫、小狗、小兔、熊猫、小狐、小熊、小恐龙；服装、披风、头饰、手持和小伙伴对所有形象都通用。答题、清错题、模拟卷考满分还能解锁更多装扮。</div>' +
           '<div class="cmp-rule">✅ 靠学习免费解锁　✅ 星币明码兑换<br>🚫 不能充值　🚫 没有随机抽奖　🚫 不影响做题</div>' +
           '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="poster">📤 带伙伴上成绩海报</button></div>' +
         '</div>' +
@@ -9498,7 +9698,7 @@ window.Lesson = (function () {
       '<div class="g-card cmp-hero">' +
         '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
         '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
-          '<div class="rk-note">我的学习搭子「小星」 · 已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币</div>' +
+          '<div class="rk-note">我的学习搭子「' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name) + '」 · 已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币</div>' +
           '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
         '</div>' +
       '</div>' +
@@ -9514,18 +9714,34 @@ window.Lesson = (function () {
     if (document.getElementById('nameGate')) return;
     var d = document.createElement('div');
     d.id = 'nameGate'; d.className = 'gate-mask';
-    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先给自己起个名字吧</h3>' +
+    var curCh = (C.Store.getCos().equip || {}).char || 'char_boy';
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先起个名字，再挑个学习搭子</h3>' +
       '<p>老师会在排行榜上看到这个名字；起好后会自动记住，下次打开不用再填。</p>' +
       '<input id="gateName" class="fill-input" maxlength="12" placeholder="例如：初一3班 张三">' +
+      '<div class="gate-sub">挑一个陪你学习的伙伴（男生、女生或小动物，之后还能在装扮屋换）：</div>' +
+      '<div class="gate-chars">' + CP.CHARS.map(function (ch) {
+        return '<button type="button" class="gate-char' + (ch.id === curCh ? ' active' : '') + '" data-gate-char="' + ch.id + '">' +
+          '<span>' + ch.em + '</span>' + ch.name.split(' · ')[0] + '</button>';
+      }).join('') + '</div>' +
       '<div class="gate-err" id="gateErr"></div>' +
       '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button></div>';
     document.body.appendChild(d);
+    Array.prototype.forEach.call(d.querySelectorAll('[data-gate-char]'), function (b) {
+      b.addEventListener('click', function () {
+        curCh = b.getAttribute('data-gate-char');
+        Array.prototype.forEach.call(d.querySelectorAll('.gate-char'), function (x) { x.classList.toggle('active', x === b); });
+      });
+    });
     function submit() {
       var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
       if (!v || v === '我') { var e = document.getElementById('gateErr'); if (e) e.textContent = '名字不能为空，也不能只写“我”'; return; }
       rankData.profile.name = v; rankSave();
+      var gc = C.Store.getCos();
+      gc.equip.char = curCh;
+      C.Store.setCos({ equip: gc.equip });
       d.parentNode.removeChild(d);
-      C.toast('你好，' + v + '！名字已记住');
+      var chn = (CP.MAP[curCh] || CP.MAP.char_boy).name.replace(' · ', ' ');
+      C.toast('你好，' + v + '！' + chn + ' 会陪你一起学习');
       cloudTried = false;
       render();
       maybeAutoSync();

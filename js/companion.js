@@ -535,16 +535,16 @@ window.Companion = (function () {
     }
     /* 身体 */
     if (id === 'char_panda') {
-      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="#ffffff"/>');
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/>');
       parts.push('<path d="M72,178 C56,188 54,212 64,224" fill="none" stroke="' + paw + '" stroke-width="14" stroke-linecap="round"/><path d="M128,178 C144,188 146,212 136,224" fill="none" stroke="' + paw + '" stroke-width="14" stroke-linecap="round"/>');
     } else if (id === 'char_dino') {
-      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="24" ry="26" fill="' + fur2 + '"/>');
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/>');
       parts.push('<polygon points="68,182 58,170 74,172" fill="' + a.earIn + '"/><polygon points="72,200 60,194 74,190" fill="' + a.earIn + '"/>');
     } else {
-      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="' + fur2 + '"/>');
+      parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/>');
     }
-    /* 短脖子底座（会被下面的蓬松肩颈毛自然盖住，不露长条脖子） */
-    parts.push('<path d="M88,138 L112,138 L117,158 L83,158 Z" fill="' + fur + '"/>');
+    /* 很短的脖子：只在下巴和衣领之间露一点点，颜色和身体一致 */
+    parts.push('<path d="M90,138 L110,138 L114,162 L86,162 Z" fill="' + fur + '"/>');
     /* 头（先记录位置，画完后整体放大 5% 并略下移，Q 版大头更可爱） */
     var headStart = parts.length;
     parts.push('<circle cx="100" cy="106" r="38" fill="' + fur + '"/>');
@@ -601,18 +601,15 @@ window.Companion = (function () {
     /* 头部整体放大 5% 略下移（Q 版大头比例） */
     var headParts = parts.splice(headStart);
     parts.push('<g transform="translate(100,133) scale(1.05) translate(-100,-130)">' + headParts.join('') + '</g>');
-    /* 蓬松肩颈毛：像小围脖一样从下巴自然过渡到肩膀，头身衔接更圆润可爱 */
-    parts.push('<path d="M78,141 C70,150 72,162 78,168 L122,168 C128,162 130,150 122,141 C115,150 109,154 100,154 C91,154 85,150 78,141 Z" fill="' + fur + '" stroke="rgba(0,0,0,.07)" stroke-width="1"/>');
-    parts.push('<ellipse cx="100" cy="160" rx="9" ry="6" fill="' + fur2 + '" opacity="0.92"/>');
-    parts.push('<path d="M86,143 Q100,152 114,143" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="2.2" stroke-linecap="round"/>');
     drawBlush(parts, 116, 'rgba(255,140,150,0.5)');
-    /* 穿衣服（小背心，不遮住动物特征） */
+    /* 衣服整体上移 9px 紧贴下巴，领口和红领带完整露出；袖子和小爪子跟着一起上移 */
+    parts.push('<g transform="translate(0,-9)">');
     animalVest(parts, o);
-    /* 袖子 + 小爪子 */
     parts.push('<path d="M78,176 C66,186 60,196 58,204" fill="none" stroke="' + o.main + '" stroke-width="14" stroke-linecap="round"/>');
     parts.push('<circle cx="56" cy="207" r="8" fill="' + (id === 'char_panda' ? paw : a.paw) + '"/>');
     parts.push('<path d="M122,176 C134,186 140,194 143,200" fill="none" stroke="' + o.main + '" stroke-width="14" stroke-linecap="round"/>');
     parts.push('<circle cx="144" cy="204" r="8" fill="' + (id === 'char_panda' ? paw : a.paw) + '"/>');
+    parts.push('</g>');
   }
 
   function svg(cosIn) {

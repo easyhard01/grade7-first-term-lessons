@@ -19,3 +19,22 @@ alter table public.scores add column if not exists week_score int not null defau
 drop policy if exists "public update" on public.scores;
 -- 说明：按名字更新，属于班级共用榜的简易方案；管理员账号仍可在后台任意改分/删记录
 create policy "public update" on public.scores for update using (true) with check (true);
+
+-- ===== 升级（2026-12-31）：学号 + 4 位口令：跨设备存档 & 云端错题本 =====
+-- 在 Supabase SQL Editor 里运行下面整段（只需一次）
+create table if not exists public.students (
+  sid text primary key,
+  pin_hash text not null,
+  name text not null default '',
+  save jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.students enable row level security;
+drop policy if exists "students read" on public.students;
+drop policy if exists "students insert" on public.students;
+drop policy if exists "students update" on public.students;
+create policy "students read" on public.students for select using (true);
+create policy "students insert" on public.students for insert with check (true);
+create policy "students update" on public.students for update using (true) with check (true);
+-- 说明：前端用「学号 + 4 位口令哈希」校验身份；save 里包含全部学习进度和错题本（JSON），
+-- 班级场景够用；不要在这里存手机号、照片等敏感信息。

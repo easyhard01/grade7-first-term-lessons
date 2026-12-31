@@ -935,6 +935,16 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .gate-char{font-size:10.5px;padding:7px 1px}
 }
 
+/* ===== 学号云存档 & 云端错题本 ===== */
+.gate-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gate-row2 .fill-input{margin:0!important}
+.gate-skip{margin-top:8px;background:rgba(255,255,255,.06)!important;color:#cfc9f5!important;border-color:rgba(255,255,255,.16)!important;font-weight:600!important}
+.gate-btnrow{display:flex;gap:8px;margin-top:8px}
+.gate-btnrow .btn{flex:1;padding:11px 8px!important;font-size:13.5px!important}
+.acct-ok{font-size:12.5px;line-height:1.7;color:#b9f5d6;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.35);border-radius:12px;padding:9px 10px;margin:8px 0;text-align:left}
+.acct-note{font-size:11.5px;color:#9f99c8;line-height:1.6;margin-top:8px;text-align:left}
+@media(max-width:820px){.gate-row2{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1140,42 +1150,43 @@ window.Core = (function () {
     }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
     var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {}, coins: 30, cos: defCos(), daily: null, goal: null };
+    function applyRaw(d) {
+      if (!d || typeof d !== 'object') return;
+      data.stars = d.stars || {};
+      data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
+      data.wrong.forEach(function (w) { if (typeof w.dueAt !== 'number') { w.st = w.st || 0; w.dueAt = Date.now(); } });
+      data.score = d.score || 0;
+      data.sound = d.sound !== false;
+      data.items = merge(defItems(), d.items || {});
+      data.badges = Array.isArray(d.badges) ? d.badges : [];
+      data.stats = merge(defStats(), d.stats || {});
+      data.sign = d.sign || { date: '', streak: 0 };
+      data.task = d.task || defTask();
+      data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
+      data.coins = typeof d.coins === 'number' ? d.coins : 30;
+      var bc = defCos();
+      if (d.cos && typeof d.cos === 'object') {
+        bc.av = d.cos.av || '🦊'; bc.title = d.cos.title || '';
+        if (Array.isArray(d.cos.owned)) d.cos.owned.forEach(function (k) { if (bc.owned.indexOf(k) < 0) bc.owned.push(k); });
+        if (d.cos.equip && typeof d.cos.equip === 'object') {
+          for (var ek in bc.equip) if (d.cos.equip[ek]) bc.equip[ek] = d.cos.equip[ek];
+        }
+        if (Array.isArray(d.cos.unlocked)) bc.unlocked = d.cos.unlocked;
+      }
+      data.cos = bc;
+      data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
+      data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
+    }
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
-        if (raw) {
-          var d = JSON.parse(raw);
-          if (d && typeof d === 'object') {
-            data.stars = d.stars || {};
-            data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
-            data.wrong.forEach(function (w) { if (typeof w.dueAt !== 'number') { w.st = w.st || 0; w.dueAt = Date.now(); } });
-            data.score = d.score || 0;
-            data.sound = d.sound !== false;
-            data.items = merge(defItems(), d.items || {});
-            data.badges = Array.isArray(d.badges) ? d.badges : [];
-            data.stats = merge(defStats(), d.stats || {});
-            data.sign = d.sign || { date: '', streak: 0 };
-            data.task = d.task || defTask();
-            data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
-            data.coins = typeof d.coins === 'number' ? d.coins : 30;
-            var bc = defCos();
-            if (d.cos && typeof d.cos === 'object') {
-              bc.av = d.cos.av || '🦊'; bc.title = d.cos.title || '';
-              if (Array.isArray(d.cos.owned)) d.cos.owned.forEach(function (k) { if (bc.owned.indexOf(k) < 0) bc.owned.push(k); });
-              if (d.cos.equip && typeof d.cos.equip === 'object') {
-                for (var ek in bc.equip) if (d.cos.equip[ek]) bc.equip[ek] = d.cos.equip[ek];
-              }
-              if (Array.isArray(d.cos.unlocked)) bc.unlocked = d.cos.unlocked;
-            }
-            data.cos = bc;
-            data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
-            data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
-          }
-        }
+        if (raw) { var d = JSON.parse(raw); if (d && typeof d === 'object') applyRaw(d); }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
     }
+    var onSaveCb = null;
     function save() {
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+      if (onSaveCb) { try { onSaveCb(); } catch (e2) { /* ignore */ } }
     }
     function grantBadge(id) {
       if (!data.badges) data.badges = [];
@@ -1196,6 +1207,9 @@ window.Core = (function () {
     return {
       get: function () { return data; },
       save: save,
+      onSave: function (fn) { onSaveCb = fn; },
+      exportSave: function () { return JSON.parse(JSON.stringify(data)); },
+      replaceSave: function (d) { applyRaw(d); save(); },
       setStars: function (stageId, n) {
         if (!data.stars[stageId] || n > data.stars[stageId]) data.stars[stageId] = n;
         save();
@@ -8031,6 +8045,7 @@ window.Lesson = (function () {
       '</div>' +
       '<div class="toolbar home-tools">' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
+        '<button class="btn btn-sm" data-act="account">☁️ 云存档' + (acct ? ' ✓' : '') + '</button>' +
         '<button class="btn btn-sm" data-act="sound">' + (st.sound ? '🔊 音效开' : '🔇 音效关') + '</button>' +
         '<button class="btn btn-sm" data-act="reset">🔄 重置进度</button>' +
       '</div>' +
@@ -8120,10 +8135,13 @@ window.Lesson = (function () {
         '</div>';
       }).join('') + '</div>';
     }
+    var cloudTip = acct
+      ? '<div class="g-card" style="border-color:rgba(93,220,151,.45)"><div class="rk-note">☁️ 云端错题本已开启（学号 ' + C.esc(acct.sid) + '）：本页 ' + list.length + ' 道错题会随存档自动同步，换手机登录同一学号就能接着复习。</div></div>'
+      : '<div class="g-card"><div class="rk-note">☁️ 换手机不想丢错题？用「学号 + 4 位口令」登录或注册后，错题本会自动存到云端。</div><div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="account">☁️ 登录 / 注册云存档</button></div></div>';
     app.innerHTML =
       '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2>📕 错题本</h2>' +
         (list.length ? '<button class="btn btn-sm" data-act="clearWrong">清空</button>' : '') +
-      '</div>' + html;
+      '</div>' + cloudTip + html;
   }
 
   /* ---------- 证书 ---------- */
@@ -8413,6 +8431,163 @@ window.Lesson = (function () {
         .then(function () {}).catch(function () {});
     } catch (e) { /* ignore */ }
   }
+  /* ================= 学号 + 4 位口令：跨设备存档 & 云端错题本 ================= */
+  var AKEY = 'qimo-chu1-acct-v1';
+  var acct = null;
+  (function loadAcct() {
+    try { var raw = localStorage.getItem(AKEY); if (raw) { var d = JSON.parse(raw); if (d && d.sid) acct = d; } } catch (e) {}
+  })();
+  function acctSave() { try { localStorage.setItem(AKEY, JSON.stringify(acct)); } catch (e) {} }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function validSid(s) { return /^[A-Za-z0-9_-]{2,20}$/.test(s); }
+  function validPin(p) { return /^\d{4}$/.test(p); }
+  function hashPin(pin) {
+    var raw = 'g7|' + pin;
+    function fb(s) {
+      var h = 2166136261;
+      for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return ('0000000' + (h >>> 0).toString(16)).slice(-8) + 'fb';
+    }
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)).then(function (buf) {
+          var a = new Uint8Array(buf), out = '';
+          for (var i = 0; i < a.length; i++) out += ('0' + a[i].toString(16)).slice(-2);
+          return out;
+        }).catch(function () { return fb(raw); });
+      }
+    } catch (e) {}
+    return Promise.resolve(fb(raw));
+  }
+  function stuHeaders(extra) {
+    var h = cloudHeaders();
+    h['Content-Type'] = 'application/json'; h.Accept = 'application/json';
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function cloudErrText(err) {
+    var m = String((err && err.message) || err || '');
+    if (/[\u4e00-\u9fa5]/.test(m) && !/失败|异常/.test(m)) return m;
+    if (/student|relation|does not exist|PGRST205|42P01/i.test(m)) return '云端表还没建：请先在 Supabase 执行 students 建表 SQL';
+    if (/Failed to fetch|NetworkError|network|fetch/i.test(m)) return '网络连接失败，检查网络后重试';
+    return '云端服务异常：' + m.slice(0, 60);
+  }
+  function parseResp(r) {
+    return r.text().then(function (t) {
+      var j = null; try { j = JSON.parse(t); } catch (e) {}
+      if (!r.ok) throw new Error((j && (j.message || j.hint || j.code)) || ('HTTP ' + r.status));
+      if (j && j.error) throw new Error(j.message || j.error);
+      return j;
+    });
+  }
+  function stuGet(sid) {
+    return fetch(cloudBase() + '/rest/v1/students?sid=eq.' + encodeURIComponent(sid) + '&select=*', { headers: cloudHeaders(), cache: 'no-store' })
+      .then(parseResp).then(function (j) {
+        if (!Array.isArray(j)) throw new Error('云端返回异常（students 表可能还没建）');
+        return j[0] || null;
+      });
+  }
+  function stuCreate(row) {
+    return fetch(cloudBase() + '/rest/v1/students', { method: 'POST', headers: stuHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(row) })
+      .then(parseResp).then(function (j) { return Array.isArray(j) ? j[0] : j; });
+  }
+  function stuPatch(sid, patch) {
+    return fetch(cloudBase() + '/rest/v1/students?sid=eq.' + encodeURIComponent(sid), { method: 'PATCH', headers: stuHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(patch) })
+      .then(parseResp).then(function (j) { return Array.isArray(j) ? (j[0] || null) : j; });
+  }
+  function applyCloudRow(row, sid, pinHash) {
+    if (row && row.save && typeof row.save === 'object' && Object.keys(row.save).length) C.Store.replaceSave(row.save);
+    var nm = (row && row.name) || '';
+    if (nm && nm !== '我') { rankData.profile.name = nm; rankSave(); }
+    acct = { sid: sid, pinHash: pinHash, name: myName() || nm, lastSync: row && row.updated_at ? (Date.parse(row.updated_at) || Date.now()) : Date.now() };
+    acctSave();
+    cloudTried = false; lastAutoKey = '';
+    try { CP.checkUnlocks(); } catch (e) {}
+  }
+  var cloudSaving = false, cloudPending = false, cloudTimer = null;
+  function syncCloudNow(silent, cb) {
+    if (!acct || !acct.sid) {
+      if (!silent) C.toast('请先用学号登录云存档');
+      if (cb) cb(false); return Promise.resolve(false);
+    }
+    if (!cloudReady()) {
+      if (!silent) C.toast('云端未配置');
+      if (cb) cb(false); return Promise.resolve(false);
+    }
+    if (cloudSaving) { cloudPending = true; return Promise.resolve(false); }
+    cloudSaving = true;
+    var nm = myName() || acct.name || '';
+    var patch = { name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString() };
+    return stuPatch(acct.sid, patch).then(function (row) {
+      if (!row) throw new Error('云端没有找到该学号或没有更新权限，请检查 students 表 SQL');
+      cloudSaving = false;
+      acct.lastSync = Date.now(); if (nm) acct.name = nm; acctSave();
+      if (!silent) C.toast('☁️ 已同步到云端（错题 ' + (C.Store.get().wrong || []).length + ' 道）');
+      if (cb) cb(true);
+      if (cloudPending) { cloudPending = false; scheduleCloudSave(); }
+      return true;
+    }).catch(function (err) {
+      cloudSaving = false;
+      if (!silent) C.toast('同步失败：' + cloudErrText(err));
+      else if (!state.syncWarned2) { state.syncWarned2 = true; C.toast('☁️ 云端同步失败：' + cloudErrText(err)); }
+      if (cb) cb(false);
+      return false;
+    });
+  }
+  function scheduleCloudSave() {
+    if (!acct || !acct.sid) return;
+    if (cloudTimer) clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(function () { cloudTimer = null; syncCloudNow(true); }, 1500);
+  }
+  /* 每次本地存档写入后，1.5 秒自动同步云端（含错题本） */
+  C.Store.onSave(function () { scheduleCloudSave(); });
+  function accountAuth(sid, pin, name, opt) {
+    opt = opt || {};
+    return hashPin(pin).then(function (ph) {
+      return stuGet(sid).then(function (row) {
+        if (row) {
+          if (opt.createOnly) throw new Error('这个学号已经注册过，直接点「登录并同步」');
+          if (row.pin_hash !== ph) throw new Error('口令不对（4 位数字），再检查一下');
+          if (acct && acct.sid === sid) {
+            acct.pinHash = ph; if (name) { acct.name = name; }
+            acctSave();
+            return syncCloudNow(false).then(function () { return { mode: 'same' }; });
+          }
+          applyCloudRow(row, sid, ph);
+          return { mode: 'login' };
+        }
+        if (!opt.createIfMissing) throw new Error('这个学号还没注册，请点「注册新学号」');
+        var nm = (name || myName() || '').trim();
+        var payload = { sid: sid, pin_hash: ph, name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString() };
+        return stuCreate(payload).then(function () {
+          if (nm && nm !== '我') { rankData.profile.name = nm; rankSave(); }
+          acct = { sid: sid, pinHash: ph, name: nm || myName(), lastSync: Date.now() };
+          acctSave();
+          cloudTried = false; lastAutoKey = '';
+          return { mode: 'register' };
+        });
+      });
+    });
+  }
+  function cloudBootstrap() {
+    if (!acct || !acct.sid || !cloudReady()) return;
+    stuGet(acct.sid).then(function (row) {
+      if (!row) return;
+      var up = row.updated_at ? Date.parse(row.updated_at) : 0;
+      if (up > (acct.lastSync || 0) + 1500 && row.save && typeof row.save === 'object' && Object.keys(row.save).length) {
+        applyCloudRow(row, acct.sid, acct.pinHash);
+        if (document.getElementById('nameGate')) return;
+        render();
+        C.toast('☁️ 已从云端恢复最新进度（错题 ' + (C.Store.get().wrong || []).length + ' 道）');
+      } else {
+        syncCloudNow(true);
+      }
+    }).catch(function () {});
+  }
+
   function maybeAutoSync() {
     var r = syncMyScore();
     if (!r.name || !cloudReady()) return;
@@ -8794,6 +8969,16 @@ window.Lesson = (function () {
             '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
           '</div>' +
         '</div>' +
+        (function () {
+          if (acct) {
+            return '<div class="g-card" style="border-color:rgba(93,220,151,.45)"><h3>☁️ 云端存档 & 错题本</h3>' +
+              '<div class="rk-note">已登录学号 <b>' + C.esc(acct.sid) + '</b> · ' + C.esc(myName() || '') + '<br>本机 ' + (st.wrong || []).length + ' 道错题已随存档同步到云端' + (acct.lastSync ? ' · 上次同步 ' + fmtTime(acct.lastSync) : '') + '</div>' +
+              '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="acctSync">☁️ 立即同步</button><button class="btn btn-sm" data-act="account">切换 / 退出</button></div></div>';
+          }
+          return '<div class="g-card"><h3>☁️ 云端存档 & 错题本</h3>' +
+            '<div class="rk-note">用「学号 + 4 位口令」登录或注册后：学习进度、装扮和错题本会自动存到云端，换手机或清缓存后也能恢复。不用手机号，完全免费。</div>' +
+            '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="account">☁️ 登录 / 注册云存档</button></div></div>';
+        })() +
         '<div class="g-card g-lv">' +
           '<div class="g-lv-top"><span class="g-lv-num">Lv.' + li.lv + '</span><span class="g-lv-title">' + C.lvTitle(li.lv) + '</span></div>' +
           '<div class="g-bar"><i style="width:' + li.pct + '%"></i></div>' +
@@ -9708,23 +9893,25 @@ window.Lesson = (function () {
     '</div>';
   }
 
-  /* ---------- 首次进入起名弹窗（名字记住，之后自动同步排行榜） ---------- */
+  /* ---------- 首次进入：起名 + 选学习搭子 + 可选学号云存档 ---------- */
   function showNameGate() {
     if (myName()) return;
     if (document.getElementById('nameGate')) return;
     var d = document.createElement('div');
     d.id = 'nameGate'; d.className = 'gate-mask';
     var curCh = (C.Store.getCos().equip || {}).char || 'char_boy';
-    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先起个名字，再挑个学习搭子</h3>' +
-      '<p>老师会在排行榜上看到这个名字；起好后会自动记住，下次打开不用再填。</p>' +
-      '<input id="gateName" class="fill-input" maxlength="12" placeholder="例如：初一3班 张三">' +
-      '<div class="gate-sub">挑一个陪你学习的伙伴（男生、女生或小动物，之后还能在装扮屋换）：</div>' +
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>起名字、挑学习搭子，再存云端</h3>' +
+      '<p>名字会显示在排行榜；选填“学号 + 4 位口令”后，进度和错题本自动存云端，换手机也不丢。</p>' +
+      '<input id="gateName" class="fill-input" maxlength="12" placeholder="你的名字（排行榜显示），例如：初一3班 张三">' +
+      '<div class="gate-sub">挑一个陪你学习的伙伴（之后还能在装扮屋换）：</div>' +
       '<div class="gate-chars">' + CP.CHARS.map(function (ch) {
         return '<button type="button" class="gate-char' + (ch.id === curCh ? ' active' : '') + '" data-gate-char="' + ch.id + '">' +
           '<span>' + ch.em + '</span>' + ch.name.split(' · ')[0] + '</button>';
       }).join('') + '</div>' +
+      '<div class="gate-row2"><input id="gateSid" class="fill-input" maxlength="20" placeholder="学号（选填，字母数字）"><input id="gatePin" class="fill-input" maxlength="4" inputmode="numeric" placeholder="4位口令（选填）"></div>' +
       '<div class="gate-err" id="gateErr"></div>' +
-      '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button></div>';
+      '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button>' +
+      '<button type="button" class="btn btn-sm btn-block gate-skip" id="gateSkip">暂不登录，先本地使用（之后可点「云存档」登录）</button></div>';
     document.body.appendChild(d);
     Array.prototype.forEach.call(d.querySelectorAll('[data-gate-char]'), function (b) {
       b.addEventListener('click', function () {
@@ -9732,23 +9919,124 @@ window.Lesson = (function () {
         Array.prototype.forEach.call(d.querySelectorAll('.gate-char'), function (x) { x.classList.toggle('active', x === b); });
       });
     });
-    function submit() {
+    function setChar(id) {
+      var gc = C.Store.getCos(); gc.equip.char = id; C.Store.setCos({ equip: gc.equip });
+    }
+    function localStart() {
       var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
       if (!v || v === '我') { var e = document.getElementById('gateErr'); if (e) e.textContent = '名字不能为空，也不能只写“我”'; return; }
       rankData.profile.name = v; rankSave();
-      var gc = C.Store.getCos();
-      gc.equip.char = curCh;
-      C.Store.setCos({ equip: gc.equip });
-      d.parentNode.removeChild(d);
+      setChar(curCh);
+      if (d.parentNode) d.parentNode.removeChild(d);
       var chn = (CP.MAP[curCh] || CP.MAP.char_boy).name.replace(' · ', ' ');
       C.toast('你好，' + v + '！' + chn + ' 会陪你一起学习');
       cloudTried = false;
       render();
       maybeAutoSync();
     }
+    function submit() {
+      var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
+      var e0 = document.getElementById('gateErr');
+      if (!v || v === '我') { if (e0) e0.textContent = '名字不能为空，也不能只写“我”'; return; }
+      var sidv = ((document.getElementById('gateSid') || {}).value || '').trim();
+      var pinv = ((document.getElementById('gatePin') || {}).value || '').trim();
+      if (!sidv && !pinv) { localStart(); return; }
+      if (!validSid(sidv)) { if (e0) e0.textContent = '学号用数字或字母，2-20 位（例如 20260101）'; return; }
+      if (!validPin(pinv)) { if (e0) e0.textContent = '口令必须是 4 位数字，例如 2580'; return; }
+      rankData.profile.name = v; rankSave();
+      setChar(curCh);
+      var btn = document.getElementById('gateBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '正在连接云端…'; }
+      accountAuth(sidv, pinv, v, { createIfMissing: true }).then(function (res) {
+        setChar(curCh);
+        if (d.parentNode) d.parentNode.removeChild(d);
+        var msg = res.mode === 'register' ? '✅ 注册成功！本机进度和错题本已存云端'
+          : '✅ 登录成功，已恢复云端进度（错题 ' + (C.Store.get().wrong || []).length + ' 道）';
+        C.toast(msg);
+        cloudTried = false;
+        render();
+        maybeAutoSync();
+      }).catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = '开始闯关 →'; }
+        var e = document.getElementById('gateErr'); if (e) e.textContent = cloudErrText(err);
+      });
+    }
     document.getElementById('gateBtn').addEventListener('click', submit);
+    document.getElementById('gateSkip').addEventListener('click', localStart);
     document.getElementById('gateName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
     setTimeout(function () { var i = document.getElementById('gateName'); if (i) i.focus(); }, 120);
+  }
+
+  /* ---------- 云存档弹窗：学号 + 4 位口令登录 / 注册 / 同步 / 退出 ---------- */
+  function showAccountModal() {
+    if (document.getElementById('acctMask')) return;
+    var d = document.createElement('div');
+    d.id = 'acctMask'; d.className = 'gate-mask';
+    var ac = acct;
+    var statusHtml = '';
+    if (ac) {
+      statusHtml = '<div class="acct-ok">☁️ 已登录：学号 <b>' + C.esc(ac.sid) + '</b> · ' + C.esc(myName() || ac.name || '') + '<br>' +
+        '本机 ' + (C.Store.get().wrong || []).length + ' 道错题随存档同步' + (ac.lastSync ? ' · 上次同步 ' + fmtTime(ac.lastSync) : '') + '</div>' +
+        '<div class="gate-btnrow"><button type="button" class="btn btn-primary" id="acctSyncBtn">☁️ 立即同步</button><button type="button" class="btn" id="acctLogoutBtn">退出登录</button></div>' +
+        '<div class="gate-sub">切换 / 登录其他学号：</div>';
+    }
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">☁️</div><h3>学号云存档 & 云端错题本</h3>' +
+      '<p>用「学号 + 4 位口令」登录或注册：学习进度、装扮和错题本自动存云端，换手机或清缓存后登录即可恢复。不用手机号、完全免费。</p>' +
+      statusHtml +
+      '<input id="acctSid" class="fill-input" maxlength="20" placeholder="学号（数字或字母，2-20 位）" value="' + (ac ? C.esc(ac.sid) : '') + '">' +
+      '<input id="acctPin" class="fill-input" maxlength="4" inputmode="numeric" placeholder="4 位数字口令">' +
+      '<input id="acctName" class="fill-input" maxlength="12" placeholder="名字（排行榜显示）" value="' + C.esc(myName() || (ac && ac.name) || '') + '">' +
+      '<div class="gate-err" id="acctErr"></div>' +
+      '<div class="gate-btnrow"><button type="button" class="btn btn-primary" id="acctLoginBtn">登录并同步</button><button type="button" class="btn btn-gold" id="acctRegBtn">注册新学号</button></div>' +
+      '<button type="button" class="btn btn-sm btn-block gate-skip" id="acctCloseBtn">关闭</button>' +
+      '<div class="acct-note">🔒 口令只用来区分学号，请自己记牢「学号 + 4 位口令」；忘了口令暂时无法找回。</div></div>';
+    document.body.appendChild(d);
+    function close() { if (d.parentNode) d.parentNode.removeChild(d); }
+    function err(msg) { var e = document.getElementById('acctErr'); if (e) e.textContent = msg; }
+    document.getElementById('acctCloseBtn').addEventListener('click', close);
+    d.addEventListener('click', function (ev) { if (ev.target === d) close(); });
+    var syncBtn = document.getElementById('acctSyncBtn');
+    if (syncBtn) syncBtn.addEventListener('click', function () {
+      syncBtn.disabled = true; syncBtn.textContent = '同步中…';
+      syncCloudNow(false).then(function (ok) {
+        syncBtn.disabled = false; syncBtn.textContent = '☁️ 立即同步';
+        if (ok) { close(); if (state.screen === 'growth' || state.screen === 'wrong') render(); }
+      });
+    });
+    var logoutBtn = document.getElementById('acctLogoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', function () {
+      acct = null;
+      try { localStorage.removeItem(AKEY); } catch (e) {}
+      close();
+      C.toast('已退出云端账号（本机进度保留）');
+      render();
+    });
+    function run(kind) {
+      var sid = ((document.getElementById('acctSid') || {}).value || '').trim();
+      var pin = ((document.getElementById('acctPin') || {}).value || '').trim();
+      var nm = ((document.getElementById('acctName') || {}).value || '').trim().slice(0, 12);
+      if (!validSid(sid)) { err('学号用数字或字母，2-20 位（例如 20260101）'); return; }
+      if (!validPin(pin)) { err('口令必须是 4 位数字，例如 2580'); return; }
+      if ((kind === 'reg' || !myName()) && (!nm || nm === '我')) { err('请填名字（排行榜显示），不能只写“我”'); return; }
+      var lb = document.getElementById('acctLoginBtn'), rb = document.getElementById('acctRegBtn');
+      if (lb) lb.disabled = true; if (rb) rb.disabled = true;
+      if (lb) lb.textContent = '连接中…';
+      accountAuth(sid, pin, nm, { createIfMissing: kind === 'reg', createOnly: kind === 'reg' }).then(function (res) {
+        close();
+        if (res.mode === 'register') C.toast('✅ 注册成功！本机进度和错题本已存云端');
+        else if (res.mode === 'same') C.toast('☁️ 已把本机进度同步到云端');
+        else C.toast('✅ 登录成功，已恢复云端进度（错题 ' + (C.Store.get().wrong || []).length + ' 道）');
+        cloudTried = false;
+        render();
+        maybeAutoSync();
+      }).catch(function (e) {
+        if (lb) { lb.disabled = false; lb.textContent = '登录并同步'; }
+        if (rb) rb.disabled = false;
+        err(cloudErrText(e));
+      });
+    }
+    document.getElementById('acctLoginBtn').addEventListener('click', function () { run('login'); });
+    document.getElementById('acctRegBtn').addEventListener('click', function () { run('reg'); });
   }
 
   /* ---------- 期末大魔王（Boss 战：答对 -100 HP，答错掉红心，3 心用完失败） ---------- */
@@ -9943,6 +10231,7 @@ window.Lesson = (function () {
       }
       rankSave();
       C.toast('昵称已保存：' + nv + (oldNm && oldNm !== nv ? '（旧名字已替换）' : ''));
+      if (acct && acct.sid) { acct.name = nv; acctSave(); scheduleCloudSave(); }
       render();
       maybeAutoSync();
     }
@@ -9950,6 +10239,12 @@ window.Lesson = (function () {
     else if (act === 'refreshCloud') { cloudTried = true; C.toast('正在刷新榜单…'); refreshCloud(function () { render(); }); }
     else if (act === 'rankTab') { state.rankTab = t.dataset.v || 'total'; C.sfx.click(); render(); }
     else if (act === 'gate') { showNameGate(); }
+    else if (act === 'account') { showAccountModal(); }
+    else if (act === 'acctSync') {
+      if (!acct) { showAccountModal(); return; }
+      C.toast('正在同步到云端…');
+      syncCloudNow(false).then(function (ok) { if (ok && (state.screen === 'growth' || state.screen === 'wrong' || state.screen === 'account')) render(); });
+    }
     else if (act === 'daily') { state.screen = 'daily'; C.sfx.click(); render(); }
     else if (act === 'dailyOpt') { dailyAnswer(+t.dataset.i); }
     else if (act === 'rush') { C.sfx.click(); startRush(); }
@@ -10055,6 +10350,7 @@ window.Lesson = (function () {
   cloudHeartbeat();
   render();
   showNameGate();
+  cloudBootstrap();
 })();
 
 </script>

@@ -195,42 +195,43 @@ window.Core = (function () {
     }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
     var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {}, coins: 30, cos: defCos(), daily: null, goal: null };
+    function applyRaw(d) {
+      if (!d || typeof d !== 'object') return;
+      data.stars = d.stars || {};
+      data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
+      data.wrong.forEach(function (w) { if (typeof w.dueAt !== 'number') { w.st = w.st || 0; w.dueAt = Date.now(); } });
+      data.score = d.score || 0;
+      data.sound = d.sound !== false;
+      data.items = merge(defItems(), d.items || {});
+      data.badges = Array.isArray(d.badges) ? d.badges : [];
+      data.stats = merge(defStats(), d.stats || {});
+      data.sign = d.sign || { date: '', streak: 0 };
+      data.task = d.task || defTask();
+      data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
+      data.coins = typeof d.coins === 'number' ? d.coins : 30;
+      var bc = defCos();
+      if (d.cos && typeof d.cos === 'object') {
+        bc.av = d.cos.av || '🦊'; bc.title = d.cos.title || '';
+        if (Array.isArray(d.cos.owned)) d.cos.owned.forEach(function (k) { if (bc.owned.indexOf(k) < 0) bc.owned.push(k); });
+        if (d.cos.equip && typeof d.cos.equip === 'object') {
+          for (var ek in bc.equip) if (d.cos.equip[ek]) bc.equip[ek] = d.cos.equip[ek];
+        }
+        if (Array.isArray(d.cos.unlocked)) bc.unlocked = d.cos.unlocked;
+      }
+      data.cos = bc;
+      data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
+      data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
+    }
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
-        if (raw) {
-          var d = JSON.parse(raw);
-          if (d && typeof d === 'object') {
-            data.stars = d.stars || {};
-            data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
-            data.wrong.forEach(function (w) { if (typeof w.dueAt !== 'number') { w.st = w.st || 0; w.dueAt = Date.now(); } });
-            data.score = d.score || 0;
-            data.sound = d.sound !== false;
-            data.items = merge(defItems(), d.items || {});
-            data.badges = Array.isArray(d.badges) ? d.badges : [];
-            data.stats = merge(defStats(), d.stats || {});
-            data.sign = d.sign || { date: '', streak: 0 };
-            data.task = d.task || defTask();
-            data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
-            data.coins = typeof d.coins === 'number' ? d.coins : 30;
-            var bc = defCos();
-            if (d.cos && typeof d.cos === 'object') {
-              bc.av = d.cos.av || '🦊'; bc.title = d.cos.title || '';
-              if (Array.isArray(d.cos.owned)) d.cos.owned.forEach(function (k) { if (bc.owned.indexOf(k) < 0) bc.owned.push(k); });
-              if (d.cos.equip && typeof d.cos.equip === 'object') {
-                for (var ek in bc.equip) if (d.cos.equip[ek]) bc.equip[ek] = d.cos.equip[ek];
-              }
-              if (Array.isArray(d.cos.unlocked)) bc.unlocked = d.cos.unlocked;
-            }
-            data.cos = bc;
-            data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
-            data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
-          }
-        }
+        if (raw) { var d = JSON.parse(raw); if (d && typeof d === 'object') applyRaw(d); }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
     }
+    var onSaveCb = null;
     function save() {
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+      if (onSaveCb) { try { onSaveCb(); } catch (e2) { /* ignore */ } }
     }
     function grantBadge(id) {
       if (!data.badges) data.badges = [];
@@ -251,6 +252,9 @@ window.Core = (function () {
     return {
       get: function () { return data; },
       save: save,
+      onSave: function (fn) { onSaveCb = fn; },
+      exportSave: function () { return JSON.parse(JSON.stringify(data)); },
+      replaceSave: function (d) { applyRaw(d); save(); },
       setStars: function (stageId, n) {
         if (!data.stars[stageId] || n > data.stars[stageId]) data.stars[stageId] = n;
         save();

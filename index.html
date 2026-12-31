@@ -688,6 +688,24 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .g-stats span{font-size:11.5px;color:#a9a6d8}
 @media (max-width:480px){.g-items{grid-template-columns:1fr}.g-badges{grid-template-columns:repeat(3,1fr)}}
 
+/* ===== 排行榜 ===== */
+.rk-row2{display:flex;gap:8px;align-items:center}
+.rk-row2 .fill-input{flex:1}
+.rk-code{font-family:monospace;font-size:15px;font-weight:800;color:#ffd76e;background:rgba(255,215,110,.08);border:1px dashed rgba(255,215,110,.45);border-radius:12px;padding:10px 12px;text-align:center;letter-spacing:.5px;word-break:break-all}
+.rk-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rk-import{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.rk-import textarea{min-height:80px}
+.rk-list{display:flex;flex-direction:column;gap:6px}
+.rk-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13.5px}
+.rk-row.me{background:rgba(255,215,110,.12);border:1px solid rgba(255,215,110,.4)}
+.rk-no{width:30px;text-align:center;font-weight:800;color:#a9a6d8}
+.rk-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-name i{font-style:normal;font-size:11px;background:#ffd76e;color:#1a1a2e;border-radius:6px;padding:1px 5px;margin-left:4px}
+.rk-score{font-weight:700;color:#ffd76e;font-size:12.5px}
+.rk-stars{font-size:12px;color:#a9a6d8}
+.rk-empty{padding:14px;text-align:center;color:#a9a6d8;font-size:13px}
+.rk-note{font-size:11.5px;color:#a9a6d8;margin:8px 0;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -5805,6 +5823,7 @@ window.Lesson = (function () {
       '<div class="toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
         '<button class="btn btn-sm" data-act="growth">📊 成长与道具</button>' +
+        '<button class="btn btn-sm" data-act="rank">🏆 排行榜</button>' +
         '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button>' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
@@ -5949,7 +5968,165 @@ window.Lesson = (function () {
     else if (state.screen === 'cert') renderCert();
     else if (state.screen === 'boss') renderBoss();
     else if (state.screen === 'growth') renderGrowth();
+    else if (state.screen === 'rank') renderRank();
     if (state.screen !== 'lesson') window.scrollTo(0, 0);
+  }
+
+  /* ---------- 排行榜：本机榜 + 班级接龙码 + Supabase 云榜（可选） ---------- */
+  var RKEY = 'qimo-chu1-rank-v1';
+  var rankData = { profile: { name: '我' }, board: [], remote: [], cloud: { url: '', key: '' } };
+  (function loadRank() {
+    try {
+      var raw = localStorage.getItem(RKEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          rankData.profile = d.profile || rankData.profile;
+          rankData.board = Array.isArray(d.board) ? d.board : [];
+          rankData.remote = Array.isArray(d.remote) ? d.remote : [];
+          rankData.cloud = d.cloud || rankData.cloud;
+        }
+      }
+    } catch (e) { /* ignore */ }
+  })();
+  function rankSave() { try { localStorage.setItem(RKEY, JSON.stringify(rankData)); } catch (e) {} }
+  var cloudList = [];
+
+  function myName() { return (rankData.profile && rankData.profile.name) || '我'; }
+  function syncMyScore() {
+    var st = C.Store.get();
+    var nm = myName();
+    var rec = { name: nm, score: st.score || 0, stars: C.Store.totalStars() };
+    rankData.board = (rankData.board || []).filter(function (b) { return b.name !== nm; });
+    rankData.board.push(rec);
+    rankSave();
+    return rec;
+  }
+  function myCode() {
+    var r = syncMyScore();
+    return 'Z7|' + r.name + '|' + r.score + '|' + r.stars;
+  }
+  function importCodes(text) {
+    var lines = String(text || '').split(/[\n,，;；]+/);
+    var n = 0;
+    lines.forEach(function (ln) {
+      var m = ln.trim().match(/^Z7\|\s*(.+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*$/);
+      if (!m) return;
+      var nm = m[1], sc = +m[2], sr = +m[3];
+      rankData.remote = (rankData.remote || []).filter(function (x) { return x.name !== nm; });
+      rankData.remote.push({ name: nm, score: sc, stars: sr });
+      n++;
+    });
+    rankSave();
+    return n;
+  }
+  function rankList() {
+    var seen = {}, arr = [];
+    (rankData.board || []).concat(rankData.remote || []).concat(cloudList || []).forEach(function (r) {
+      var nm = r.name || '我';
+      if (seen[nm]) { if ((r.score || 0) > (seen[nm].score || 0)) seen[nm].score = r.score; return; }
+      var it = { name: nm, score: r.score || 0, stars: r.stars || 0 };
+      seen[nm] = it; arr.push(it);
+    });
+    arr.sort(function (a, b) { return b.score - a.score || b.stars - a.stars; });
+    return arr;
+  }
+  function cloudReady() { return !!(rankData.cloud && rankData.cloud.url && rankData.cloud.key); }
+  function cloudBase() { return (rankData.cloud.url || '').replace(/\/+$/, ''); }
+  function cloudHeaders() { return { apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key }; }
+  function refreshCloud(cb) {
+    if (!cloudReady()) { if (cb) cb(); return; }
+    try {
+      fetch(cloudBase() + '/rest/v1/scores?select=name,score,stars&order=score.desc&limit=50', { headers: cloudHeaders() })
+        .then(function (r) { return r.json(); })
+        .then(function (rows) {
+          if (Array.isArray(rows)) cloudList = rows.map(function (r) { return { name: r.name, score: r.score || 0, stars: r.stars || 0 }; });
+          if (cb) cb();
+        })
+        .catch(function () { if (cb) cb(); C.toast('云榜读取失败，请检查地址和 key'); });
+    } catch (e) { if (cb) cb(); }
+  }
+  function pushCloud() {
+    if (!cloudReady()) { C.toast('请先填入 Supabase URL 和 anon key'); return; }
+    var r = syncMyScore();
+    try {
+      fetch(cloudBase() + '/rest/v1/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
+        body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
+      }).then(function () { C.toast('已上传到云端排行榜'); }).catch(function () { C.toast('上传失败，稍后再试'); });
+    } catch (e) { C.toast('上传失败'); }
+  }
+  function copyText(s) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        C.toast('已复制：' + s);
+      } catch (e2) { C.toast('请手动复制：' + s); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(s).then(function () { C.toast('已复制：' + s); }, fallback);
+      } else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  function renderRank() {
+    var st = C.Store.get();
+    var rec = syncMyScore();
+    var code = myCode();
+    var list = rankList();
+    var medals = ['🥇', '🥈', '🥉'];
+    var rows = list.length ? list.slice(0, 50).map(function (r, i) {
+      var isMe = r.name === rec.name;
+      return '<div class="rk-row' + (isMe ? ' me' : '') + '">' +
+        '<span class="rk-no">' + (medals[i] || (i + 1)) + '</span>' +
+        '<span class="rk-name">' + C.esc(r.name) + (isMe ? ' <i>我</i>' : '') + '</span>' +
+        '<span class="rk-score">' + r.score + ' XP</span>' +
+        '<span class="rk-stars">⭐ ' + r.stars + '</span>' +
+      '</div>';
+    }).join('') : '<div class="rk-empty">还没有成绩。完成一节课后再来看看～</div>';
+    app.innerHTML =
+      '<div class="growth-wrap">' +
+        '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🏆 排行榜</h2></div>' +
+        '<div class="g-card">' +
+          '<h3>👤 我的昵称</h3>' +
+          '<div class="rk-row2"><input id="rkName" class="fill-input" maxlength="12" value="' + C.esc(myName()) + '" placeholder="输入昵称（如 张小明）">' +
+          '<button class="btn btn-sm btn-primary" data-act="saveName">保存</button></div>' +
+        '</div>' +
+        '<div class="g-card">' +
+          '<h3>🎫 我的成绩码（发给同学 / 家长群）</h3>' +
+          '<div class="rk-code" id="rkCode">' + C.esc(code) + '</div>' +
+          '<div class="rk-btns">' +
+            '<button class="btn btn-sm" data-act="copyCode">📋 复制成绩码</button>' +
+            '<button class="btn btn-sm" data-act="importOpen">📥 粘贴同学的码</button>' +
+          '</div>' +
+          '<div id="rkImportBox" class="rk-import" hidden>' +
+            '<textarea id="rkImport" class="subj-input" placeholder="把同学发的成绩码粘到这里，可一次贴多行：\nZ7|张小明|480|92\nZ7|李小红|360|70"></textarea>' +
+            '<button class="btn btn-sm btn-primary" data-act="importCodes">导入接龙榜</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="g-card">' +
+          '<h3>🏅 班级排行榜（' + list.length + ' 人）</h3>' +
+          '<div class="rk-list">' + rows + '</div>' +
+          '<div class="rk-note">规则：成绩码 = Z7|昵称|总XP|星星；本机榜 + 接龙导入 + 云榜自动合并去重</div>' +
+        '</div>' +
+        '<div class="g-card">' +
+          '<h3>☁️ 云端排行榜（Supabase · 可选）</h3>' +
+          '<div class="rk-note">' + (cloudReady() ? '已配置，可点「刷新云榜」同步全班成绩' : '未配置：在 Supabase 免费建表后，把 Project URL 和 anon key 贴到下面即可启用') + '</div>' +
+          '<input id="rkUrl" class="fill-input" placeholder="Project URL（https://xxxx.supabase.co）" value="' + C.esc((rankData.cloud && rankData.cloud.url) || '') + '">' +
+          '<input id="rkKey" class="fill-input" style="margin-top:6px" placeholder="anon public key（eyJhbGciOi...）" value="' + C.esc((rankData.cloud && rankData.cloud.key) || '') + '">' +
+          '<div class="rk-btns">' +
+            '<button class="btn btn-sm btn-primary" data-act="saveCloud">保存配置</button>' +
+            '<button class="btn btn-sm" data-act="pushCloud">📤 上传我的成绩</button>' +
+            '<button class="btn btn-sm" data-act="refreshCloud">🔄 刷新云榜</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
   }
 
   /* ---------- 成长中心：等级 · 道具背包 · 每日任务 · 徽章墙 · 统计 ---------- */
@@ -6028,35 +6205,88 @@ window.Lesson = (function () {
 
   function newBoss() {
     var pool = bossPool().map(function (it) { return { q: C.qview(it.q), lesson: it.lesson }; });
-    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: pool, over: null, fb: null, hit: 0 };
+    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: pool, over: null, fb: null, hit: 0, sword: false, shield: false, hintSet: null };
   }
 
   function startBoss() { boss = newBoss(); state.screen = 'boss'; render(); }
 
   function bossAnswer(k) {
     if (!boss || boss.over || boss.fb) return;
+    if (boss.hintSet && boss.hintSet.indexOf(k) >= 0) return;
     var item = boss.pool[boss.idx];
     if (!item) return;
     var q = item.q, right = k === q.a;
     boss.fb = { k: k, right: right, why: (q.why && q.why[k]) || '', explain: q.explain || '' };
+    C.Store.stat('answered');
     if (right) {
-      boss.hp = Math.max(0, boss.hp - 100);
+      var dmg = boss.sword ? 200 : 100;
+      boss.fb.dmg = dmg;
+      boss.sword = false;
+      boss.hp = Math.max(0, boss.hp - dmg);
       boss.hit++;
+      C.Store.stat('correct'); C.Store.taskAdd('ans');
       if (boss.hp <= 0) { boss.over = 'win'; C.Store.stat('bossKills', 1); C.Store.badge('boss1'); }
       try { C.sfx.correct(); C.burst(window.innerWidth / 2, 200, 26, 1); } catch (err) {}
     } else {
-      boss.hearts--;
-      if (boss.hearts <= 0) boss.over = 'lose';
-      try { C.sfx.wrong(); } catch (err2) {}
+      boss.sword = false;
+      if (boss.shield) {
+        boss.shield = false; boss.fb.shielded = true;
+        try { C.sfx.star(); } catch (err3) {}
+      } else {
+        boss.hearts--;
+        if (boss.hearts <= 0) boss.over = 'lose';
+        try { C.sfx.wrong(); } catch (err2) {}
+      }
     }
     render();
   }
 
   function bossNext() {
     if (!boss || boss.over) return;
-    boss.fb = null;
+    boss.fb = null; boss.hintSet = null; boss.sword = false;
     boss.idx = (boss.idx + 1) % boss.pool.length;
     render();
+  }
+
+  /* Boss 战道具：剑 200 伤害 / 盾免掉心 / 跳过换题 / 求助排 2 */
+  function bossItem(k) {
+    if (!boss || boss.over || boss.fb) return;
+    if (k === 'sword') {
+      if (boss.sword) return;
+      if (!C.Store.useItem('sword')) { C.toast('没有剑了'); return; }
+      boss.sword = true; C.sfx.click(); render(); return;
+    }
+    if (k === 'shield') {
+      if (boss.shield) return;
+      if (!C.Store.useItem('shield')) { C.toast('没有盾了'); return; }
+      boss.shield = true; C.sfx.click(); render(); return;
+    }
+    if (k === 'skip') {
+      if (!C.Store.useItem('skip')) { C.toast('没有跳过卡了'); return; }
+      boss.fb = null; boss.hintSet = null; boss.sword = false;
+      boss.idx = (boss.idx + 1) % boss.pool.length;
+      C.sfx.click(); render(); return;
+    }
+    if (k === 'hint') {
+      if (boss.hintSet) return;
+      if (!C.Store.useItem('hint')) { C.toast('没有求助券了'); return; }
+      var q = boss.pool[boss.idx].q;
+      var wrongIdx = [];
+      for (var x = 0; x < q.opts.length; x++) if (x !== q.a) wrongIdx.push(x);
+      boss.hintSet = C.shuffle(wrongIdx).slice(0, 2);
+      C.sfx.click(); render(); return;
+    }
+  }
+
+  function bossItemBar() {
+    var it = C.Store.get().items || {};
+    function btn(k, em, name, active) {
+      var n = it[k] || 0;
+      return '<button class="item-btn' + (active ? ' on' : '') + (n <= 0 && !active ? ' off' : '') + '" data-act="boss-item" data-k="' + k + '"' + (n <= 0 && !active ? ' disabled' : '') + '>' +
+        '<span class="iem">' + em + '</span><span class="inm">' + name + '</span><i>×' + n + '</i></button>';
+    }
+    return '<div class="item-bar boss-items">' + btn('sword', '⚔️', '剑·200伤害', boss.sword) + btn('shield', '🛡️', '盾·免掉心', boss.shield) +
+      btn('skip', '⏭️', '跳过', false) + btn('hint', '💡', '求助', !!boss.hintSet) + '</div>';
   }
 
   function renderBoss() {
@@ -6091,6 +6321,7 @@ window.Lesson = (function () {
       var m = window.SUBJECT_META[item.lesson.subject] || { icon: '📘', name: '' };
       var optsHtml = q.opts.map(function (o, k) {
         var cls = 'boss-opt';
+        if (boss.hintSet && boss.hintSet.indexOf(k) >= 0) cls += ' excl';
         if (boss.fb) {
           if (k === q.a) cls += ' right';
           else if (k === boss.fb.k) cls += ' wrong';
@@ -6098,12 +6329,15 @@ window.Lesson = (function () {
         return '<button class="' + cls + '" data-act="boss-opt" data-k="' + k + '">' + o + '</button>';
       }).join('');
       html += '<div class="boss-q">' +
+        bossItemBar() +
         '<div class="boss-sub">' + m.icon + ' ' + m.name + ' · ' + item.lesson.name + '</div>' +
         '<div class="boss-qtext">' + q.q + '</div>' +
         '<div class="boss-opts">' + optsHtml + '</div>' +
         (boss.fb
-          ? '<div class="boss-fb ' + (boss.fb.right ? 'ok' : 'bad') + '">' +
-              (boss.fb.right ? '💥 暴击！大魔王 -100 HP' : '💔 被反击了！' + (boss.fb.why ? '　' + boss.fb.why : '')) +
+          ? '<div class="boss-fb ' + (boss.fb.right || boss.fb.shielded ? 'ok' : 'bad') + '">' +
+              (boss.fb.right
+                ? (boss.fb.dmg === 200 ? '⚔️ 神剑暴击！大魔王 -200 HP' : '💥 暴击！大魔王 -100 HP')
+                : boss.fb.shielded ? '🛡️ 护盾生效，没有掉心！' : '💔 被反击了！' + (boss.fb.why ? '　' + boss.fb.why : '')) +
               (boss.fb.explain ? '<div class="boss-ex">' + boss.fb.explain + '</div>' : '') +
             '</div>' +
             '<button class="btn btn-primary btn-block" data-act="boss-next">下一招 →</button>'
@@ -6128,10 +6362,35 @@ window.Lesson = (function () {
     else if (act === 'cert') { state.screen = 'cert'; render(); }
     else if (act === 'poster') { showPoster(); }
     else if (act === 'growth') { state.screen = 'growth'; render(); }
+    else if (act === 'rank') { state.screen = 'rank'; render(); }
+    else if (act === 'saveName') {
+      var nv = ((document.getElementById('rkName') || {}).value || '').trim().slice(0, 12) || '我';
+      rankData.profile.name = nv; rankSave(); C.toast('昵称已保存：' + nv); render();
+    }
+    else if (act === 'copyCode') { copyText(myCode()); }
+    else if (act === 'importOpen') {
+      var box = document.getElementById('rkImportBox');
+      if (box) box.hidden = !box.hidden;
+    }
+    else if (act === 'importCodes') {
+      var tx = document.getElementById('rkImport');
+      var cnt = importCodes(tx ? tx.value : '');
+      C.toast(cnt ? '已导入 ' + cnt + ' 位同学的成绩' : '没识别到成绩码，请检查格式');
+      render();
+    }
+    else if (act === 'saveCloud') {
+      var cu = ((document.getElementById('rkUrl') || {}).value || '').trim();
+      var ck = ((document.getElementById('rkKey') || {}).value || '').trim();
+      rankData.cloud = { url: cu, key: ck }; rankSave();
+      C.toast(cu && ck ? '云榜配置已保存' : '已清空云榜配置'); render();
+    }
+    else if (act === 'pushCloud') { pushCloud(); }
+    else if (act === 'refreshCloud') { C.toast('正在刷新云榜…'); refreshCloud(function () { render(); }); }
     else if (act === 'claimTask') { if (C.Store.claimTask()) { C.toast('🎁 今日任务奖励已领取！'); C.sfx.win(); render(); } }
     else if (act === 'boss') { startBoss(); }
     else if (act === 'boss-opt') { bossAnswer(+t.dataset.k); }
     else if (act === 'boss-next') { bossNext(); }
+    else if (act === 'boss-item') { bossItem(t.dataset.k); }
     else if (act === 'sound') {
       var on = C.Store.toggleSound();
       t.textContent = on ? '🔊 音效开' : '🔇 音效关';

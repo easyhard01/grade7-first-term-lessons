@@ -6385,11 +6385,11 @@ window.Lesson = (function () {
     if (state.screen !== 'lesson') window.scrollTo(0, 0);
   }
 
-  /* ---------- 排行榜：本机榜 + 班级接龙码 + Supabase 云榜（可选） ---------- */
+  /* ---------- 排行榜：只用 Supabase 云端榜（所有设备看到同一份） ---------- */
   var RKEY = 'qimo-chu1-rank-v1';
   /* 内置云榜（Supabase 公开 publishable key，可安全放前端）——手机打开即用，无需填写 */
   var CLOUD_DEFAULT = { url: 'https://iofxsohpzsoogzoarckx.supabase.co', key: 'sb_publishable_2XORHYqlR1EzatvxYSi_SQ_-gbO_36K' };
-  var rankData = { profile: { name: '我' }, board: [], remote: [], cloud: { url: CLOUD_DEFAULT.url, key: CLOUD_DEFAULT.key } };
+  var rankData = { profile: { name: '我' }, cloud: { url: CLOUD_DEFAULT.url, key: CLOUD_DEFAULT.key } };
   (function loadRank() {
     try {
       var raw = localStorage.getItem(RKEY);
@@ -6397,8 +6397,6 @@ window.Lesson = (function () {
         var d = JSON.parse(raw);
         if (d && typeof d === 'object') {
           rankData.profile = d.profile || rankData.profile;
-          rankData.board = Array.isArray(d.board) ? d.board : [];
-          rankData.remote = Array.isArray(d.remote) ? d.remote : [];
           if (d.cloud && d.cloud.url && d.cloud.key) rankData.cloud = d.cloud;
         }
       }
@@ -6415,38 +6413,12 @@ window.Lesson = (function () {
   }
   function syncMyScore() {
     var st = C.Store.get();
-    var nm = myName();
-    var rec = { name: nm, score: st.score || 0, stars: C.Store.totalStars() };
-    if (!nm) return rec; /* 没设昵称：不写入任何榜，避免一群“我”分不清 */
-    rankData.board = (rankData.board || []).filter(function (b) { return b.name !== nm; });
-    rankData.board.push(rec);
-    rankSave();
-    return rec;
-  }
-  function myCode() {
-    var r = syncMyScore();
-    if (!r.name) return '';
-    return 'Z7|' + r.name + '|' + r.score + '|' + r.stars;
-  }
-  function importCodes(text) {
-    var lines = String(text || '').split(/[\n,，;；]+/);
-    var n = 0;
-    lines.forEach(function (ln) {
-      var m = ln.trim().match(/^Z7\|\s*(.+?)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*$/);
-      if (!m) return;
-      var nm = m[1], sc = +m[2], sr = +m[3];
-      rankData.remote = (rankData.remote || []).filter(function (x) { return x.name !== nm; });
-      rankData.remote.push({ name: nm, score: sc, stars: sr });
-      n++;
-    });
-    rankSave();
-    return n;
+    return { name: myName(), score: st.score || 0, stars: C.Store.totalStars() };
   }
   function rankList() {
     var seen = {}, arr = [];
-    /* 云端有数据时以云榜为准（干净、不会有本机残留）；云端没数据/离线时才用本机榜+接龙 */
-    var src = (cloudLoaded || (cloudList && cloudList.length)) ? (cloudList || []) : (rankData.board || []).concat(rankData.remote || []);
-    src.forEach(function (r) {
+    /* 只读云端返回的数据；云端没拉到就是空榜，不再混入本机旧数据 */
+    (cloudLoaded ? cloudList : []).forEach(function (r) {
       var nm = (r.name || '').trim() || '（未命名）';
       if (seen[nm]) { if ((r.score || 0) > (seen[nm].score || 0)) seen[nm].score = r.score; return; }
       var it = { name: nm, score: r.score || 0, stars: r.stars || 0 };
@@ -6471,7 +6443,7 @@ window.Lesson = (function () {
     } catch (e) { if (cb) cb(); }
   }
   function pushCloud() {
-    if (!cloudReady()) { C.toast('请先填入 Supabase URL 和 anon key'); return; }
+    if (!cloudReady()) { C.toast('云端排行榜未配置，无法上传'); return; }
     var r = syncMyScore();
     if (!r.name) { C.toast('请先在上方「我的昵称」里填上真名并保存，再上传成绩'); return; }
     for (var ci = 0; ci < cloudList.length; ci++) {
@@ -6482,7 +6454,7 @@ window.Lesson = (function () {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
         body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
-      }).then(function () { C.toast('已上传到云端排行榜'); }).catch(function () { C.toast('上传失败，稍后再试'); });
+      }).then(function () { C.toast('已上传到云端排行榜'); refreshCloud(function () { render(); }); }).catch(function () { C.toast('上传失败，稍后再试'); });
     } catch (e) { C.toast('上传失败'); }
   }
   /* 自动记录：打开排行榜拉到云榜后，若我的分数比云端高就自动上传一条 */
@@ -6568,29 +6540,10 @@ window.Lesson = (function () {
         else C.toast('删除失败：' + ((res.j && res.j.message) || '没有权限或记录不存在'));
       }).catch(function () { C.toast('删除失败，请稍后再试'); });
   }
-  function copyText(s) {
-    function fallback() {
-      try {
-        var ta = document.createElement('textarea');
-        ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        C.toast('已复制：' + s);
-      } catch (e2) { C.toast('请手动复制：' + s); }
-    }
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(s).then(function () { C.toast('已复制：' + s); }, fallback);
-      } else fallback();
-    } catch (e) { fallback(); }
-  }
 
   function renderRank() {
-    var st = C.Store.get();
     var rec = syncMyScore();
     if (cloudReady() && !cloudTried) { cloudTried = true; refreshCloud(function () { if (cloudLoaded) cloudAutoPush(); render(); }); }
-    var code = myCode();
     var nameOk = !!myName();
     var list = rankList();
     var medals = ['🥇', '🥈', '🥉'];
@@ -6602,7 +6555,9 @@ window.Lesson = (function () {
         '<span class="rk-score">' + r.score + ' XP</span>' +
         '<span class="rk-stars">⭐ ' + r.stars + '</span>' +
       '</div>';
-    }).join('') : '<div class="rk-empty">还没有成绩。完成一节课后再来看看～</div>';
+    }).join('') : (cloudLoaded
+      ? '<div class="rk-empty">云端还没有成绩，完成课程后点下面「上传我的成绩」上榜～</div>'
+      : '<div class="rk-empty">正在从云端读取榜单…若一直不显示，请检查网络后点下面「刷新云榜」</div>');
     var admHtml = '';
     if (!admOn()) {
       admHtml = '<div class="g-card">' +
@@ -6639,35 +6594,15 @@ window.Lesson = (function () {
           '<button class="btn btn-sm btn-primary" data-act="saveName">保存</button></div>' +
         '</div>' +
         '<div class="g-card">' +
-          '<h3>🎫 我的成绩码（发给同学 / 家长群）</h3>' +
-          '<div class="rk-code" id="rkCode">' + (code ? C.esc(code) : '设置昵称后自动生成成绩码') + '</div>' +
-          '<div class="rk-btns">' +
-            '<button class="btn btn-sm" data-act="copyCode">📋 复制分享文案（发群）</button>' +
-            '<button class="btn btn-sm" data-act="importOpen">📥 粘贴同学的码</button>' +
-          '</div>' +
-          '<div id="rkImportBox" class="rk-import" hidden>' +
-            '<textarea id="rkImport" class="subj-input" placeholder="把同学发的成绩码粘到这里，可一次贴多行：\nZ7|张小明|480|92\nZ7|李小红|360|70"></textarea>' +
-            '<button class="btn btn-sm btn-primary" data-act="importCodes">导入接龙榜</button>' +
-          '</div>' +
-        '</div>' +
-        '<div class="g-card">' +
           '<h3>🏅 班级排行榜（' + list.length + ' 人）</h3>' +
           '<div class="rk-list">' + rows + '</div>' +
-          '<div class="rk-note">' + ((cloudLoaded || (cloudList && cloudList.length)) ? '当前显示：☁️ 云端班级榜（同名只取最高分）' : '当前显示：本机榜 + 接龙导入（云端暂无数据或离线）') + '</div>' +
-          '<div class="rk-btns"><button class="btn btn-sm" data-act="clearLocalBoard">🧹 清空本机榜 / 接龙数据</button></div>' +
-        '</div>' +
-        admHtml +
-        '<div class="g-card">' +
-          '<h3>☁️ 云端排行榜（Supabase · 可选）</h3>' +
-          '<div class="rk-note">' + (cloudReady() ? '已配置，可点「刷新云榜」同步全班成绩' : '未配置：在 Supabase 免费建表后，把 Project URL 和 anon key 贴到下面即可启用') + '</div>' +
-          '<input id="rkUrl" class="fill-input" placeholder="Project URL（https://xxxx.supabase.co）" value="' + C.esc((rankData.cloud && rankData.cloud.url) || '') + '">' +
-          '<input id="rkKey" class="fill-input" style="margin-top:6px" placeholder="anon public key（eyJhbGciOi...）" value="' + C.esc((rankData.cloud && rankData.cloud.key) || '') + '">' +
+          '<div class="rk-note">全班共用一份云端榜单，所有手机看到的一样（同名只显示最高分）</div>' +
           '<div class="rk-btns">' +
-            '<button class="btn btn-sm btn-primary" data-act="saveCloud">保存配置</button>' +
-            '<button class="btn btn-sm" data-act="pushCloud">📤 上传我的成绩</button>' +
-            '<button class="btn btn-sm" data-act="refreshCloud">🔄 刷新云榜</button>' +
+            '<button class="btn btn-sm btn-primary" data-act="pushCloud">📤 上传我的成绩</button>' +
+            '<button class="btn btn-sm" data-act="refreshCloud">🔄 刷新榜单</button>' +
           '</div>' +
         '</div>' +
+        admHtml +
       '</div>';
   }
 
@@ -7165,47 +7100,14 @@ window.Lesson = (function () {
       var oldNm = myName();
       rankData.profile.name = nv;
       if (oldNm && oldNm !== nv) {
-        rankData.board = (rankData.board || []).filter(function (b) { return b.name !== oldNm; });
-        rankData.remote = (rankData.remote || []).filter(function (b) { return b.name !== oldNm; });
         cloudList = []; cloudLoaded = false; cloudTried = false;
       }
       rankSave();
       C.toast('昵称已保存：' + nv + (oldNm && oldNm !== nv ? '（旧名字已替换）' : ''));
       render();
     }
-    else if (act === 'copyCode') {
-      var rc = syncMyScore();
-      if (!rc.name) { C.toast('请先在上面填真名并点保存，再生成成绩码'); return; }
-      var shareTxt = '【初一上期末闯关】' + rc.name + '：总 XP ' + rc.score + ' · ⭐' + rc.stars +
-        '　成绩码：' + myCode() +
-        '　同款链接：https://easyhard01.github.io/grade7-first-term-lessons/';
-      copyText(shareTxt);
-    }
-    else if (act === 'clearLocalBoard') {
-      if (!window.confirm('清空本机榜和接龙导入的旧数据？（不会动云端榜单）')) return;
-      rankData.board = []; rankData.remote = []; rankSave();
-      C.toast('已清空本机榜 / 接龙数据');
-      render();
-    }
-    else if (act === 'importOpen') {
-      var box = document.getElementById('rkImportBox');
-      if (box) box.hidden = !box.hidden;
-    }
-    else if (act === 'importCodes') {
-      var tx = document.getElementById('rkImport');
-      var cnt = importCodes(tx ? tx.value : '');
-      C.toast(cnt ? '已导入 ' + cnt + ' 位同学的成绩' : '没识别到成绩码，请检查格式');
-      render();
-    }
-    else if (act === 'saveCloud') {
-      var cu = ((document.getElementById('rkUrl') || {}).value || '').trim();
-      var ck = ((document.getElementById('rkKey') || {}).value || '').trim();
-      rankData.cloud = { url: cu, key: ck }; rankSave();
-      cloudList = []; cloudLoaded = false; cloudTried = false;
-      C.toast(cu && ck ? '云榜配置已保存' : '已清空云榜配置'); render();
-    }
     else if (act === 'pushCloud') { pushCloud(); }
-    else if (act === 'refreshCloud') { cloudTried = true; C.toast('正在刷新云榜…'); refreshCloud(function () { render(); }); }
+    else if (act === 'refreshCloud') { cloudTried = true; C.toast('正在刷新榜单…'); refreshCloud(function () { render(); }); }
     else if (act === 'adminLogin') { adminLogin(); }
     else if (act === 'adminLogout') { adminLogout(); }
     else if (act === 'admSave') { adminSaveScore(t.dataset.i); }

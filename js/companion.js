@@ -382,7 +382,7 @@ window.Companion = (function () {
   }
 
   function drawEyes(parts, lash) {
-    parts.push('<ellipse cx="86" cy="107" rx="5.4" ry="7" fill="#2b2144"/><ellipse cx="114" cy="107" rx="5.4" ry="7" fill="#2b2144"/>');
+    parts.push('<ellipse class="cmp-eye" cx="86" cy="107" rx="5.4" ry="7" fill="#2b2144"/><ellipse class="cmp-eye" cx="114" cy="107" rx="5.4" ry="7" fill="#2b2144"/>');
     parts.push('<circle cx="84.3" cy="104.2" r="2.1" fill="#fff"/><circle cx="112.3" cy="104.2" r="2.1" fill="#fff"/>');
     parts.push('<circle cx="88" cy="109.6" r="1" fill="#fff" opacity="0.8"/><circle cx="116" cy="109.6" r="1" fill="#fff" opacity="0.8"/>');
     if (lash) parts.push('<path d="M80,103 L76,100 M120,103 L124,100" stroke="#2b2144" stroke-width="2" stroke-linecap="round"/>');
@@ -540,6 +540,9 @@ window.Companion = (function () {
     } else {
       parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="' + fur2 + '"/>');
     }
+    /* 脖子（动物也要有脖子，和身体、头自然连接） */
+    parts.push('<rect x="87" y="130" width="26" height="44" rx="12" fill="' + fur + '"/>');
+    parts.push('<rect x="94" y="140" width="12" height="28" rx="6" fill="' + fur2 + '" opacity="0.55"/>');
     /* 头 */
     parts.push('<circle cx="100" cy="106" r="38" fill="' + fur + '"/>');
     if (id === 'char_cat') {
@@ -609,7 +612,7 @@ window.Companion = (function () {
     var o = OUTFITS[eq.outfit] || OUTFITS.outfit_uniform;
     var ch = eq.char || 'char_boy';
     var parts = [];
-    parts.push('<svg viewBox="0 0 220 300" width="220" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习成长伙伴" style="width:100%;height:100%;display:block">');
+    parts.push('<svg class="cmp-svg" viewBox="0 0 220 300" width="220" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="学习成长伙伴" style="width:100%;height:100%;display:block">');
     parts.push('<rect width="220" height="300" rx="18" fill="#141034"/>');
     parts.push(bgSvg(eq.bg, u));
     /* 披风（在身体后面） */
@@ -621,14 +624,16 @@ window.Companion = (function () {
         for (var s = 0; s < 6; s++) parts.push('<circle cx="' + (58 + s * 17) + '" cy="' + (196 + (s % 2) * 26) + '" r="2.4" fill="#fff" opacity="0.85"/>');
       }
     }
+    parts.push('<g class="cmp-char">');
     if (ch === 'char_boy' || ch === 'char_girl') drawHuman(parts, eq, o, ch === 'char_girl');
     else drawAnimal(parts, eq, o, ch);
     /* 头饰 */
     parts.push(hatSvg(eq.hat));
     /* 手持 */
     parts.push(handSvg(eq.hand));
+    parts.push('</g>');
     /* 小伙伴 */
-    parts.push(petSvg(eq.pet));
+    parts.push('<g class="cmp-pet">' + petSvg(eq.pet) + '</g>');
     /* 地面小光点 */
     parts.push('<ellipse cx="100" cy="282" rx="52" ry="8" fill="#000" opacity="0.26"/>');
     parts.push('</svg>');

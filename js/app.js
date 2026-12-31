@@ -1444,10 +1444,10 @@
     if (admOn()) {
       adminCard = '<div class="g-card" style="border-color:rgba(255,215,110,.45)"><h3>🔐 管理员工具 · 学生口令重置</h3>' +
         '<div class="rk-note">学生忘掉 4 位口令时，由管理员在这里重置成新口令（可自定义或自动随机生成），重置后旧口令立即失效，学习进度和错题本不受影响。系统只存不可逆哈希，看不到原口令。</div>' +
-        (st.list.length ? '<div class="cls-stu cls-stu-head" style="grid-template-columns:1.5fr 1.2fr 1fr"><span>学生</span><span>学号</span><span>操作</span></div>' +
+        (st.list.length ? '<div class="cls-stu cls-stu-head adm-stu"><span class="adm-stu-name">学生</span><span class="adm-stu-sid">学号</span><span class="adm-stu-btns">操作</span></div>' +
           st.list.slice(0, 100).map(function (s) {
-            return '<div class="cls-stu" style="grid-template-columns:1.4fr 1.1fr 1.5fr"><span>' + C.esc(s.name) + ' <small>' + C.esc(s.classCode || '') + '</small></span><span>' + C.esc(s.sid) + '</span>' +
-              '<span><button class="btn btn-sm" data-act="admResetPin" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🔐 重置口令</button> ' +
+            return '<div class="cls-stu adm-stu"><span class="adm-stu-name">' + C.esc(s.name) + ' <small>' + C.esc(s.classCode || '') + '</small></span><span class="adm-stu-sid">' + C.esc(s.sid) + '</span>' +
+              '<span class="adm-stu-btns"><button class="btn btn-sm" data-act="admResetPin" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🔐 重置口令</button> ' +
               '<button class="btn btn-sm" data-act="admDelStu" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🗑 删除</button></span></div>';
           }).join('') : '<div class="rk-empty">暂无云端学生</div>') +
         '<div class="rk-btns"><button class="btn btn-sm" data-act="adminLogout">退出管理员</button></div></div>';
@@ -1483,7 +1483,7 @@
         (wkRows.length ? '<div class="rk-note">🥇 本周进步冠军：<b>' + C.esc(wkRows[0].name) + '</b>，+ ' + wkRows[0].score + ' XP！</div>' : '') +
         '<div class="rk-list">' + weekHtml + '</div>' +
         '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="weekCert">🏆 生成周冠军电子奖状</button></div></div>' +
-      '<div class="g-card"><h3>👥 学生明细（按分数排序，共 ' + st.list.length + ' 人）</h3>' + stuHtml + '</div>' +
+      '<div class="g-card"><h3>👥 学生明细（按分数排序，共 ' + st.list.length + ' 人）</h3><div class="cls-scroll">' + stuHtml + '</div></div>' +
     '</div>';
   }
   function downloadClassCsv() {

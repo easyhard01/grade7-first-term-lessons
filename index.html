@@ -726,6 +726,22 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .exam-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6cff,#ff7eb6,#ffd76e)}
 .exam-total{text-align:center;font-size:56px;font-weight:900;color:#ffd76e;line-height:1.1;margin:6px 0 12px}
 .exam-total small{font-size:18px;color:#a9a6d8;font-weight:700}
+/* 学期导航与规划占位（初中三年长期维护） */
+.term-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 4px 8px}
+.term-head h3{font-size:15px;margin:0;color:#ffd76e}
+.term-head span{font-size:12px;color:var(--muted)}
+.term-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none}
+.term-tabs::-webkit-scrollbar{display:none}
+.term-tab{flex:1 0 auto;min-width:90px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px;border-radius:14px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:all .2s}
+.term-tab b{font-size:14px}
+.term-tab span{font-size:11px;color:var(--muted)}
+.term-tab.active{background:linear-gradient(135deg,rgba(124,108,255,.35),rgba(79,140,255,.2));border-color:#7c6cff;box-shadow:0 0 0 1px #7c6cff inset}
+.term-tab.active span{color:#ffd76e}
+.term-tab.locked{opacity:.62}
+.subject-card.locked{cursor:default;opacity:.55;filter:saturate(.6)}
+.subject-card.locked:hover{transform:none;border-color:rgba(255,255,255,.12);box-shadow:none}
+.subject-card.locked .go{position:static;display:inline-block;margin-top:12px;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--muted);opacity:1;transform:none;font-weight:700}
+.term-plan .plan-line{margin-top:8px;font-size:13px;line-height:1.7;color:#cfd4ff;background:rgba(124,108,255,.12);border:1px dashed rgba(124,108,255,.45);border-radius:12px;padding:10px 12px}
 
 </style>
 </head>
@@ -6022,7 +6038,8 @@ window.Lesson = (function () {
     if (C.Store.totalStars() >= 30) C.Store.badge('star30');
     if ((C.Store.get().stats.answered || 0) >= 300) C.Store.badge('q300');
     if (C.lvInfo(C.Store.get().score).lv >= 10) C.Store.badge('lv10');
-    var subLs = (window.LESSONS || []).filter(function (l) { return l.subject === cur.subject; });
+    var termId = cur.term || 'g7a';
+    var subLs = (window.LESSONS || []).filter(function (l) { return l.subject === cur.subject && (l.term || 'g7a') === termId; });
     if (subLs.length && subLs.every(function (l) { return (C.Store.get().stars[l.id] || 0) >= 3; })) C.Store.badge('full');
     if (stars >= 2) { C.sfx.win(); setTimeout(function () { C.confettiRain(stars === 3 ? 120 : 70); }, 250); }
     else C.sfx.star();
@@ -6141,6 +6158,8 @@ window.Lesson = (function () {
   var C = window.Core;
   var app = document.getElementById('app');
   var LESSONS = window.LESSONS || [];
+  /* 学期标记：现有 53 节课都属于初一上；以后新增初一下/初二/初三课件时，在数据里加 term:'g7b' 等即可自动归类 */
+  LESSONS.forEach(function (l) { if (!l.term) l.term = 'g7a'; });
 
   window.SUBJECT_META = {
     math: { name: '数学', icon: '📐', color: '#4f8cff', tag: '有理数 · 整式 · 方程 · 几何' },
@@ -6172,16 +6191,33 @@ window.Lesson = (function () {
     });
   });
 
-  var state = { screen: 'home', subjectId: null };
-
+  /* 学期规划（版面预留）：live:true 表示已上线；以后做好哪学期，把对应 live 改成 true 并加该学期课件即可 */
+  var TERMS = [
+    { id: 'g7a', name: '初一上', stage: '七年级 · 上学期', live: true, plan: '有理数 · 整式加减 · 一元一次方程 · 几何初步' },
+    { id: 'g7b', name: '初一下', stage: '七年级 · 下学期', live: false, plan: '相交线与平行线 · 实数 · 平面直角坐标系 · 三角形 · 不等式' },
+    { id: 'g8a', name: '初二上', stage: '八年级 · 上学期', live: false, plan: '全等三角形 · 轴对称 · 整式乘法与因式分解 · 分式 · 二次根式' },
+    { id: 'g8b', name: '初二下', stage: '八年级 · 下学期', live: false, plan: '勾股定理 · 平行四边形 · 一次函数 · 数据的分析' },
+    { id: 'g9a', name: '初三上', stage: '九年级 · 上学期', live: false, plan: '一元二次方程 · 二次函数 · 旋转 · 圆 · 概率初步' },
+    { id: 'g9b', name: '初三下', stage: '九年级 · 下学期', live: false, plan: '反比例函数 · 相似 · 锐角三角函数 · 投影与视图 · 中考总复习' }
+  ];
+  var state = { screen: 'home', term: 'g7a', subjectId: null };
+  function curTerm() {
+    for (var i = 0; i < TERMS.length; i++) if (TERMS[i].id === state.term) return TERMS[i];
+    return TERMS[0];
+  }
+  function termLessons(tid) {
+    var id = tid || state.term;
+    return LESSONS.filter(function (l) { return (l.term || 'g7a') === id; });
+  }
   function getRank(stars) {
     for (var i = 0; i < RANKS.length; i++) if (stars >= RANKS[i].min) return RANKS[i];
     return RANKS[RANKS.length - 1];
   }
-  function lessonsOf(sub) { return LESSONS.filter(function (l) { return l.subject === sub; }); }
+  function lessonsOf(sub) { return termLessons().filter(function (l) { return l.subject === sub; }); }
   function doneCount(sub) { return lessonsOf(sub).filter(function (l) { return (C.Store.get().stars[l.id] || 0) >= 1; }).length; }
   function subjectStars(sub) { return lessonsOf(sub).reduce(function (a, l) { return a + (C.Store.get().stars[l.id] || 0); }, 0); }
-  function maxStars() { return LESSONS.length * 3; }
+  function maxStars() { return termLessons().length * 3; }
+  function termStars() { return termLessons().reduce(function (a, l) { return a + (C.Store.get().stars[l.id] || 0); }, 0); }
   function heroChars(str) {
     var out = '';
     for (var i = 0; i < str.length; i++) {
@@ -6194,15 +6230,57 @@ window.Lesson = (function () {
   /* ---------- 首页 ---------- */
   function renderHome() {
     var st = C.Store.get();
-    var total = C.Store.totalStars();
+    var term = curTerm();
+    var sg = C.Store.signIn();
+    if (!sg.already) C.toast('📅 每日签到 +⚔️ 剑 ×1（连续 ' + sg.streak + ' 天）');
+    var termTabs = TERMS.map(function (tm) {
+      var act = tm.id === state.term;
+      var cnt = termLessons(tm.id).length;
+      return '<button class="term-tab' + (act ? ' active' : '') + (tm.live ? '' : ' locked') + '" data-term="' + tm.id + '">' +
+        '<b>' + tm.name + '</b>' +
+        '<span>' + (tm.live ? ('已上线 · ' + cnt + ' 课') : '规划中') + '</span>' +
+      '</button>';
+    }).join('');
+    var heroHtml =
+      '<div class="hero">' +
+        '<div class="hero-tag">🔥 初中三年 · 六学期 · ' + term.name + '</div>' +
+        '<h1>' + heroChars('看一遍就记住') + '</h1>' +
+        '<p class="sub">' + (term.live ? '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>' : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
+        '<div class="hero-stats">' +
+          '<div class="hs"><b>' + LESSONS.length + '</b><span>已上线互动课</span></div>' +
+          '<div class="hs"><b>' + TERMS.length + '</b><span>规划学期</span></div>' +
+          '<div class="hs"><b>7</b><span>大科目</span></div>' +
+          '<div class="hs"><b>3</b><span>年长期更新</span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期版面已预留、陆续更新</span></div>' +
+      '<div class="term-tabs">' + termTabs + '</div>';
+    if (!term.live) {
+      var locks = ORDER.map(function (sub, i) {
+        var m = window.SUBJECT_META[sub];
+        return '<div class="subject-card locked" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
+          '<div class="top"><div class="subject-icon">' + m.icon + '</div><div><h3>' + m.name + '</h3><div class="tag">课件制作中 · 敬请期待</div></div></div>' +
+          '<div class="stars-row"><span>🚧 本学期的互动课还没上线</span></div>' +
+          '<span class="go">规划中</span></div>';
+      }).join('');
+      app.innerHTML = heroHtml +
+        '<div class="g-card term-plan">' +
+          '<h3>🚧 ' + term.name + ' · ' + term.stage + '（正在备课）</h3>' +
+          '<div class="rk-note">这一学期的互动课和模拟卷还没上线，版面位置已经预留好。下面是这一学期的主要知识点规划：</div>' +
+          '<div class="plan-line">' + term.plan + '</div>' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-term="g7a">← 先去学 初一上（已上线）</button></div>' +
+        '</div>' +
+        '<div class="subject-grid">' + locks + '</div>';
+      return;
+    }
+    var total = termStars();
     var max = maxStars();
     var pct = max ? Math.round(total / max * 100) : 0;
     var rank = getRank(total);
     var score = st.score || 0;
     var li = C.lvInfo(score);
-    var sg = C.Store.signIn();
-    if (!sg.already) C.toast('📅 每日签到 +⚔️ 剑 ×1（连续 ' + sg.streak + ' 天）');
-    var allDone = LESSONS.length > 0 && LESSONS.every(function (l) { return (st.stars[l.id] || 0) >= 1; });
+    var tl = termLessons();
+    var allDone = tl.length > 0 && tl.every(function (l) { return (st.stars[l.id] || 0) >= 1; });
     var cards = ORDER.map(function (sub, i) {
       var m = window.SUBJECT_META[sub];
       var ls = lessonsOf(sub), ss = subjectStars(sub), done = doneCount(sub);
@@ -6213,18 +6291,7 @@ window.Lesson = (function () {
         '<div class="mini-bar"><i style="width:' + p + '%"></i></div>' +
         '<span class="go">进入 →</span></button>';
     }).join('');
-    app.innerHTML =
-      '<div class="hero">' +
-        '<div class="hero-tag">🔥 初一上学期 · 期末冲刺 · 七科全考点</div>' +
-        '<h1>' + heroChars('看一遍就记住') + '</h1>' +
-        '<p class="sub">53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b></p>' +
-        '<div class="hero-stats">' +
-          '<div class="hs"><b>53</b><span>节互动课</span></div>' +
-          '<div class="hs"><b>430+</b><span>道分级练习</span></div>' +
-          '<div class="hs"><b>44</b><span>道主观大题</span></div>' +
-          '<div class="hs"><b>7</b><span>大科目</span></div>' +
-        '</div>' +
-      '</div>' +
+    app.innerHTML = heroHtml +
       '<div class="progress-row">' +
         '<div class="rank-badge"><span class="em">' + rank.em + '</span><span>' + rank.name + '</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
@@ -6262,7 +6329,7 @@ window.Lesson = (function () {
       '</button>';
     }).join('');
     app.innerHTML =
-      '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2><span class="dot"></span>' + m.name + ' · ' + ls.length + ' 节互动课</h2></div>' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2><span class="dot"></span>' + curTerm().name + ' · ' + m.name + ' · ' + ls.length + ' 节互动课</h2></div>' +
       '<div class="lesson-list">' + items + '</div>' +
       '<div class="toolbar" style="margin-top:22px"><button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button></div>';
   }
@@ -6317,7 +6384,7 @@ window.Lesson = (function () {
       '<div class="cert">' +
         '<div class="big">🏆</div>' +
         '<h2>初一上 · 互动课件</h2>' +
-        '<p>恭喜你学完了全部 ' + LESSONS.length + ' 节互动课！<br>六科高频考点，你已经全部拿下。</p>' +
+        '<p>恭喜你学完了 ' + curTerm().name + ' 全部 ' + termLessons().length + ' 节互动课！<br>七科高频考点，你已经全部拿下。</p>' +
         '<p style="font-size:22px;color:#ffd76e;font-weight:900;margin-top:14px">' + rank.em + ' ' + rank.name + ' · ' + total + ' ⭐</p>' +
         '<div class="line">' + rows + '</div>' +
         '<div class="line" style="margin-top:18px"><button class="btn btn-primary" data-act="home">继续复习</button></div>' +
@@ -6329,7 +6396,7 @@ window.Lesson = (function () {
     var st = C.Store.get();
     var total = C.Store.totalStars();
     var rank = getRank(total);
-    var done = LESSONS.filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
+    var done = termLessons().filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
     var cv = document.createElement('canvas');
     cv.width = 720; cv.height = 960;
     var x = cv.getContext('2d');
@@ -6348,7 +6415,7 @@ window.Lesson = (function () {
     x.fillStyle = '#ffffff'; x.font = '900 64px "Microsoft YaHei",sans-serif';
     x.fillText('我学完了', 360, 196);
     x.fillStyle = '#ffd76e'; x.font = '900 68px "Microsoft YaHei",sans-serif';
-    x.fillText(done + ' / ' + LESSONS.length + ' 节互动课', 360, 292);
+    x.fillText(done + ' / ' + termLessons().length + ' 节互动课', 360, 292);
     x.fillStyle = '#ffffff'; x.font = '900 50px "Microsoft YaHei",sans-serif';
     x.fillText(rank.em + ' ' + rank.name, 360, 402);
     x.fillStyle = '#ffd76e'; x.font = '900 40px "Microsoft YaHei",sans-serif';
@@ -6608,10 +6675,11 @@ window.Lesson = (function () {
 
   /* ---------- 期末模拟卷（每科 100 分：选择/填空自动判分 + 解答题对照评分要点自评） ---------- */
   var EXAMS = window.EXAMS || [];
+  EXAMS.forEach(function (e) { if (!e.term) e.term = 'g7a'; });
   var examSt = null;
 
   function examOf(sub) {
-    for (var i = 0; i < EXAMS.length; i++) if (EXAMS[i].subject === sub) return EXAMS[i];
+    for (var i = 0; i < EXAMS.length; i++) if (EXAMS[i].subject === sub && (EXAMS[i].term || 'g7a') === state.term) return EXAMS[i];
     return null;
   }
   function examNorm(s) {
@@ -6665,7 +6733,7 @@ window.Lesson = (function () {
       '<div class="growth-wrap">' +
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📝 期末模拟卷</h2></div>' +
         '<div class="g-card"><h3>💡 怎么用</h3><div class="rk-note">每科一套按天津期末题型改编的 <b>100 分模拟卷</b>：8 道选择（每题 3 分）+ 4 道填空（每题 3 分）+ 4 道解答/主观（每题 16 分）。选择和填空自动判分、错题自动进错题本；解答题先自己写，再对照评分要点自评“满分 / 一半 / 0 分”。</div></div>' +
-        '<div class="exam-grid">' + cards + '</div>' +
+        (cards ? '<div class="exam-grid">' + cards + '</div>' : '<div class="g-card"><div class="rk-note">📚 ' + curTerm().name + ' 的模拟卷正在制作中，先练已上线的学期吧。</div></div>') +
       '</div>';
   }
 
@@ -6915,7 +6983,7 @@ window.Lesson = (function () {
 
   function bossPool() {
     var qs = [];
-    LESSONS.forEach(function (l) {
+    termLessons().forEach(function (l) {
       (l.quiz || []).forEach(function (q) { qs.push({ q: q, lesson: l }); });
     });
     for (var i = qs.length - 1; i > 0; i--) {
@@ -7073,8 +7141,9 @@ window.Lesson = (function () {
   /* ---------- 事件 ---------- */
   app.addEventListener('click', function (e) {
     if (state.screen === 'lesson') { window.Lesson.handleClick(e); return; }
-    var t = e.target.closest('[data-sub],[data-lesson],[data-ex],[data-act]');
+    var t = e.target.closest('[data-sub],[data-lesson],[data-ex],[data-term],[data-act]');
     if (!t) return;
+    if (t.dataset.term) { state.term = t.dataset.term; state.screen = 'home'; C.sfx.click(); render(); return; }
     if (t.dataset.sub) { state.subjectId = t.dataset.sub; state.screen = 'list'; C.sfx.click(); render(); return; }
     if (t.dataset.lesson) { openLesson(t.dataset.lesson); return; }
     if (t.dataset.ex) { C.sfx.click(); startExam(t.dataset.ex); return; }

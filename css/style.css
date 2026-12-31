@@ -715,3 +715,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .exam-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6cff,#ff7eb6,#ffd76e)}
 .exam-total{text-align:center;font-size:56px;font-weight:900;color:#ffd76e;line-height:1.1;margin:6px 0 12px}
 .exam-total small{font-size:18px;color:#a9a6d8;font-weight:700}
+/* 学期导航与规划占位（初中三年长期维护） */
+.term-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 4px 8px}
+.term-head h3{font-size:15px;margin:0;color:#ffd76e}
+.term-head span{font-size:12px;color:var(--muted)}
+.term-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:none}
+.term-tabs::-webkit-scrollbar{display:none}
+.term-tab{flex:1 0 auto;min-width:90px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 12px;border-radius:14px;cursor:pointer;font-family:inherit;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:all .2s}
+.term-tab b{font-size:14px}
+.term-tab span{font-size:11px;color:var(--muted)}
+.term-tab.active{background:linear-gradient(135deg,rgba(124,108,255,.35),rgba(79,140,255,.2));border-color:#7c6cff;box-shadow:0 0 0 1px #7c6cff inset}
+.term-tab.active span{color:#ffd76e}
+.term-tab.locked{opacity:.62}
+.subject-card.locked{cursor:default;opacity:.55;filter:saturate(.6)}
+.subject-card.locked:hover{transform:none;border-color:rgba(255,255,255,.12);box-shadow:none}
+.subject-card.locked .go{position:static;display:inline-block;margin-top:12px;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--muted);opacity:1;transform:none;font-weight:700}
+.term-plan .plan-line{margin-top:8px;font-size:13px;line-height:1.7;color:#cfd4ff;background:rgba(124,108,255,.12);border:1px dashed rgba(124,108,255,.45);border-radius:12px;padding:10px 12px}

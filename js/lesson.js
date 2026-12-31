@@ -440,7 +440,8 @@ window.Lesson = (function () {
     if (C.Store.totalStars() >= 30) C.Store.badge('star30');
     if ((C.Store.get().stats.answered || 0) >= 300) C.Store.badge('q300');
     if (C.lvInfo(C.Store.get().score).lv >= 10) C.Store.badge('lv10');
-    var subLs = (window.LESSONS || []).filter(function (l) { return l.subject === cur.subject; });
+    var termId = cur.term || 'g7a';
+    var subLs = (window.LESSONS || []).filter(function (l) { return l.subject === cur.subject && (l.term || 'g7a') === termId; });
     if (subLs.length && subLs.every(function (l) { return (C.Store.get().stars[l.id] || 0) >= 3; })) C.Store.badge('full');
     if (stars >= 2) { C.sfx.win(); setTimeout(function () { C.confettiRain(stars === 3 ? 120 : 70); }, 250); }
     else C.sfx.star();

@@ -168,9 +168,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bar{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;position:relative}
 .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6cff,#ffd76e);
   width:0;transition:width .8s cubic-bezier(.2,.9,.3,1);position:relative}
-.bar>i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
-  animation:shine 2s linear infinite}
-@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* 进度条保持干净：去掉来回扫光闪烁，加载完成即静止 */
 .progress-row .stat{font-size:13px;color:var(--muted);white-space:nowrap}
 .progress-row .stat b{color:#ffd76e;font-size:15px}
 

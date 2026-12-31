@@ -829,10 +829,12 @@
     if (graded) {
       var ok = examSt.picks[examSt.idx] === q.a;
       fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷 →' : '下一题 →') + '</button>' +
+        '</div>' +
         '<div class="fb-exp">' + C.esc((q.why && q.why[examSt.picks[examSt.idx]]) || '') +
-          '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div></div>';
+          '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' +

@@ -50,7 +50,6 @@ window.Lesson = (function () {
   }
   function start(lesson, callbacks) {
     disposeSim();
-    document.body.classList.remove('ls-answered');
     cur = lesson;
     cb = callbacks || {};
     st = newState(lesson);
@@ -207,10 +206,11 @@ window.Lesson = (function () {
       var ok = st.pick === q.a;
       var sh = !ok && st.shieldedNow;
       fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? (st.usedSword ? '⚔️ 暴击！本题双倍经验到手！' : '🎉 答对了！') : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 错因诊断') + '</div>' +
-        '<div class="fb-exp">' + C.esc(q.why[st.pick]) + '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
-          (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? (st.usedSword ? '⚔️ 暴击！双倍经验！' : '🎉 答对了！') : sh ? '🛡️ 护盾生效，不扣分！' : '💡 错因诊断') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-ls="quiz-next">' + (st.quizIdx >= cur.quiz.length - 1 ? '看结果 →' : '下一题 →') + '</button>' +
+        '</div>' +
+        '<div class="fb-exp">' + C.esc(q.why[st.pick]) + '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('练习 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
@@ -242,11 +242,12 @@ window.Lesson = (function () {
       var ok = st.pick === 1;
       var sh = !ok && st.shieldedNow;
       fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！' : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 正确答案与解析') + '</div>' +
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? '🎉 答对了！' : sh ? '🛡️ 护盾生效，不扣分！' : '💡 正确答案与解析') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-ls="quiz-next">' + (st.quizIdx >= cur.quiz.length - 1 ? '看结果 →' : '下一题 →') + '</button>' +
+        '</div>' +
         '<div class="fb-exp">你的答案：<b>' + C.esc(st.fillText || '（空）') + '</b><br>正确答案：<b>' + C.esc(q.accept[0]) + '</b>' +
-        '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
-          (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
+        '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
@@ -370,24 +371,19 @@ window.Lesson = (function () {
       '</div>';
   }
 
-  /* 答完题：底部吸住「下一题」，并把错因滚进屏幕，手机上不用滑屏 */
+  /* 答完题：把带「下一题」按钮的解析卡滚到屏幕上方，按钮和解析一眼全看到 */
   function syncQuizBar() {
-    var on = st.step === 'quiz' && st.answered && !st.quizFinished;
-    document.body.classList.toggle('ls-answered', !!on);
-    if (!on) return;
+    if (st.step !== 'quiz' || !st.answered || st.quizFinished) return;
     var fb = app.querySelector('.q-feedback.show');
     if (!fb) return;
-    var r = fb.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight - 70) {
-      window.scrollTo(0, Math.max(0, window.pageYOffset + r.top - 10));
-    }
+    var y = Math.max(0, window.pageYOffset + fb.getBoundingClientRect().top - 12);
+    if (Math.abs(window.pageYOffset - y) > 24) window.scrollTo(0, y);
   }
 
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
     clearAutoNext();
-    document.body.classList.remove('ls-answered');
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -510,7 +506,7 @@ window.Lesson = (function () {
       return;
     }
     var m = meta(cur.subject);
-    if (act === 'exit') { disposeSim(); document.body.classList.remove('ls-answered'); if (cb.exit) cb.exit(); return; }
+    if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
     if (act === 'to-pre') { st.step = 'pre'; st.preIdx = 0; st.prePick = -1; st.preDone = false; C.sfx.click(); render(); return; }
     if (act === 'pre-opt') {
       if (st.preDone) return;

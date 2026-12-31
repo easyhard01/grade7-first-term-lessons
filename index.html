@@ -868,7 +868,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .gate-err{min-height:18px;margin:6px 0 4px;font-size:12px;color:#ff8fa3}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 @media(max-width:640px){.fun-grid{grid-template-columns:repeat(2,1fr)}.fun-card{padding:10px 8px}.fun-em{font-size:20px}}
-/* ===== 手机答题：答完自动吸底「下一题」，不滑屏也能点 ===== */
+/* ===== 手机答题：压缩排版，「下一题」放进解析卡标题行，不悬浮遮挡答案 ===== */
 @media (max-width:820px){
   .q-options{gap:8px}
   .q-text{margin-bottom:12px;line-height:1.55}
@@ -878,15 +878,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .ls-steps,.item-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .ls-steps::-webkit-scrollbar,.item-bar::-webkit-scrollbar{display:none}
   .item-btn{flex:none}
-  body.ls-answered .q-feedback{margin-bottom:76px}
-  body.ls-answered .q-feedback .next-row{
-    position:fixed;left:0;right:0;bottom:0;z-index:90;margin:0;
-    display:flex;justify-content:center;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
-    background:linear-gradient(180deg,rgba(10,8,28,0),rgba(10,8,28,.95) 45%);
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  }
-  body.ls-answered .q-feedback .next-row .btn{width:100%;max-width:520px;padding:13px 16px;font-size:15.5px;border-radius:14px}
+  .q-feedback{padding:12px 12px}
+  .fb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .fb-head .fb-title{margin:0;flex:1;min-width:0}
+  .fb-next{flex:none;padding:9px 14px!important;font-size:14px!important;border-radius:12px!important;white-space:nowrap}
+  .q-feedback .fb-exp{margin-bottom:0}
 }
 
 </style>
@@ -6584,7 +6580,6 @@ window.Lesson = (function () {
   }
   function start(lesson, callbacks) {
     disposeSim();
-    document.body.classList.remove('ls-answered');
     cur = lesson;
     cb = callbacks || {};
     st = newState(lesson);
@@ -6741,10 +6736,11 @@ window.Lesson = (function () {
       var ok = st.pick === q.a;
       var sh = !ok && st.shieldedNow;
       fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? (st.usedSword ? '⚔️ 暴击！本题双倍经验到手！' : '🎉 答对了！') : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 错因诊断') + '</div>' +
-        '<div class="fb-exp">' + C.esc(q.why[st.pick]) + '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
-          (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? (st.usedSword ? '⚔️ 暴击！双倍经验！' : '🎉 答对了！') : sh ? '🛡️ 护盾生效，不扣分！' : '💡 错因诊断') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-ls="quiz-next">' + (st.quizIdx >= cur.quiz.length - 1 ? '看结果 →' : '下一题 →') + '</button>' +
+        '</div>' +
+        '<div class="fb-exp">' + C.esc(q.why[st.pick]) + '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('练习 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
@@ -6776,11 +6772,12 @@ window.Lesson = (function () {
       var ok = st.pick === 1;
       var sh = !ok && st.shieldedNow;
       fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！' : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 正确答案与解析') + '</div>' +
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? '🎉 答对了！' : sh ? '🛡️ 护盾生效，不扣分！' : '💡 正确答案与解析') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-ls="quiz-next">' + (st.quizIdx >= cur.quiz.length - 1 ? '看结果 →' : '下一题 →') + '</button>' +
+        '</div>' +
         '<div class="fb-exp">你的答案：<b>' + C.esc(st.fillText || '（空）') + '</b><br>正确答案：<b>' + C.esc(q.accept[0]) + '</b>' +
-        '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
-          (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
+        '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
@@ -6904,24 +6901,19 @@ window.Lesson = (function () {
       '</div>';
   }
 
-  /* 答完题：底部吸住「下一题」，并把错因滚进屏幕，手机上不用滑屏 */
+  /* 答完题：把带「下一题」按钮的解析卡滚到屏幕上方，按钮和解析一眼全看到 */
   function syncQuizBar() {
-    var on = st.step === 'quiz' && st.answered && !st.quizFinished;
-    document.body.classList.toggle('ls-answered', !!on);
-    if (!on) return;
+    if (st.step !== 'quiz' || !st.answered || st.quizFinished) return;
     var fb = app.querySelector('.q-feedback.show');
     if (!fb) return;
-    var r = fb.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > window.innerHeight - 70) {
-      window.scrollTo(0, Math.max(0, window.pageYOffset + r.top - 10));
-    }
+    var y = Math.max(0, window.pageYOffset + fb.getBoundingClientRect().top - 12);
+    if (Math.abs(window.pageYOffset - y) > 24) window.scrollTo(0, y);
   }
 
   /* ---------- 渲染入口 ---------- */
   function render(noScroll) {
     disposeSim();
     clearAutoNext();
-    document.body.classList.remove('ls-answered');
     if (!cur) return;
     if (st.step === 'goal') renderGoal();
     else if (st.step === 'pre') renderPre();
@@ -7044,7 +7036,7 @@ window.Lesson = (function () {
       return;
     }
     var m = meta(cur.subject);
-    if (act === 'exit') { disposeSim(); document.body.classList.remove('ls-answered'); if (cb.exit) cb.exit(); return; }
+    if (act === 'exit') { disposeSim(); if (cb.exit) cb.exit(); return; }
     if (act === 'to-pre') { st.step = 'pre'; st.preIdx = 0; st.prePick = -1; st.preDone = false; C.sfx.click(); render(); return; }
     if (act === 'pre-opt') {
       if (st.preDone) return;
@@ -7971,10 +7963,12 @@ window.Lesson = (function () {
     if (graded) {
       var ok = examSt.picks[examSt.idx] === q.a;
       fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
+        '<div class="fb-head">' +
+          '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
+          '<button class="btn btn-primary fb-next" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷 →' : '下一题 →') + '</button>' +
+        '</div>' +
         '<div class="fb-exp">' + C.esc((q.why && q.why[examSt.picks[examSt.idx]]) || '') +
-          '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div></div>';
+          '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' +

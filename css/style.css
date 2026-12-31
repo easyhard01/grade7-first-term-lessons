@@ -981,13 +981,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .rk-row.me{background:rgba(255,215,110,.1);border-radius:10px}
 @media(max-width:640px){.g-stats{grid-template-columns:repeat(2,1fr)}}
 
-/* ===== 伙伴动态效果（呼吸浮动 + 眨眼 + 小伙伴摇摆） ===== */
-@keyframes cmpBob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(.5deg)}}
-@keyframes cmpPetBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2.5px) scale(1.03)}}
-@keyframes cmpBlink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-.cmp-svg .cmp-char{animation:cmpBob 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.cmp-svg .cmp-pet{animation:cmpPetBob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-.cmp-svg .cmp-eye{animation:cmpBlink 4.6s infinite;transform-box:fill-box;transform-origin:50% 50%}
+/* ===== 伙伴动态效果：脚不动的轻微呼吸 + 慢眨眼 + 尾巴轻摆 ===== */
+@keyframes cmpBreath{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.014) scaleX(.994)}}
+@keyframes cmpPetBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.022)}}
+@keyframes cmpBlink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.cmp-svg .cmp-char{animation:cmpBreath 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.cmp-svg .cmp-pet{animation:cmpPetBreath 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.cmp-svg .cmp-eye{animation:cmpBlink 5.8s infinite;transform-box:fill-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion: reduce){.cmp-svg .cmp-char,.cmp-svg .cmp-pet,.cmp-svg .cmp-eye{animation:none!important}}
 
 /* ===== 手机端适配修复（管理员删除按钮 / 班级明细 / 弹窗滚动等） ===== */
@@ -1017,6 +1017,6 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .home-task{font-size:13px}
   .rk-btns .btn{min-height:36px}
 }
-@keyframes cmpTail{0%,100%{transform:rotate(0deg)}50%{transform:rotate(6deg)}}
-.cmp-svg .cmp-tail{animation:cmpTail 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:12% 76%}
+@keyframes cmpTail{0%,100%{transform:rotate(0deg)}45%{transform:rotate(3.5deg)}70%{transform:rotate(-1.5deg)}}
+.cmp-svg .cmp-tail{animation:cmpTail 3.1s ease-in-out infinite;transform-box:fill-box;transform-origin:12% 76%}
 @media (prefers-reduced-motion: reduce){.cmp-svg .cmp-tail{animation:none!important}}

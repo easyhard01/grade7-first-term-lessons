@@ -697,6 +697,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* ===== 管理员后台 ===== */
 .adm-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .adm-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-name-inp{flex:1;min-width:0;padding:6px 8px!important;font-size:13px!important}
 .adm-inp{width:84px!important;flex:none!important;padding:6px 8px!important;font-size:13px!important}
 
 /* ===== 期末模拟卷 ===== */

@@ -543,9 +543,10 @@ window.Companion = (function () {
     } else {
       parts.push('<ellipse cx="100" cy="214" rx="37" ry="44" fill="' + fur + '"/><ellipse cx="100" cy="226" rx="23" ry="25" fill="' + fur2 + '"/>');
     }
-    /* 短短的小脖子（只露出一点，比例自然） */
-    parts.push('<rect x="90" y="139" width="20" height="24" rx="9" fill="' + fur + '"/>');
-    /* 头 */
+    /* 短脖子底座（会被下面的蓬松肩颈毛自然盖住，不露长条脖子） */
+    parts.push('<path d="M88,138 L112,138 L117,158 L83,158 Z" fill="' + fur + '"/>');
+    /* 头（先记录位置，画完后整体放大 5% 并略下移，Q 版大头更可爱） */
+    var headStart = parts.length;
     parts.push('<circle cx="100" cy="106" r="38" fill="' + fur + '"/>');
     if (id === 'char_cat') {
       parts.push('<polygon points="68,82 62,48 90,68" fill="' + fur + '"/><polygon points="132,82 138,48 110,68" fill="' + fur + '"/>');
@@ -597,9 +598,13 @@ window.Companion = (function () {
       parts.push('<circle cx="94" cy="116" r="1.8" fill="' + a.nose + '"/><circle cx="106" cy="116" r="1.8" fill="' + a.nose + '"/><path d="M92,124 Q100,130 108,124" stroke="#2f7a52" stroke-width="2.4" fill="none" stroke-linecap="round"/>');
       parts.push('<rect x="93" y="128" width="4" height="4" rx="1" fill="#fff"/><rect x="100" y="129" width="4" height="4" rx="1" fill="#fff"/>');
     }
-    /* 胸前蓬松绒毛：遮住脖子根，让头身衔接更自然可爱 */
-    parts.push('<ellipse cx="100" cy="160" rx="17" ry="8" fill="' + fur + '" stroke="rgba(0,0,0,.08)" stroke-width="1"/>');
-    parts.push('<ellipse cx="100" cy="161" rx="9" ry="5" fill="' + fur2 + '" opacity="0.9"/>');
+    /* 头部整体放大 5% 略下移（Q 版大头比例） */
+    var headParts = parts.splice(headStart);
+    parts.push('<g transform="translate(100,133) scale(1.05) translate(-100,-130)">' + headParts.join('') + '</g>');
+    /* 蓬松肩颈毛：像小围脖一样从下巴自然过渡到肩膀，头身衔接更圆润可爱 */
+    parts.push('<path d="M78,141 C70,150 72,162 78,168 L122,168 C128,162 130,150 122,141 C115,150 109,154 100,154 C91,154 85,150 78,141 Z" fill="' + fur + '" stroke="rgba(0,0,0,.07)" stroke-width="1"/>');
+    parts.push('<ellipse cx="100" cy="160" rx="9" ry="6" fill="' + fur2 + '" opacity="0.92"/>');
+    parts.push('<path d="M86,143 Q100,152 114,143" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="2.2" stroke-linecap="round"/>');
     drawBlush(parts, 116, 'rgba(255,140,150,0.5)');
     /* 穿衣服（小背心，不遮住动物特征） */
     animalVest(parts, o);

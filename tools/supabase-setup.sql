@@ -11,3 +11,11 @@ drop policy if exists "public read" on scores;
 drop policy if exists "public insert" on scores;
 create policy "public read" on scores for select using (true);
 create policy "public insert" on scores for insert with check (true);
+
+-- ===== 升级（2026-12）：同学涨分自动更新自己的同名记录 + 周榜字段 =====
+-- 在 Supabase SQL Editor 里再运行一次下面几行即可（只需一次）
+alter table public.scores add column if not exists week text default '';
+alter table public.scores add column if not exists week_score int not null default 0;
+drop policy if exists "public update" on public.scores;
+-- 说明：按名字更新，属于班级共用榜的简易方案；管理员账号仍可在后台任意改分/删记录
+create policy "public update" on public.scores for update using (true) with check (true);

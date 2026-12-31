@@ -423,6 +423,7 @@ window.Lesson = (function () {
     st.quizFinished = true;
     var prev = C.Store.get().stars[cur.id] || 0;
     C.Store.setStars(cur.id, stars);
+    if (prev === 0 && stars >= 1) C.Store.addCoins(5);
     var xp = st.quizOk * 10 + stars * 10 + st.swordBonus * 10;
     C.Store.addScore(xp);
     st.reward = [];

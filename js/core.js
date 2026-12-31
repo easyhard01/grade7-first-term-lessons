@@ -185,7 +185,7 @@ window.Core = (function () {
     function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
     function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
-    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {} };
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {}, coins: 30, cos: { av: '🦊', title: '', owned: ['🦊'] }, daily: null, goal: null };
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
@@ -202,6 +202,10 @@ window.Core = (function () {
             data.sign = d.sign || { date: '', streak: 0 };
             data.task = d.task || defTask();
             data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
+            data.coins = typeof d.coins === 'number' ? d.coins : 30;
+            data.cos = d.cos && typeof d.cos === 'object' ? { av: d.cos.av || '🦊', title: d.cos.title || '', owned: Array.isArray(d.cos.owned) && d.cos.owned.length ? d.cos.owned : ['🦊'] } : { av: '🦊', title: '', owned: ['🦊'] };
+            data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
+            data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
           }
         }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
@@ -252,6 +256,11 @@ window.Core = (function () {
         save();
       },
       toggleSound: function () { data.sound = !data.sound; save(); return data.sound; },
+      /* ---- 星币 / 装扮（盲盒、皮肤墙） ---- */
+      getCos: function () { return data.cos; },
+      setCos: function (patch) { for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) data.cos[k] = patch[k]; save(); },
+      addCoins: function (n) { data.coins = Math.max(0, (data.coins || 0) + n); save(); return data.coins; },
+      spendCoins: function (n) { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; },
       /* ---- 道具 ---- */
       addItem: function (k, n) { data.items[k] = Math.max(0, (data.items[k] || 0) + (n == null ? 1 : n)); save(); },
       useItem: function (k) {
@@ -308,6 +317,7 @@ window.Core = (function () {
         data.stars = {}; data.wrong = []; data.score = 0;
         data.items = defItems(); data.badges = []; data.stats = defStats();
         data.sign = { date: '', streak: 0 }; data.task = defTask(); data.exam = {};
+        data.coins = 30; data.cos = { av: '🦊', title: '', owned: ['🦊'] }; data.daily = null; data.goal = null;
         save();
       }
     };

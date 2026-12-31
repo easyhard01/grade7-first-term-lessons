@@ -742,6 +742,96 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .subject-card.locked:hover{transform:none;border-color:rgba(255,255,255,.12);box-shadow:none}
 .subject-card.locked .go{position:static;display:inline-block;margin-top:12px;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--muted);opacity:1;transform:none;font-weight:700}
 .term-plan .plan-line{margin-top:8px;font-size:13px;line-height:1.7;color:#cfd4ff;background:rgba(124,108,255,.12);border:1px dashed rgba(124,108,255,.45);border-radius:12px;padding:10px 12px}
+/* ===== 趣味玩法 / 起名 / 闯关地图 / 小组PK / 商店 ===== */
+.me-chip{display:inline-flex;align-items:center;gap:6px;margin:2px 0 10px;padding:6px 14px;border-radius:99px;font-family:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.me-chip:hover{border-color:#ffd76e;color:#ffd76e}
+.fun-head{margin:6px 4px 10px;font-size:15px;font-weight:800;color:#ffd76e}
+.fun-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.fun-card{display:flex;align-items:center;gap:10px;padding:12px 10px;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:all .2s}
+.fun-card:hover{transform:translateY(-3px);border-color:#7c6cff;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.fun-em{font-size:24px;line-height:1;flex:none}
+.fun-card b{display:block;font-size:13px;margin-bottom:2px}
+.fun-card span{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+/* 星球路线 */
+.map-head{display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto 14px;padding:0 6px}
+.map-planet{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,var(--sc),rgba(0,0,0,.35));box-shadow:0 0 22px var(--sc)}
+.map-head b{display:block;font-size:16px}
+.map-head span{font-size:12px;color:var(--muted)}
+.map-path{position:relative;max-width:720px;margin:0 auto;padding:6px 0 10px}
+.map-path::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,rgba(124,108,255,.55),transparent);transform:translateX(-50%)}
+.map-row{position:relative;display:flex;align-items:center;margin-bottom:14px}
+.map-row.l{flex-direction:row}
+.map-row.r{flex-direction:row-reverse}
+.map-row .map-dot{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;background:#2a2550;border:2px solid rgba(124,108,255,.6);z-index:1}
+.map-row .map-dot.done{background:linear-gradient(135deg,#7c6cff,#3ddc97);border-color:#3ddc97}
+.map-row .map-card{flex:1;margin:0 12px;text-align:left;font-family:inherit;cursor:pointer;color:#fff;background:rgba(20,20,40,.72);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;transition:all .2s}
+.map-row .map-card:hover{border-color:var(--sc);transform:translateY(-2px)}
+/* 通用玩法卡片 */
+.fun-hero{display:flex;align-items:center;gap:14px}
+.fun-flame{font-size:40px;line-height:1;animation:pulse 1.4s infinite}
+.fun-hero b{display:block;font-size:17px}
+.fun-hero span{font-size:12px;color:var(--muted)}
+.fun-q{font-size:17px;font-weight:800;line-height:1.6;margin:6px 0 14px}
+.fun-opts{display:flex;flex-direction:column;gap:10px}
+.fun-opt{width:100%;text-align:left;padding:12px 14px;border-radius:14px;font-family:inherit;font-size:14px;font-weight:700;color:#fff;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:all .15s}
+.fun-opt:hover{border-color:#7c6cff;background:rgba(124,108,255,.16)}
+.fun-opt.right{border-color:#3ddc97;background:rgba(61,220,151,.18);color:#b8ffe4}
+.fun-opt.wrong{border-color:#ff5f7a;background:rgba(255,95,122,.16);color:#ffc2cc}
+.fun-opt:disabled{cursor:default}
+.fun-fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:13px;font-weight:700;line-height:1.6}
+.fun-fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4);color:#a9ffdc}
+.fun-fb.bad{background:rgba(255,95,122,.1);border:1px solid rgba(255,95,122,.4);color:#ffc2cc}
+.fun-ex{font-weight:500;color:#d8d5f5;margin-top:6px}
+.fun-center{text-align:center}
+.fun-big{font-size:46px;font-weight:900;color:#ffd76e;line-height:1.15;margin:4px 0}
+.fun-sum{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
+.fun-sum b{color:#ffd76e;font-size:16px}
+.fun-rush-top{display:flex;justify-content:space-between;gap:8px;max-width:720px;margin:2px auto 8px;padding:0 4px;font-size:13px;color:var(--muted)}
+.fun-rush-top b{color:#ffd76e;font-size:15px}
+.rush-timer{max-width:720px;margin:0 auto 10px;padding:0 4px}
+.rush-timer span{font-size:13px;color:var(--muted)}
+.rush-timer b{color:#ffd76e;font-size:16px}
+.rush-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.rush-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ddc97,#ffd76e,#ff5f7a);transition:width 1s linear}
+/* 商店 / 皮肤 */
+.cos-grid{display:flex;flex-wrap:wrap;gap:8px}
+.cos-item{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer;font-family:inherit;padding:0}
+.cos-item.lock{opacity:.28;cursor:default;filter:grayscale(1)}
+.cos-item.eq,.cos-title.eq{border-color:#ffd76e;box-shadow:0 0 0 1px #ffd76e inset;background:rgba(255,215,110,.14)}
+.cos-titles{display:flex;flex-wrap:wrap;gap:8px}
+.cos-title{padding:7px 12px;border-radius:99px;font-family:inherit;font-size:12px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer}
+.cos-title.lock{opacity:.4;cursor:default}
+/* 小组 PK */
+.pk-team{border-radius:18px;padding:14px 16px;margin-top:12px;background:rgba(20,20,40,.72);border:1px solid rgba(255,255,255,.1)}
+.pk-team.win{box-shadow:0 0 0 2px #ffd76e inset}
+.pk-top{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800}
+.pk-top>span:last-child{margin-left:auto;color:#ffd76e}
+.pk-win{font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(255,215,110,.18);color:#ffd76e}
+.pk-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0}
+.pk-bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.pk-team.t-red .pk-bar i{background:linear-gradient(90deg,#ff5f7a,#ff9f43)}
+.pk-team.t-blue .pk-bar i{background:linear-gradient(90deg,#4f8cff,#06b6d4)}
+.pk-team.t-gold .pk-bar i{background:linear-gradient(90deg,#ffd76e,#f59e0b)}
+.pk-mem{display:flex;flex-wrap:wrap;gap:6px}
+.pk-mem span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:#dcd9ff}
+/* 今日目标 */
+.goal-opts{display:flex;gap:8px;flex-wrap:wrap}
+.goal-opt{padding:9px 14px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:700;color:#fff;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.goal-opt.active{border-color:#7c6cff;background:rgba(124,108,255,.24);box-shadow:0 0 0 1px #7c6cff inset}
+/* 排行榜页签 */
+.rk-tabs{display:flex;gap:8px;margin-bottom:10px}
+.rk-tab{flex:1;padding:8px 10px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.rk-tab.active{background:rgba(124,108,255,.28);border-color:#7c6cff;color:#ffd76e}
+/* 起名弹窗 */
+.gate-mask{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(6,6,20,.78);backdrop-filter:blur(6px)}
+.gate-card{width:100%;max-width:380px;padding:24px 20px;border-radius:22px;text-align:center;background:linear-gradient(160deg,rgba(40,34,96,.98),rgba(18,16,44,.98));border:1px solid rgba(124,108,255,.55);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.gate-em{font-size:44px;animation:pulse 1.4s infinite}
+.gate-card h3{margin:6px 0 8px;font-size:19px;color:#ffd76e}
+.gate-card p{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--muted)}
+.gate-card .fill-input{text-align:center;font-size:16px}
+.gate-err{min-height:18px;margin:6px 0 4px;font-size:12px;color:#ff8fa3}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@media(max-width:640px){.fun-grid{grid-template-columns:repeat(2,1fr)}.fun-card{padding:10px 8px}.fun-em{font-size:20px}}
 
 </style>
 </head>
@@ -938,7 +1028,7 @@ window.Core = (function () {
     function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
     function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
-    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {} };
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {}, coins: 30, cos: { av: '🦊', title: '', owned: ['🦊'] }, daily: null, goal: null };
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
@@ -955,6 +1045,10 @@ window.Core = (function () {
             data.sign = d.sign || { date: '', streak: 0 };
             data.task = d.task || defTask();
             data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
+            data.coins = typeof d.coins === 'number' ? d.coins : 30;
+            data.cos = d.cos && typeof d.cos === 'object' ? { av: d.cos.av || '🦊', title: d.cos.title || '', owned: Array.isArray(d.cos.owned) && d.cos.owned.length ? d.cos.owned : ['🦊'] } : { av: '🦊', title: '', owned: ['🦊'] };
+            data.daily = (d.daily && typeof d.daily === 'object') ? d.daily : null;
+            data.goal = (d.goal && typeof d.goal === 'object') ? d.goal : null;
           }
         }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
@@ -1005,6 +1099,11 @@ window.Core = (function () {
         save();
       },
       toggleSound: function () { data.sound = !data.sound; save(); return data.sound; },
+      /* ---- 星币 / 装扮（盲盒、皮肤墙） ---- */
+      getCos: function () { return data.cos; },
+      setCos: function (patch) { for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) data.cos[k] = patch[k]; save(); },
+      addCoins: function (n) { data.coins = Math.max(0, (data.coins || 0) + n); save(); return data.coins; },
+      spendCoins: function (n) { if ((data.coins || 0) < n) return false; data.coins -= n; save(); return true; },
       /* ---- 道具 ---- */
       addItem: function (k, n) { data.items[k] = Math.max(0, (data.items[k] || 0) + (n == null ? 1 : n)); save(); },
       useItem: function (k) {
@@ -1061,6 +1160,7 @@ window.Core = (function () {
         data.stars = {}; data.wrong = []; data.score = 0;
         data.items = defItems(); data.badges = []; data.stats = defStats();
         data.sign = { date: '', streak: 0 }; data.task = defTask(); data.exam = {};
+        data.coins = 30; data.cos = { av: '🦊', title: '', owned: ['🦊'] }; data.daily = null; data.goal = null;
         save();
       }
     };
@@ -6021,6 +6121,7 @@ window.Lesson = (function () {
     st.quizFinished = true;
     var prev = C.Store.get().stars[cur.id] || 0;
     C.Store.setStars(cur.id, stars);
+    if (prev === 0 && stars >= 1) C.Store.addCoins(5);
     var xp = st.quizOk * 10 + stars * 10 + st.swordBonus * 10;
     C.Store.addScore(xp);
     st.reward = [];
@@ -6233,6 +6334,10 @@ window.Lesson = (function () {
     var term = curTerm();
     var sg = C.Store.signIn();
     if (!sg.already) C.toast('📅 每日签到 +⚔️ 剑 ×1（连续 ' + sg.streak + ' 天）');
+    var cos = C.Store.getCos();
+    var nm = myName();
+    var meChip = '<button class="me-chip" data-act="' + (nm ? 'rank' : 'gate') + '">' +
+      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' · 改名/排行') : '👋 点这里起名字') + '</button>';
     var termTabs = TERMS.map(function (tm) {
       var act = tm.id === state.term;
       var cnt = termLessons(tm.id).length;
@@ -6244,6 +6349,7 @@ window.Lesson = (function () {
     var heroHtml =
       '<div class="hero">' +
         '<div class="hero-tag">🔥 初中三年 · 六学期 · ' + term.name + '</div>' +
+        meChip +
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
         '<p class="sub">' + (term.live ? '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>' : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
         '<div class="hero-stats">' +
@@ -6309,28 +6415,53 @@ window.Lesson = (function () {
         '<button class="btn btn-sm" data-act="sound">' + (st.sound ? '🔊 音效开' : '🔇 音效关') + '</button>' +
         '<button class="btn btn-sm" data-act="reset">🔄 重置进度</button>' +
       '</div>' +
+      funHtml() +
       '<div class="subject-grid">' + cards + '</div>';
+    maybeAutoSync();
+  }
+  function funHtml() {
+    var s = C.Store.get();
+    var daily = s.daily || {};
+    var streak = daily.date === C.today() ? (daily.streak || 0) : (daily.streak || 0);
+    var fun = [
+      { act: 'daily', em: '🔥', t: '每日一题', s: '连胜 ' + streak + ' 天 · 答对 +10XP' },
+      { act: 'rush', em: '⚡', t: '限时抢答', s: '10 秒一题 · 越快分越高' },
+      { act: 'revive', em: '🩹', t: '错题复活赛', s: '答对就清错题 + 星币' },
+      { act: 'goal', em: '🎯', t: '今日目标', s: '定个小目标领星币' },
+      { act: 'shop', em: '🛍️', t: '盲盒商店', s: '星币 ' + (s.coins || 0) + ' · 抽头像称号' },
+      { act: 'pk', em: '🧩', t: '小组 PK', s: '红蓝黄三队比总分' },
+      { act: 'parent', em: '👨‍👩‍👧', t: '家长查看', s: '进度 / 错题 / 排名' },
+      { act: 'wall', em: '🏅', t: '成就皮肤墙', s: '徽章 + 装扮展示' }
+    ];
+    return '<div class="fun-head">🎮 趣味玩法</div><div class="fun-grid">' + fun.map(function (f) {
+      return '<button class="fun-card" data-act="' + f.act + '"><span class="fun-em">' + f.em + '</span><div><b>' + f.t + '</b><span>' + f.s + '</span></div></button>';
+    }).join('') + '</div>';
   }
 
-  /* ---------- 学科课程列表 ---------- */
+  /* ---------- 学科课程列表（闯关地图：每课一颗星球） ---------- */
   function renderList() {
     var sub = state.subjectId;
     var m = window.SUBJECT_META[sub];
     var st = C.Store.get();
     var ls = lessonsOf(sub);
+    var doneN = ls.filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
     var items = ls.map(function (l, i) {
       var stars = st.stars[l.id] || 0;
       var starHtml = '';
       for (var k = 0; k < 3; k++) starHtml += '<span class="' + (k < stars ? '' : 'off') + '">★</span>';
-      return '<button class="lesson-card" data-lesson="' + l.id + '" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
-        '<div class="ln-num">' + (i + 1) + '</div>' +
-        '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
-        '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 1 ? '已学完' : '未学') + '</span></div>' +
-      '</button>';
+      return '<div class="map-row ' + (i % 2 ? 'r' : 'l') + '">' +
+        '<div class="map-dot' + (stars >= 1 ? ' done' : '') + '">' + (stars >= 1 ? '✔' : (i + 1)) + '</div>' +
+        '<button class="lesson-card map-card" data-lesson="' + l.id + '" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
+          '<div class="ln-num">' + (i + 1) + '</div>' +
+          '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
+          '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 3 ? '三星通关' : stars >= 1 ? '已学完' : '未挑战') + '</span></div>' +
+        '</button>' +
+      '</div>';
     }).join('');
     app.innerHTML =
       '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2><span class="dot"></span>' + curTerm().name + ' · ' + m.name + ' · ' + ls.length + ' 节互动课</h2></div>' +
-      '<div class="lesson-list">' + items + '</div>' +
+      '<div class="map-head"><span class="map-planet" style="--sc:' + m.color + '">' + m.icon + '</span><div><b>🗺️ ' + m.name + '星球路线</b><span>已通关 ' + doneN + ' / ' + ls.length + ' 颗星球 · 点星球开始闯关</span></div></div>' +
+      '<div class="map-path" style="--sc:' + m.color + '">' + items + '</div>' +
       '<div class="toolbar" style="margin-top:22px"><button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button></div>';
   }
 
@@ -6441,6 +6572,7 @@ window.Lesson = (function () {
   }
 
   function render() {
+    if (state.screen !== 'rush') stopRushTimer();
     if (state.screen === 'home') renderHome();
     else if (state.screen === 'list') renderList();
     else if (state.screen === 'wrong') renderWrong();
@@ -6449,7 +6581,15 @@ window.Lesson = (function () {
     else if (state.screen === 'growth') renderGrowth();
     else if (state.screen === 'rank') renderRank();
     else if (state.screen === 'exam') renderExam();
-    if (state.screen !== 'lesson') window.scrollTo(0, 0);
+    else if (state.screen === 'daily') renderDaily();
+    else if (state.screen === 'shop') renderShop();
+    else if (state.screen === 'pk') renderPK();
+    else if (state.screen === 'revive') renderRevive();
+    else if (state.screen === 'rush') renderRush();
+    else if (state.screen === 'parent') renderParentView();
+    else if (state.screen === 'goal') renderGoal();
+    else if (state.screen === 'wall') renderWall();
+    if (state.screen !== 'lesson' && state.screen !== 'rush') window.scrollTo(0, 0);
   }
 
   /* ---------- 排行榜：只用 Supabase 云端榜（所有设备看到同一份） ---------- */
@@ -6482,6 +6622,23 @@ window.Lesson = (function () {
     var st = C.Store.get();
     return { name: myName(), score: st.score || 0, stars: C.Store.totalStars() };
   }
+  /* 当前是第几周（用于周榜，每周一自动重新开始） */
+  function weekId() {
+    var d = new Date();
+    var y = d.getFullYear();
+    var start = new Date(y, 0, 1);
+    var w = Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7);
+    return y + '-W' + w;
+  }
+  /* 本周新增 XP：新的一周以本周第一次打开时的分数为起点，之后涨的才算本周 */
+  function weeklyGain(score) {
+    var wid = weekId(), b = rankData.profile.weekBase;
+    if (!b || b.id !== wid) {
+      b = { id: wid, base: score };
+      rankData.profile.weekBase = b; rankSave();
+    }
+    return Math.max(0, score - (b.base || 0));
+  }
   function rankList() {
     var seen = {}, arr = [];
     /* 只读云端返回的数据；云端没拉到就是空榜，不再混入本机旧数据 */
@@ -6494,52 +6651,106 @@ window.Lesson = (function () {
     arr.sort(function (a, b) { return b.score - a.score || b.stars - a.stars; });
     return arr;
   }
+  function weekList() {
+    var wid = weekId(), seen = {}, arr = [];
+    (cloudLoaded ? cloudList : []).forEach(function (r) {
+      if (r.week !== wid || !(r.week_score > 0)) return;
+      var nm = (r.name || '').trim() || '（未命名）';
+      if (seen[nm]) { if (r.week_score > seen[nm].score) seen[nm].score = r.week_score; return; }
+      var it = { name: nm, score: r.week_score, stars: r.stars || 0 };
+      seen[nm] = it; arr.push(it);
+    });
+    arr.sort(function (a, b) { return b.score - a.score || b.stars - a.stars; });
+    return arr;
+  }
   function cloudReady() { return !!(rankData.cloud && rankData.cloud.url && rankData.cloud.key); }
   function cloudBase() { return (rankData.cloud.url || '').replace(/\/+$/, ''); }
   function cloudHeaders() { return { apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key }; }
+  var cloudWeekOk = false; /* 数据库是否已加周榜字段（没加就自动用旧字段，不影响使用） */
   function refreshCloud(cb) {
     if (!cloudReady()) { if (cb) cb(); return; }
-    try {
-      fetch(cloudBase() + '/rest/v1/scores?select=id,name,score,stars&order=score.desc&limit=100', { headers: cloudHeaders() })
-        .then(function (r) { return r.json(); })
-        .then(function (rows) {
-          if (Array.isArray(rows)) { cloudList = rows.map(function (r) { return { id: r.id, name: r.name, score: r.score || 0, stars: r.stars || 0 }; }); cloudLoaded = true; }
-          if (cb) cb();
-        })
-        .catch(function () { if (cb) cb(); C.toast('云榜读取失败，请检查地址和 key'); });
-    } catch (e) { if (cb) cb(); }
+    function get(q) {
+      return fetch(cloudBase() + '/rest/v1/scores?select=' + q + '&order=score.desc&limit=100', { headers: cloudHeaders() })
+        .then(function (r) { return r.json(); });
+    }
+    get('id,name,score,stars,week,week_score')
+      .then(function (rows) {
+        if (Array.isArray(rows)) { cloudWeekOk = true; return rows; }
+        return get('id,name,score,stars').then(function (r2) { return Array.isArray(r2) ? r2 : null; });
+      })
+      .then(function (rows) {
+        if (Array.isArray(rows)) {
+          cloudList = rows.map(function (r) { return { id: r.id, name: r.name, score: r.score || 0, stars: r.stars || 0, week: r.week || '', week_score: r.week_score || 0 }; });
+          cloudLoaded = true;
+        }
+        if (cb) cb();
+      })
+      .catch(function () { if (cb) cb(); C.toast('榜单读取失败，请检查网络'); });
+  }
+  /* 自动同步我的成绩：没记录就新增；分数/星星变高就更新同一条（不再新增重复行） */
+  function cloudSyncMine(cb) {
+    cb = cb || function () {};
+    if (!cloudReady()) { cb('none'); return; }
+    var r = syncMyScore();
+    if (!r.name) { cb('none'); return; }
+    var wid = weekId(), wg = weeklyGain(r.score);
+    var sel = cloudWeekOk ? 'id,name,score,stars,week,week_score' : 'id,name,score,stars';
+    fetch(cloudBase() + '/rest/v1/scores?select=' + sel + '&name=eq.' + encodeURIComponent(r.name), { headers: cloudHeaders() })
+      .then(function (res) { return res.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows)) { cb('fail'); return; }
+        function payload(extra) {
+          var o = { score: extra.score, stars: extra.stars };
+          if (cloudWeekOk) { o.week = wid; o.week_score = wg; }
+          return o;
+        }
+        if (!rows.length) {
+          if (r.score <= 0) { cb('none'); return; }
+          var ins = { name: r.name, score: r.score, stars: r.stars };
+          if (cloudWeekOk) { ins.week = wid; ins.week_score = wg; }
+          return fetch(cloudBase() + '/rest/v1/scores', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
+            body: JSON.stringify(ins)
+          }).then(function (pr) { cb(pr.ok ? 'ok' : 'fail'); });
+        }
+        var row = rows[0];
+        var bestScore = Math.max(row.score || 0, r.score);
+        var bestStars = Math.max(row.stars || 0, r.stars || 0);
+        var changed = bestScore > (row.score || 0) || bestStars > (row.stars || 0);
+        var weekChanged = cloudWeekOk && (row.week !== wid || (row.week_score || 0) !== wg);
+        if (!changed && !weekChanged) { cb('none'); return; }
+        return fetch(cloudBase() + '/rest/v1/scores?id=eq.' + row.id, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=representation' },
+          body: JSON.stringify(payload({ score: bestScore, stars: bestStars }))
+        }).then(function (pr) { return pr.json().then(function (j) { if (pr.ok && Array.isArray(j) && j.length) cb('ok'); else cb(changed ? 'fail' : 'none'); }, function () { cb(changed ? 'fail' : 'none'); }); });
+      })
+      .catch(function () { cb('fail'); });
+  }
+  var lastAutoKey = '';
+  function maybeAutoSync() {
+    var r = syncMyScore();
+    if (!r.name || !cloudReady()) return;
+    var key = r.score + '|' + r.stars + '|' + weekId();
+    if (key === lastAutoKey) return;
+    lastAutoKey = key;
+    cloudSyncMine(function (res) {
+      if (res === 'fail' && !state.syncWarned) {
+        state.syncWarned = true;
+        C.toast('成绩自动更新没成功：请老师在 Supabase 执行升级 SQL');
+      }
+    });
   }
   function pushCloud() {
     if (!cloudReady()) { C.toast('云端排行榜未配置，无法上传'); return; }
     var r = syncMyScore();
-    if (!r.name) { C.toast('请先在上方「我的昵称」里填上真名并保存，再上传成绩'); return; }
-    for (var ci = 0; ci < cloudList.length; ci++) {
-      if (cloudList[ci].name === r.name) { C.toast('云端已有你名字的记录，不用重复上传（改名请找管理员）'); return; }
-    }
-    try {
-      fetch(cloudBase() + '/rest/v1/scores', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
-        body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
-      }).then(function () { C.toast('已上传到云端排行榜'); refreshCloud(function () { render(); }); }).catch(function () { C.toast('上传失败，稍后再试'); });
-    } catch (e) { C.toast('上传失败'); }
-  }
-  /* 自动记录：打开排行榜拉到云榜后，若我的分数比云端高就自动上传一条 */
-  function cloudAutoPush() {
-    if (!cloudReady()) return;
-    var r = syncMyScore();
-    if (!r.name) return; /* 没设昵称不自动上传 */
-    var cur = null;
-    for (var i = 0; i < cloudList.length; i++) if (cloudList[i].name === r.name) { cur = cloudList[i]; break; }
-    if (cur) return; /* 云端已有同名记录：不重复插入，改分由管理员改 */
-    if (r.score <= 0) return;
-    try {
-      fetch(cloudBase() + '/rest/v1/scores', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
-        body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
-      }).catch(function () {});
-    } catch (e) { /* ignore */ }
+    if (!r.name) { C.toast('请先在「我的昵称」里填上真名并保存，再上传成绩'); return; }
+    C.toast('正在同步成绩…');
+    cloudSyncMine(function (res) {
+      C.toast(res === 'ok' ? '✅ 已同步到云端排行榜' : res === 'fail' ? '同步失败：数据库未开放更新权限或网络异常' : '成绩已是最新，无需更新');
+      refreshCloud(function () { render(); });
+    });
   }
 
   /* ---------- 管理员（Supabase Auth 登录）：只有管理员能改分 / 删记录 ---------- */
@@ -6610,21 +6821,31 @@ window.Lesson = (function () {
 
   function renderRank() {
     var rec = syncMyScore();
-    if (cloudReady() && !cloudTried) { cloudTried = true; refreshCloud(function () { if (cloudLoaded) cloudAutoPush(); render(); }); }
+    if (cloudReady() && !cloudTried) {
+      cloudTried = true;
+      refreshCloud(function () {
+        if (!cloudLoaded) { render(); return; }
+        cloudSyncMine(function (res) {
+          if (res === 'ok') refreshCloud(function () { render(); });
+          else render();
+        });
+      });
+    }
     var nameOk = !!myName();
-    var list = rankList();
+    var isWeek = state.rankTab === 'week';
+    var list = isWeek ? weekList() : rankList();
     var medals = ['🥇', '🥈', '🥉'];
     var rows = list.length ? list.slice(0, 50).map(function (r, i) {
       var isMe = r.name === rec.name;
       return '<div class="rk-row' + (isMe ? ' me' : '') + '">' +
         '<span class="rk-no">' + (medals[i] || (i + 1)) + '</span>' +
         '<span class="rk-name">' + C.esc(r.name) + (isMe ? ' <i>我</i>' : '') + '</span>' +
-        '<span class="rk-score">' + r.score + ' XP</span>' +
+        '<span class="rk-score">' + (isWeek ? '+' : '') + r.score + ' XP</span>' +
         '<span class="rk-stars">⭐ ' + r.stars + '</span>' +
       '</div>';
     }).join('') : (cloudLoaded
-      ? '<div class="rk-empty">云端还没有成绩，完成课程后点下面「上传我的成绩」上榜～</div>'
-      : '<div class="rk-empty">正在从云端读取榜单…若一直不显示，请检查网络后点下面「刷新云榜」</div>');
+      ? (isWeek ? '<div class="rk-empty">本周还没有人涨分，快去答题抢周冠军～</div>' : '<div class="rk-empty">云端还没有成绩，完成课程后会自动上榜～</div>')
+      : '<div class="rk-empty">正在从云端读取榜单…若一直不显示，请检查网络后点下面「刷新榜单」</div>');
     var admHtml = '';
     if (!admOn()) {
       admHtml = '<div class="g-card">' +
@@ -6662,11 +6883,16 @@ window.Lesson = (function () {
         '</div>' +
         '<div class="g-card">' +
           '<h3>🏅 班级排行榜（' + list.length + ' 人）</h3>' +
+          '<div class="rk-tabs">' +
+            '<button class="rk-tab' + (isWeek ? '' : ' active') + '" data-act="rankTab" data-v="total">🏆 总榜</button>' +
+            '<button class="rk-tab' + (isWeek ? ' active' : '') + '" data-act="rankTab" data-v="week">🔥 本周榜</button>' +
+          '</div>' +
           '<div class="rk-list">' + rows + '</div>' +
-          '<div class="rk-note">全班共用一份云端榜单，所有手机看到的一样（同名只显示最高分）</div>' +
+          '<div class="rk-note">' + (isWeek ? '本周榜：按本周新涨的 XP 排，每周一自动清零重算，周冠军就是本周最努力的人。' : '全班共用一份云端榜单，所有手机看到的一样；答对题分数涨了会自动同步，同名只显示最高分。') + '</div>' +
           '<div class="rk-btns">' +
-            '<button class="btn btn-sm btn-primary" data-act="pushCloud">📤 上传我的成绩</button>' +
-            '<button class="btn btn-sm" data-act="refreshCloud">🔄 刷新榜单</button>' +
+            '<button class="btn btn-sm btn-primary" data-act="pushCloud">🔄 立即同步我的成绩</button>' +
+            '<button class="btn btn-sm" data-act="refreshCloud">📥 刷新榜单</button>' +
+            '<button class="btn btn-sm" data-act="pk">🧩 小组 PK</button>' +
           '</div>' +
         '</div>' +
         admHtml +
@@ -6978,6 +7204,468 @@ window.Lesson = (function () {
       '</div>';
   }
 
+  /* ================= 趣味玩法合集 ================= */
+  function yday() {
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    return y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+  }
+
+  /* ---------- 1. 每日一题 + 连胜火焰 ---------- */
+  var dailyQ = null, dailyKey = '';
+  function dailyPool() {
+    var arr = [];
+    termLessons().forEach(function (l) {
+      (l.quiz || []).forEach(function (q, qi) {
+        if (q.type !== 'fill' && q.opts && q.opts.length) arr.push({ lesson: l, qi: qi, q: q });
+      });
+    });
+    return arr;
+  }
+  function ensureDaily() {
+    var st = C.Store.get(), t = C.today();
+    if (!st.daily || st.daily.date !== t) {
+      var prev = st.daily || {};
+      st.daily = { date: t, streak: prev.streak || 0, best: prev.best || 0, lastOkDate: prev.lastOkDate || '', answered: false, ok: false, pick: -1 };
+      C.Store.save();
+    }
+    var pool = dailyPool();
+    if (!pool.length) return;
+    var hash = 0;
+    for (var i = 0; i < t.length; i++) hash = (hash * 31 + t.charCodeAt(i)) % 9973;
+    var pick = pool[hash % pool.length];
+    if (dailyKey !== t + '|' + pick.lesson.id + '|' + pick.qi || !dailyQ) {
+      dailyKey = t + '|' + pick.lesson.id + '|' + pick.qi;
+      dailyQ = C.qview(pick.q);
+      dailyQ._lesson = pick.lesson;
+    }
+  }
+  function dailyStreak(d) {
+    if (!d || !d.lastOkDate) return 0;
+    return (d.lastOkDate === C.today() || d.lastOkDate === yday()) ? (d.streak || 0) : 0;
+  }
+  function renderDaily() {
+    ensureDaily();
+    var st = C.Store.get(), d = st.daily || {}, q = dailyQ;
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🔥 每日一题</h2></div>';
+    if (!q) { app.innerHTML = wrap + '<div class="g-card"><div class="rk-empty">本学期还没有可以作答的题</div></div></div>'; return; }
+    var streak = dailyStreak(d);
+    var opts = q.opts.map(function (o, i) {
+      var cls = '';
+      if (d.answered) { if (i === q.a) cls = ' right'; else if (i === d.pick) cls = ' wrong'; }
+      return '<button class="fun-opt' + cls + '" data-act="dailyOpt" data-i="' + i + '">' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+    }).join('');
+    var fb = '';
+    if (d.answered) {
+      fb = '<div class="fun-fb ' + (d.ok ? 'ok' : 'bad') + '">' + (d.ok ? '✅ 答对了！连胜 +1，+10 XP，+3 星币' : ('❌ 答错了，连胜清零。正确答案：' + C.esc(q.opts[q.a]))) +
+        '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[q.a]) || '') + '</div>' +
+        '<div class="rk-note">出自：' + C.esc(q._lesson.name) + '</div></div>';
+    }
+    app.innerHTML = wrap +
+      '<div class="g-card fun-hero"><div class="fun-flame">🔥</div><div><b>连续答对 ' + streak + ' 天</b><span>历史最长 ' + (d.best || 0) + ' 天 · 每天答对 +10 XP + 3 星币</span></div></div>' +
+      '<div class="g-card"><h3>' + C.esc(q._lesson.name) + '</h3><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fb + '</div>' +
+      '<div class="rk-btns"><button class="btn btn-sm" data-act="home">明天再来</button><button class="btn btn-sm" data-act="rush">⚡ 去玩限时抢答</button></div>' +
+    '</div>';
+  }
+  function dailyAnswer(i) {
+    ensureDaily();
+    var st = C.Store.get(), d = st.daily;
+    if (!d || d.answered || !dailyQ) return;
+    d.answered = true; d.pick = i; d.ok = i === dailyQ.a;
+    C.Store.stat('answered');
+    if (d.ok) {
+      C.Store.stat('correct'); C.Store.taskAdd('ans');
+      d.streak = (d.lastOkDate === yday() ? (d.streak || 0) : 0) + 1;
+      d.lastOkDate = C.today();
+      if (d.streak > (d.best || 0)) d.best = d.streak;
+      C.Store.addScore(10); C.Store.addCoins(3);
+      C.sfx.correct(); try { C.confettiRain(40); } catch (e) {}
+    } else {
+      d.streak = 0; d.lastOkDate = '';
+      C.sfx.wrong();
+    }
+    C.Store.save();
+    maybeAutoSync();
+    render();
+  }
+
+  /* ---------- 2. 限时抢答（10 秒一题，越快分越高） ---------- */
+  var rush = null, rushTimer = null;
+  function stopRushTimer() { if (rushTimer) { clearInterval(rushTimer); rushTimer = null; } }
+  function startRush() {
+    var pool = rushPool();
+    if (!pool.length) { C.toast('本学期还没有可抢答的题'); return; }
+    pool = C.shuffle(pool).slice(0, 8);
+    rush = { list: pool.map(function (it) { return { l: it.l, q: C.qview(it.q) }; }), idx: 0, ok: 0, maxCombo: 0, score: 0, combo: 0, coins: 0, time: 10, fb: null, over: false };
+    state.screen = 'rush';
+    render();
+    startRushTimer();
+  }
+  function startRushTimer() {
+    stopRushTimer();
+    if (!rush || rush.over || rush.fb) return;
+    rush.time = 10;
+    rushTimer = setInterval(function () {
+      if (!rush || rush.over || rush.fb) { stopRushTimer(); return; }
+      rush.time--;
+      var tm = document.getElementById('rushTime');
+      if (tm) tm.textContent = Math.max(0, rush.time);
+      var bar = document.getElementById('rushBar');
+      if (bar) bar.style.width = Math.max(0, rush.time * 10) + '%';
+      if (rush.time <= 0) {
+        stopRushTimer();
+        rush.fb = { timeout: true, pick: -1, right: -1, explain: rush.list[rush.idx].q.explain || '' };
+        rush.combo = 0;
+        C.sfx.wrong();
+        render();
+      }
+    }, 1000);
+  }
+  function rushAnswer(i) {
+    if (!rush || rush.over || rush.fb) return;
+    stopRushTimer();
+    var it = rush.list[rush.idx], q = it.q, right = i === q.a;
+    C.Store.stat('answered');
+    if (right) {
+      var pts = 10 + Math.max(0, rush.time) + rush.combo * 2;
+      rush.ok++; rush.combo++; if (rush.combo > rush.maxCombo) rush.maxCombo = rush.combo;
+      rush.score += pts; rush.coins += 1;
+      C.Store.addScore(pts); C.Store.stat('correct'); C.Store.taskAdd('ans');
+      rush.fb = { pick: i, right: i, pts: pts, explain: q.explain || (q.why && q.why[q.a]) || '' };
+      C.sfx.correct();
+    } else {
+      rush.combo = 0;
+      rush.fb = { pick: i, right: -1, explain: q.explain || (q.why && q.why[q.a]) || '' };
+      C.sfx.wrong();
+    }
+    maybeAutoSync();
+    render();
+  }
+  function rushNext() {
+    if (!rush) return;
+    rush.fb = null; rush.idx++;
+    if (rush.idx >= rush.list.length) {
+      rush.over = true;
+      if (rush.coins > 0) C.Store.addCoins(rush.coins);
+      C.sfx.win(); try { C.confettiRain(80); } catch (e) {}
+      render(); return;
+    }
+    render(); startRushTimer();
+  }
+  function renderRush() {
+    if (!rush) { startRush(); return; }
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 退出</button><h2>⚡ 限时抢答</h2></div>';
+    if (rush.over) {
+      app.innerHTML = wrap +
+        '<div class="g-card fun-center"><div class="fun-big">' + rush.score + '</div><div class="rk-note">抢答总得分</div>' +
+        '<div class="fun-sum"><span>答对 <b>' + rush.ok + '</b> / ' + rush.list.length + '</span><span>最高连击 <b>×' + (rush.maxCombo || 0) + '</b></span><span>星币 <b>+' + rush.coins + '</b></span></div>' +
+        '<div class="rk-btns" style="justify-content:center;margin-top:14px"><button class="btn btn-sm btn-primary" data-act="rush">再来一局</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
+      return;
+    }
+    var it = rush.list[rush.idx], q = it.q, fb = rush.fb;
+    var opts = q.opts.map(function (o, i) {
+      var cls = '';
+      if (fb) { if (i === q.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
+      return '<button class="fun-opt' + cls + '" data-act="rushOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+    }).join('');
+    var fbHtml = fb ? '<div class="fun-fb ' + (fb.right >= 0 ? 'ok' : 'bad') + '">' +
+        (fb.timeout ? '⏰ 时间到！正确答案：' + C.esc(q.opts[q.a]) : fb.right >= 0 ? '✅ 答对 +' + fb.pts + ' XP' : '❌ 答错了，正确答案：' + C.esc(q.opts[q.a])) +
+        '<div class="fun-ex">💡 ' + C.esc(fb.explain || '') + '</div></div>' +
+        '<button class="btn btn-primary btn-block" data-act="rushNext">' + (rush.idx === rush.list.length - 1 ? '看结果 →' : '下一题 →') + '</button>' : '';
+    app.innerHTML = wrap +
+      '<div class="fun-rush-top"><span>第 <b>' + (rush.idx + 1) + '</b> / ' + rush.list.length + ' 题</span><span>连击 ×<b>' + rush.combo + '</b></span><span>得分 <b>' + rush.score + '</b></span></div>' +
+      '<div class="rush-timer"><span>⏱ 剩余 <b id="rushTime">' + rush.time + '</b> 秒</span><div class="rush-bar"><i id="rushBar" style="width:' + Math.max(0, rush.time * 10) + '%"></i></div></div>' +
+      '<div class="g-card"><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fbHtml + '</div>' +
+    '</div>';
+  }
+  function rushPool() {
+    var arr = [];
+    termLessons().forEach(function (l) {
+      (l.quiz || []).forEach(function (q) { if (q.type !== 'fill' && q.opts && q.opts.length) arr.push({ l: l, q: q }); });
+    });
+    return arr;
+  }
+
+  /* ---------- 3. 盲盒商店 / 装扮（头像 + 称号） ---------- */
+  var AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐙', '🦄', '🐲', '🦁', '🐨', '🐷', '🐵', '🐰', '🤖', '👽'];
+  var TITLES = ['星际探险家', '错题终结者', '连胜小火苗', '期末冲刺王', '学霸预备役', '云榜挑战者', '满分预言家', '卷王本王'];
+  var BOX_COST = 20;
+  function drawBox() {
+    if (!C.Store.spendCoins(BOX_COST)) { C.toast('星币不够（需要 ' + BOX_COST + ' 星币），答题去赚吧'); return; }
+    var cos = C.Store.getCos();
+    var pool = [];
+    AVATARS.forEach(function (a) { if (cos.owned.indexOf(a) < 0) pool.push({ k: 'av', v: a }); });
+    TITLES.forEach(function (t) { if (cos.owned.indexOf('t:' + t) < 0) pool.push({ k: 'title', v: t }); });
+    if (!pool.length) { C.Store.addCoins(5); C.toast('🎉 装扮已经集齐，返还 5 星币'); render(); return; }
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick.k === 'av') { cos.owned.push(pick.v); cos.av = pick.v; }
+    else { cos.owned.push('t:' + pick.v); cos.title = pick.v; }
+    C.Store.setCos({ av: cos.av, title: cos.title, owned: cos.owned });
+    C.toast('🎁 抽到' + (pick.k === 'av' ? '头像 ' + pick.v : '称号「' + pick.v + '」') + '，已自动换装！');
+    C.sfx.win(); try { C.confettiRain(50); } catch (e) {}
+    render();
+  }
+  function equipCos(k, v) {
+    var cos = C.Store.getCos();
+    if (k === 'av') {
+      if (cos.owned.indexOf(v) < 0) return;
+      C.Store.setCos({ av: v });
+    } else if (k === 'title') {
+      if (cos.owned.indexOf('t:' + v) < 0) return;
+      C.Store.setCos({ title: v });
+    }
+    C.sfx.click(); C.toast('已换装'); render();
+  }
+  function renderShop() {
+    var st = C.Store.get(), cos = C.Store.getCos();
+    var avHtml = AVATARS.map(function (a) {
+      var own = cos.owned.indexOf(a) >= 0;
+      return '<button class="cos-item' + (own ? '' : ' lock') + (cos.av === a ? ' eq' : '') + '"' + (own ? ' data-act="equip" data-k="av" data-v="' + a + '"' : ' disabled') + '>' + a + '</button>';
+    }).join('');
+    var tHtml = TITLES.map(function (t) {
+      var own = cos.owned.indexOf('t:' + t) >= 0;
+      return '<button class="cos-title' + (own ? '' : ' lock') + (cos.title === t ? ' eq' : '') + '"' + (own ? ' data-act="equip" data-k="title" data-v="' + t + '"' : ' disabled') + '>' + (own ? t : '🔒 ' + t) + '</button>';
+    }).join('');
+    app.innerHTML = '<div class="growth-wrap">' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🛍️ 盲盒商店</h2><span class="score">🪙 ' + (st.coins || 0) + '</span></div>' +
+      '<div class="g-card fun-center"><div class="fun-big">🎁</div><div class="rk-note">每次开盲盒 ' + BOX_COST + ' 星币，随机抽头像或称号，抽到自动换上；集齐后返还 5 星币。</div>' +
+      '<div class="rk-note">星币怎么赚：每日一题 +3、错题复活赛 +2/题、限时抢答 +1/题、今日目标 +8。</div>' +
+      '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-gold" data-act="drawBox">🎁 开盲盒（-' + BOX_COST + ' 星币）</button></div></div>' +
+      '<div class="g-card"><h3>😀 头像（点已拥有的即可换装）</h3><div class="cos-grid">' + avHtml + '</div></div>' +
+      '<div class="g-card"><h3>🏷️ 称号</h3><div class="cos-titles">' + tHtml + '</div></div>' +
+    '</div>';
+  }
+
+  /* ---------- 4. 班级小组 PK（按总榜自动分成红/蓝/黄三队） ---------- */
+  function renderPK() {
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🧩 小组 PK</h2></div>';
+    if (cloudReady() && !cloudLoaded) {
+      app.innerHTML = wrap + '<div class="g-card"><div class="rk-note">正在读取云端榜单分组…</div></div></div>';
+      if (!cloudTried) { cloudTried = true; refreshCloud(function () { if (state.screen === 'pk') render(); }); }
+      return;
+    }
+    var list = rankList();
+    var teams = [
+      { name: '🔴 红队', cls: 't-red', total: 0, mem: [] },
+      { name: '🔵 蓝队', cls: 't-blue', total: 0, mem: [] },
+      { name: '🟡 黄队', cls: 't-gold', total: 0, mem: [] }
+    ];
+    list.forEach(function (r, i) {
+      var round = Math.floor(i / 3), pos = i % 3;
+      var ti = round % 2 === 0 ? pos : (2 - pos);
+      teams[ti].total += r.score || 0;
+      teams[ti].mem.push(r);
+    });
+    var maxT = Math.max(1, teams[0].total, teams[1].total, teams[2].total);
+    var win = Math.max(teams[0].total, teams[1].total, teams[2].total);
+    var html = teams.map(function (t) {
+      var pct = Math.round(t.total / maxT * 100);
+      var isWin = t.total === win && win > 0;
+      return '<div class="pk-team ' + t.cls + (isWin ? ' win' : '') + '">' +
+        '<div class="pk-top"><b>' + t.name + '</b>' + (isWin ? '<span class="pk-win">🏆 暂时领先</span>' : '') + '<span>' + t.total + ' XP</span></div>' +
+        '<div class="pk-bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="pk-mem">' + (t.mem.length ? t.mem.map(function (m) { return '<span>' + C.esc(m.name) + ' ' + m.score + '</span>'; }).join('') : '<span>暂无成员</span>') + '</div>' +
+      '</div>';
+    }).join('');
+    app.innerHTML = wrap +
+      '<div class="g-card"><div class="rk-note">按总榜名次自动蛇形分成红、蓝、黄三队，比三队总 XP；同学分数涨了这里也会跟着变。</div></div>' +
+      (list.length ? html : '<div class="g-card"><div class="rk-empty">云端还没有成绩，先去答题吧～</div></div>') +
+      '<div class="rk-btns"><button class="btn btn-sm" data-act="rank">🏆 去看总榜</button><button class="btn btn-sm" data-act="refreshPk">🔄 刷新分组</button></div>' +
+    '</div>';
+  }
+
+  /* ---------- 5. 错题复活赛 ---------- */
+  var reviveState = null;
+  function buildRevive() {
+    var wrong = C.Store.get().wrong || [];
+    var items = [];
+    wrong.forEach(function (w) {
+      var parts = String(w.qid || '').split(':');
+      var qi = parseInt(parts.pop(), 10);
+      var lid = parts.join(':');
+      var lesson = null;
+      for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === lid) { lesson = LESSONS[i]; break; }
+      var q = lesson && lesson.quiz ? lesson.quiz[qi] : null;
+      if (q && q.type !== 'fill' && q.opts && q.opts.length) items.push({ w: w, l: lesson, q: C.qview(q) });
+    });
+    return C.shuffle(items).slice(0, 8);
+  }
+  function startRevive() { reviveState = null; state.screen = 'revive'; render(); }
+  function renderRevive() {
+    if (!reviveState) reviveState = { list: buildRevive(), idx: 0, cleared: 0, fb: null, done: false };
+    var rs = reviveState;
+    var wrap = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🩹 错题复活赛</h2></div>';
+    if (!rs.list.length) {
+      var wc = (C.Store.get().wrong || []).length;
+      app.innerHTML = wrap + '<div class="g-card"><div class="rk-empty">' + (wc ? '错题本里的题是填空题，暂时不能做复活赛，去错题本复习吧～' : '🎉 错题本是空的，没有需要复活的题！') + '</div></div>' +
+        '<div class="rk-btns"><button class="btn btn-sm" data-act="wrong">📕 看错题本</button></div></div>';
+      return;
+    }
+    if (rs.done) {
+      app.innerHTML = wrap + '<div class="g-card fun-center"><div class="fun-big">🎉</div><div class="rk-note">复活赛完成！清掉错题 <b>' + rs.cleared + '</b> 道，奖励 <b>+' + (rs.cleared * 2) + ' 星币</b></div>' +
+        '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-primary" data-act="revive">再来一轮</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
+      return;
+    }
+    var it = rs.list[rs.idx], q = it.q, fb = rs.fb;
+    var opts = q.opts.map(function (o, i) {
+      var cls = '';
+      if (fb) { if (i === q.a) cls = ' right'; else if (fb.pick === i) cls = ' wrong'; }
+      return '<button class="fun-opt' + cls + '" data-act="reviveOpt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + String.fromCharCode(65 + i) + '. ' + C.esc(o) + '</button>';
+    }).join('');
+    var fbHtml = fb ? '<div class="fun-fb ' + (fb.ok ? 'ok' : 'bad') + '">' + (fb.ok ? '✅ 答对了！这道错题已经清掉，+2 星币' : '❌ 又错了，正确答案：' + C.esc(q.opts[q.a]) + '（继续留在错题本）') +
+      '<div class="fun-ex">💡 ' + C.esc(q.explain || (q.why && q.why[q.a]) || '') + '</div></div>' +
+      '<button class="btn btn-primary btn-block" data-act="reviveNext">' + (rs.idx === rs.list.length - 1 ? '看结果 →' : '下一题 →') + '</button>' : '';
+    app.innerHTML = wrap +
+      '<div class="fun-rush-top"><span>第 <b>' + (rs.idx + 1) + '</b> / ' + rs.list.length + ' 题</span><span>已复活 <b>' + rs.cleared + '</b> 道</span></div>' +
+      '<div class="g-card"><h3>' + C.esc(it.w.stage || '') + ' · ' + C.esc(it.w.subject || '') + '</h3><div class="fun-q">' + C.esc(q.q) + '</div><div class="fun-opts">' + opts + '</div>' + fbHtml + '</div>' +
+    '</div>';
+  }
+  function reviveAnswer(i) {
+    var rs = reviveState; if (!rs || rs.fb || rs.done) return;
+    var it = rs.list[rs.idx], ok = i === it.q.a;
+    rs.fb = { pick: i, ok: ok };
+    C.Store.stat('answered');
+    if (ok) {
+      rs.cleared++;
+      C.Store.stat('correct'); C.Store.taskAdd('ans');
+      C.Store.removeWrong(it.w.sid, it.w.qid);
+      C.Store.addCoins(2);
+      if ((C.Store.get().wrong || []).length === 0) C.Store.badge('clean');
+      C.sfx.correct();
+    } else C.sfx.wrong();
+    render();
+  }
+  function reviveNext() {
+    var rs = reviveState; if (!rs) return;
+    rs.fb = null; rs.idx++;
+    if (rs.idx >= rs.list.length) rs.done = true;
+    render();
+  }
+
+  /* ---------- 6. 今日目标 ---------- */
+  var GOALS = [
+    { t: 'ans', name: '答对 15 道题', target: 15, em: '📚' },
+    { t: 'lessons', name: '完成 2 节课', target: 2, em: '🎬' },
+    { t: 'perfect', name: '拿 1 次三星', target: 1, em: '⭐' }
+  ];
+  function goalNow() {
+    var st = C.Store.get(), t = C.today();
+    if (!st.goal || st.goal.date !== t) { st.goal = { date: t, type: 'ans', claimed: false }; C.Store.save(); }
+    return st.goal;
+  }
+  function goalMeta(t) { for (var i = 0; i < GOALS.length; i++) if (GOALS[i].t === t) return GOALS[i]; return GOALS[0]; }
+  function renderGoal() {
+    var g = goalNow(), tk = C.Store.task(), m = goalMeta(g.type);
+    var cur = Math.min(tk[g.type] || 0, m.target), done = cur >= m.target;
+    var opts = GOALS.map(function (x) {
+      return '<button class="goal-opt' + (g.type === x.t ? ' active' : '') + '" data-act="setGoal" data-t="' + x.t + '">' + x.em + ' ' + x.name + '</button>';
+    }).join('');
+    var pct = Math.round(cur / m.target * 100);
+    app.innerHTML = '<div class="growth-wrap">' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🎯 今日目标</h2></div>' +
+      '<div class="g-card"><h3>选一个今天的小目标</h3><div class="goal-opts">' + opts + '</div>' +
+      '<div class="g-task" style="margin-top:12px"><div class="g-task-top"><span>' + m.em + ' ' + m.name + '</span><b>' + cur + ' / ' + m.target + '</b></div><div class="g-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      (g.claimed ? '<div class="g-task-ok">✅ 今天目标已完成，奖励已领取（+8 星币）</div>'
+        : '<div class="rk-btns"><button class="btn btn-sm ' + (done ? 'btn-gold' : '') + '" data-act="claimGoal"' + (done ? '' : ' disabled') + '>' + (done ? '🎁 领取目标奖励（+8 星币）' : '完成目标就能领奖励') + '</button></div>') +
+      '</div>' +
+      '<div class="rk-btns"><button class="btn btn-sm" data-act="poster">📤 生成成绩海报分享</button></div>' +
+    '</div>';
+  }
+  function claimGoal() {
+    var g = goalNow(), tk = C.Store.task(), m = goalMeta(g.type);
+    if (g.claimed) return;
+    if ((tk[g.type] || 0) < m.target) { C.toast('目标还没完成，继续加油'); return; }
+    g.claimed = true; C.Store.save();
+    C.Store.addCoins(8);
+    C.toast('🎯 目标完成！+8 星币'); C.sfx.win(); try { C.confettiRain(60); } catch (e) {}
+    render();
+  }
+
+  /* ---------- 7. 家长查看页（只读） ---------- */
+  function renderParentView() {
+    var st = C.Store.get(), nm = myName(), li = C.lvInfo(st.score || 0);
+    var stats = st.stats || {};
+    var subRows = ORDER.map(function (sub) {
+      var m = window.SUBJECT_META[sub], ls = lessonsOf(sub);
+      var done = ls.filter(function (l) { return (st.stars[l.id] || 0) >= 1; }).length;
+      var ex = examOf(sub), er = ex ? ((st.exam || {})[sub] || {}) : null;
+      return '<div class="rk-row"><span class="rk-name">' + m.icon + ' ' + m.name + '</span><span class="rk-stars">' + done + '/' + ls.length + ' 课 · ⭐' + subjectStars(sub) + '</span><span class="rk-score">' + (er && er.best ? '模考 ' + er.best + ' 分' : '未考') + '</span></div>';
+    }).join('');
+    var wrongs = (st.wrong || []).slice().reverse().slice(0, 8).map(function (w) {
+      return '<div class="wrong-item"><span class="wt">' + C.esc(w.subject || '') + ' · ' + C.esc(w.stage || '') + '</span><div class="wq">' + C.esc(w.q) + '</div><div class="wa">正确答案：<b>' + C.esc(w.right) + '</b><br>💡 ' + C.esc(w.explain || '') + '</div></div>';
+    }).join('');
+    var rankTxt = '未上榜';
+    if (cloudLoaded && nm) {
+      var rl = rankList();
+      for (var i = 0; i < rl.length; i++) if (rl[i].name === nm) { rankTxt = '第 ' + (i + 1) + ' 名'; break; }
+    }
+    var gain = weeklyGain(st.score || 0);
+    app.innerHTML = '<div class="growth-wrap">' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>👨‍👩‍👧 家长查看</h2></div>' +
+      '<div class="g-card"><h3>👤 ' + C.esc(nm || '未起名') + '</h3>' +
+      '<div class="g-stats"><div><b>' + (st.score || 0) + '</b><span>累计 XP</span></div><div><b>Lv.' + li.lv + '</b><span>等级</span></div><div><b>' + termStars() + '</b><span>本学期星星</span></div><div><b>+' + gain + '</b><span>本周新增</span></div><div><b>' + rankTxt + '</b><span>班级排名</span></div><div><b>' + (stats.answered || 0) + '</b><span>累计答题</span></div></div></div>' +
+      '<div class="g-card"><h3>📚 各科进度</h3>' + subRows + '</div>' +
+      '<div class="g-card"><h3>📕 最近错题（共 ' + (st.wrong || []).length + ' 道）</h3>' + (wrongs || '<div class="rk-empty">没有错题，太棒了！</div>') + '</div>' +
+    '</div>';
+    if (cloudReady() && !cloudLoaded && !cloudTried) {
+      cloudTried = true;
+      refreshCloud(function () { if (state.screen === 'parent') render(); });
+    }
+  }
+
+  /* ---------- 8. 成就与皮肤墙 ---------- */
+  function renderWall() {
+    var st = C.Store.get(), cos = C.Store.getCos(), badges = st.badges || [];
+    var bh = C.BADGES.map(function (b) {
+      var has = badges.indexOf(b.id) >= 0;
+      return '<div class="g-badge' + (has ? ' has' : '') + '"><span class="g-badge-em">' + b.em + '</span><b>' + b.name + '</b><span>' + b.desc + '</span></div>';
+    }).join('');
+    var own = cos.owned || [];
+    var avs = AVATARS.map(function (a) {
+      var has = own.indexOf(a) >= 0;
+      return '<div class="cos-item' + (has ? '' : ' lock') + (cos.av === a ? ' eq' : '') + '">' + a + '</div>';
+    }).join('');
+    var ts = TITLES.map(function (t) {
+      var has = own.indexOf('t:' + t) >= 0;
+      return '<div class="cos-title' + (has ? '' : ' lock') + (cos.title === t ? ' eq' : '') + '">' + (has ? t : '🔒 未解锁') + '</div>';
+    }).join('');
+    app.innerHTML = '<div class="growth-wrap">' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🏅 成就与皮肤墙</h2></div>' +
+      '<div class="g-card fun-center"><div class="fun-big">' + cos.av + '</div><b>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</b>' +
+      '<div class="rk-note" style="margin-top:6px">当前装扮 · 星币 ' + (st.coins || 0) + ' 个</div>' +
+      '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-gold" data-act="shop">🛍️ 去盲盒商店</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div></div>' +
+      '<div class="g-card"><h3>🏅 徽章墙（' + badges.length + ' / ' + C.BADGES.length + '）</h3><div class="g-badges">' + bh + '</div></div>' +
+      '<div class="g-card"><h3>😀 头像收藏</h3><div class="cos-grid">' + avs + '</div></div>' +
+      '<div class="g-card"><h3>🏷️ 称号收藏</h3><div class="cos-titles">' + ts + '</div></div>' +
+    '</div>';
+  }
+
+  /* ---------- 首次进入起名弹窗（名字记住，之后自动同步排行榜） ---------- */
+  function showNameGate() {
+    if (myName()) return;
+    if (document.getElementById('nameGate')) return;
+    var d = document.createElement('div');
+    d.id = 'nameGate'; d.className = 'gate-mask';
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">👋</div><h3>先给自己起个名字吧</h3>' +
+      '<p>老师会在排行榜上看到这个名字；起好后会自动记住，下次打开不用再填。</p>' +
+      '<input id="gateName" class="fill-input" maxlength="12" placeholder="例如：初一3班 张三">' +
+      '<div class="gate-err" id="gateErr"></div>' +
+      '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button></div>';
+    document.body.appendChild(d);
+    function submit() {
+      var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
+      if (!v || v === '我') { var e = document.getElementById('gateErr'); if (e) e.textContent = '名字不能为空，也不能只写“我”'; return; }
+      rankData.profile.name = v; rankSave();
+      d.parentNode.removeChild(d);
+      C.toast('你好，' + v + '！名字已记住');
+      cloudTried = false;
+      render();
+      maybeAutoSync();
+    }
+    document.getElementById('gateBtn').addEventListener('click', submit);
+    document.getElementById('gateName').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submit(); });
+    setTimeout(function () { var i = document.getElementById('gateName'); if (i) i.focus(); }, 120);
+  }
+
   /* ---------- 期末大魔王（Boss 战：答对 -100 HP，答错掉红心，3 心用完失败） ---------- */
   var boss = null;
 
@@ -7174,9 +7862,30 @@ window.Lesson = (function () {
       rankSave();
       C.toast('昵称已保存：' + nv + (oldNm && oldNm !== nv ? '（旧名字已替换）' : ''));
       render();
+      maybeAutoSync();
     }
     else if (act === 'pushCloud') { pushCloud(); }
     else if (act === 'refreshCloud') { cloudTried = true; C.toast('正在刷新榜单…'); refreshCloud(function () { render(); }); }
+    else if (act === 'rankTab') { state.rankTab = t.dataset.v || 'total'; C.sfx.click(); render(); }
+    else if (act === 'gate') { showNameGate(); }
+    else if (act === 'daily') { state.screen = 'daily'; C.sfx.click(); render(); }
+    else if (act === 'dailyOpt') { dailyAnswer(+t.dataset.i); }
+    else if (act === 'rush') { C.sfx.click(); startRush(); }
+    else if (act === 'rushOpt') { rushAnswer(+t.dataset.i); }
+    else if (act === 'rushNext') { rushNext(); }
+    else if (act === 'shop') { state.screen = 'shop'; C.sfx.click(); render(); }
+    else if (act === 'drawBox') { drawBox(); }
+    else if (act === 'equip') { equipCos(t.dataset.k, t.dataset.v); }
+    else if (act === 'pk') { state.screen = 'pk'; C.sfx.click(); render(); }
+    else if (act === 'refreshPk') { cloudTried = true; C.toast('正在刷新分组…'); refreshCloud(function () { render(); }); }
+    else if (act === 'revive') { startRevive(); }
+    else if (act === 'reviveOpt') { reviveAnswer(+t.dataset.i); }
+    else if (act === 'reviveNext') { reviveNext(); }
+    else if (act === 'goal') { state.screen = 'goal'; C.sfx.click(); render(); }
+    else if (act === 'setGoal') { goalNow().type = t.dataset.t || 'ans'; C.Store.save(); C.sfx.click(); render(); }
+    else if (act === 'claimGoal') { claimGoal(); }
+    else if (act === 'parent') { state.screen = 'parent'; C.sfx.click(); render(); }
+    else if (act === 'wall') { state.screen = 'wall'; C.sfx.click(); render(); }
     else if (act === 'adminLogin') { adminLogin(); }
     else if (act === 'adminLogout') { adminLogout(); }
     else if (act === 'admSave') { adminSaveScore(t.dataset.i); }
@@ -7226,6 +7935,7 @@ window.Lesson = (function () {
 
   C.initFx();
   render();
+  showNameGate();
 })();
 
 </script>

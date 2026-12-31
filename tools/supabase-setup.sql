@@ -38,3 +38,29 @@ create policy "students insert" on public.students for insert with check (true);
 create policy "students update" on public.students for update using (true) with check (true);
 -- 说明：前端用「学号 + 4 位口令哈希」校验身份；save 里包含全部学习进度和错题本（JSON），
 -- 班级场景够用；不要在这里存手机号、照片等敏感信息。
+
+-- ===== 升级（2026-12-31）：管理员重置学生 4 位口令（忘记口令找回） =====
+-- 说明：数据库只存不可逆哈希，看不到原口令，只能重置为新口令。
+-- 在 Supabase SQL Editor 里运行下面整段（只需一次）
+create or replace function public.admin_reset_student_pin(p_sid text, p_new_hash text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(auth.jwt() ->> 'email', '') <> '48285672@qq.com' then
+    raise exception '仅管理员可以重置口令';
+  end if;
+  if p_new_hash is null or length(p_new_hash) < 32 then
+    raise exception '口令哈希无效';
+  end if;
+  update public.students set pin_hash = p_new_hash, updated_at = now() where sid = p_sid;
+  if not found then
+    return jsonb_build_object('ok', false, 'msg', '学号不存在');
+  end if;
+  return jsonb_build_object('ok', true, 'sid', p_sid);
+end $$;
+revoke all on function public.admin_reset_student_pin(text, text) from public;
+revoke all on function public.admin_reset_student_pin(text, text) from anon;
+grant execute on function public.admin_reset_student_pin(text, text) to authenticated;

@@ -8708,6 +8708,70 @@ window.Lesson = (function () {
       }).catch(function () { C.toast('删除失败，请稍后再试'); });
   }
 
+  /* 管理员重置学生 4 位口令（走 Supabase RPC，仅管理员 JWT 可调用） */
+  function showResetPinModal(sid, name) {
+    if (!admOn()) { C.toast('请先登录管理员'); return; }
+    if (document.getElementById('rpMask')) return;
+    var d = document.createElement('div');
+    d.id = 'rpMask'; d.className = 'gate-mask';
+    d.innerHTML = '<div class="gate-card"><div class="gate-em">🔐</div><h3>重置学生口令</h3>' +
+      '<p>学生：<b>' + C.esc(name || '（未命名）') + '</b>（学号 ' + C.esc(sid) + '）<br>设置一个新的 4 位数字口令；留空则随机生成。重置后旧口令立即失效，进度和错题本不受影响。</p>' +
+      '<input id="rpPin" class="fill-input" maxlength="4" inputmode="numeric" placeholder="输入新的 4 位口令（留空自动随机）">' +
+      '<div class="gate-err" id="rpErr"></div>' +
+      '<div id="rpDone" style="display:none"></div>' +
+      '<div class="gate-btnrow"><button type="button" class="btn btn-primary" id="rpOk">确认重置</button><button type="button" class="btn" id="rpClose">关闭</button></div>' +
+      '<div class="acct-note">🔒 系统只保存不可逆哈希，看不到原口令，只能重置为新口令。请把新口令告诉该同学并让他记牢。</div></div>';
+    document.body.appendChild(d);
+    function close() { if (d.parentNode) d.parentNode.removeChild(d); }
+    function err(msg) { var e = document.getElementById('rpErr'); if (e) e.textContent = msg; }
+    document.getElementById('rpClose').addEventListener('click', close);
+    d.addEventListener('click', function (ev) { if (ev.target === d) close(); });
+    var okBtn = document.getElementById('rpOk');
+    okBtn.addEventListener('click', function () {
+      var pin = ((document.getElementById('rpPin') || {}).value || '').trim();
+      if (!pin) { pin = ''; for (var i = 0; i < 4; i++) pin += Math.floor(Math.random() * 10); }
+      if (!validPin(pin)) { err('新口令必须是 4 位数字，例如 2580'); return; }
+      okBtn.disabled = true; okBtn.textContent = '重置中…';
+      hashPin(pin).then(function (ph) {
+        return fetch(cloudBase() + '/rest/v1/rpc/admin_reset_student_pin', {
+          method: 'POST',
+          headers: admHeaders({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ p_sid: sid, p_new_hash: ph })
+        }).then(function (r) {
+          return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} return { ok: r.ok, j: j, status: r.status }; });
+        });
+      }).then(function (res) {
+        var data = Array.isArray(res.j) ? res.j[0] : res.j;
+        if (res.ok && data && data.ok === true) {
+          var doneEl = document.getElementById('rpDone');
+          var pinInp = document.getElementById('rpPin');
+          if (pinInp) pinInp.style.display = 'none';
+          okBtn.style.display = 'none';
+          doneEl.style.display = 'block';
+          doneEl.innerHTML = '<div class="acct-ok">✅ 已重置成功！该同学的新口令：<span style="font-size:26px;font-weight:900;color:#ffd76e;letter-spacing:4px">' + pin + '</span><br>请把「学号 ' + C.esc(sid) + ' + 新口令 ' + pin + '」告诉学生。</div>' +
+            '<button type="button" class="btn btn-sm btn-gold btn-block" id="rpCopy">📋 复制新口令</button>';
+          var cp = document.getElementById('rpCopy');
+          if (cp) cp.addEventListener('click', function () {
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pin).then(function () { C.toast('已复制新口令：' + pin); }, function () { C.toast('新口令：' + pin); });
+              else C.toast('新口令：' + pin);
+            } catch (e) { C.toast('新口令：' + pin); }
+          });
+          if (state.screen === 'class') { state.classLoaded = false; loadClassData(function () { if (state.screen === 'class') render(); }); }
+        } else {
+          okBtn.disabled = false; okBtn.textContent = '确认重置';
+          var m = (data && (data.msg || data.message || data.hint)) || (res.j && (res.j.message || res.j.hint)) || '';
+          if (res.status === 404 || /function|PGRST202|schema cache|not find/i.test(String(m))) m = '云端还没创建「重置口令」函数：请先在 Supabase 执行 tools/supabase-setup.sql 末尾的管理员重置 SQL';
+          else if (res.status === 401 || res.status === 403 || /仅管理员|permission|JWT|not admin/i.test(String(m))) m = '当前账号没有管理员重置权限，请用管理员邮箱重新登录';
+          err('重置失败：' + (m || ('HTTP ' + res.status)));
+        }
+      }).catch(function (e) {
+        okBtn.disabled = false; okBtn.textContent = '确认重置';
+        err('重置失败：' + cloudErrText(e));
+      });
+    });
+  }
+
   function renderRank() {
     var rec = syncMyScore();
     if (cloudReady() && !cloudTried) {
@@ -8903,6 +8967,22 @@ window.Lesson = (function () {
     var weekHtml = wkRows.length ? wkRows.slice(0, 5).map(function (r, i) {
       return '<div class="rk-row"><span class="rk-no">' + (medals[i] || (i + 1)) + '</span><span class="rk-name">' + C.esc(r.name) + '</span><span class="rk-score">+' + r.score + ' XP</span><span class="rk-stars">⭐ ' + (r.stars || 0) + '</span></div>';
     }).join('') : '<div class="rk-empty">本周还没有人涨分，周一重新开始计算～</div>';
+    var adminCard;
+    if (admOn()) {
+      adminCard = '<div class="g-card" style="border-color:rgba(255,215,110,.45)"><h3>🔐 管理员工具 · 学生口令重置</h3>' +
+        '<div class="rk-note">学生忘掉 4 位口令时，由管理员在这里重置成新口令（可自定义或自动随机生成），重置后旧口令立即失效，学习进度和错题本不受影响。系统只存不可逆哈希，看不到原口令。</div>' +
+        (st.list.length ? '<div class="cls-stu cls-stu-head" style="grid-template-columns:1.5fr 1.2fr 1fr"><span>学生</span><span>学号</span><span>操作</span></div>' +
+          st.list.slice(0, 100).map(function (s) {
+            return '<div class="cls-stu" style="grid-template-columns:1.5fr 1.2fr 1fr"><span>' + C.esc(s.name) + '</span><span>' + C.esc(s.sid) + '</span>' +
+              '<span><button class="btn btn-sm" data-act="admResetPin" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🔐 重置口令</button></span></div>';
+          }).join('') : '<div class="rk-empty">暂无云端学生</div>') +
+        '<div class="rk-btns"><button class="btn btn-sm" data-act="adminLogout">退出管理员</button></div></div>';
+    } else {
+      adminCard = '<div class="g-card"><h3>🔐 管理员工具 · 学生口令重置</h3>' +
+        '<div class="rk-note">学生忘掉「4 位口令」时，管理员登录后可在这里帮他把口令重置成新的（进度和错题本不受影响）。</div>' +
+        '<div class="gate-row2"><input class="fill-input" id="admEmail" placeholder="管理员邮箱"><input class="fill-input" id="admPass" type="password" placeholder="管理员密码"></div>' +
+        '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="adminLogin">🛡 管理员登录</button></div></div>';
+    }
     var stuHtml = st.list.length ? '<div class="cls-stu cls-stu-head"><span>名字</span><span>分数</span><span>星星</span><span>错题</span><span>学完</span><span>模考</span><span>最近同步</span></div>' +
       st.list.slice(0, 80).map(function (s) {
         var ut = s.updated ? Date.parse(s.updated) : 0;
@@ -8915,6 +8995,7 @@ window.Lesson = (function () {
         '<button class="btn btn-sm btn-gold" data-act="weekCert">🏆 周冠军奖状</button>' +
         '<button class="btn btn-sm" data-act="classCsv">📥 导出 CSV</button>' +
         '<button class="btn btn-sm" data-act="rank">🏆 排行榜</button></div></div>' +
+      adminCard +
       '<div class="cls-kpis">' + kpis + '</div>' +
       '<div class="g-card"><h3>🔥 全班易错题 TOP 10</h3><div class="rk-note">按做错该题的人数排名，方便老师上课集中讲评。</div>' + wrongHtml + '</div>' +
       '<div class="g-card"><h3>📊 各科错题分布</h3>' + subHtml + '</div>' +
@@ -10241,7 +10322,7 @@ window.Lesson = (function () {
       '<div class="gate-err" id="acctErr"></div>' +
       '<div class="gate-btnrow"><button type="button" class="btn btn-primary" id="acctLoginBtn">登录并同步</button><button type="button" class="btn btn-gold" id="acctRegBtn">注册新学号</button></div>' +
       '<button type="button" class="btn btn-sm btn-block gate-skip" id="acctCloseBtn">关闭</button>' +
-      '<div class="acct-note">🔒 口令只用来区分学号，请自己记牢「学号 + 4 位口令」；忘了口令暂时无法找回。</div></div>';
+      '<div class="acct-note">🔒 口令只用来区分学号，请自己记牢「学号 + 4 位口令」；忘了口令请找老师，在「班级空间 · 老师端」由管理员重置成新口令（进度和错题本不受影响）。</div></div>';
     document.body.appendChild(d);
     function close() { if (d.parentNode) d.parentNode.removeChild(d); }
     function err(msg) { var e = document.getElementById('acctErr'); if (e) e.textContent = msg; }
@@ -10492,6 +10573,7 @@ window.Lesson = (function () {
     else if (act === 'rankTab') { state.rankTab = t.dataset.v || 'total'; C.sfx.click(); render(); }
     else if (act === 'gate') { showNameGate(); }
     else if (act === 'account') { showAccountModal(); }
+    else if (act === 'admResetPin') { showResetPinModal(t.dataset.sid || '', t.dataset.name || ''); }
     else if (act === 'acctSync') {
       if (!acct) { showAccountModal(); return; }
       C.toast('正在同步到云端…');

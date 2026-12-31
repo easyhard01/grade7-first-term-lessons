@@ -1,4 +1,4 @@
-# 初一上 · 互动仿真课件
+# 星伴学堂 · 初中七科互动闯关
 
 🌐 **在线体验（GitHub Pages）**：<https://easyhard01.github.io/grade7-first-term-lessons/>
 

@@ -147,8 +147,43 @@ window.Core = (function () {
 
   /* ---------- 存档 ---------- */
   var KEY = 'qimo-chu1-v1';
+
+  /* ---------- 日期 / 等级 / 徽章 ---------- */
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  var MAX_LV = 20;
+  function lvNeed(lv) { return 100 + (lv - 1) * 50; }
+  function lvInfo(score) {
+    var lv = 1, left = Math.max(0, score || 0), need = lvNeed(1);
+    while (lv < MAX_LV && left >= need) { left -= need; lv++; need = lvNeed(lv); }
+    return { lv: lv, cur: left, need: need, pct: lv >= MAX_LV ? 100 : Math.min(100, Math.round(left / need * 100)), max: MAX_LV };
+  }
+  function lvTitle(lv) {
+    if (lv >= 20) return '满级大神';
+    if (lv >= 15) return '期末战神';
+    if (lv >= 10) return '十级达人';
+    if (lv >= 5) return '五级新星';
+    return '见习学徒';
+  }
+  var BADGES = [
+    { id: 'first', em: '🌱', name: '首战告捷', desc: '完成第 1 节课' },
+    { id: 'combo10', em: '🔥', name: '连击达人', desc: '单次连对 10 题' },
+    { id: 'boss1', em: '⚔️', name: '斩魔勇士', desc: '击败大魔王 1 次' },
+    { id: 'clean', em: '🧹', name: '错题清零', desc: '清空一次错题本' },
+    { id: 'star30', em: '⭐', name: '摘星能手', desc: '累计获得 30 颗星' },
+    { id: 'full', em: '👑', name: '单科满星', desc: '任意一科全部三星' },
+    { id: 'lv10', em: '🏆', name: '十级达人', desc: '等级达到 Lv.10' },
+    { id: 'q300', em: '📚', name: '勤学不辍', desc: '累计答题 300 道' }
+  ];
+
   var Store = (function () {
-    var data = { stars: {}, wrong: [], score: 0, sound: true };
+    function defItems() { return { sword: 2, shield: 1, skip: 1, hint: 2 }; }
+    function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
+    function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
+    function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask() };
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
@@ -159,12 +194,32 @@ window.Core = (function () {
             data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
             data.score = d.score || 0;
             data.sound = d.sound !== false;
+            data.items = merge(defItems(), d.items || {});
+            data.badges = Array.isArray(d.badges) ? d.badges : [];
+            data.stats = merge(defStats(), d.stats || {});
+            data.sign = d.sign || { date: '', streak: 0 };
+            data.task = d.task || defTask();
           }
         }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
     }
     function save() {
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    }
+    function grantBadge(id) {
+      if (!data.badges) data.badges = [];
+      if (data.badges.indexOf(id) >= 0) return false;
+      data.badges.push(id);
+      save();
+      var b = null;
+      for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) b = BADGES[i];
+      if (b) toast('🏅 新徽章：' + b.name + '（' + b.desc + '）');
+      return true;
+    }
+    function taskOf() {
+      var t = today();
+      if (!data.task || data.task.date !== t) { data.task = defTask(); data.task.date = t; save(); }
+      return data.task;
     }
     load();
     return {
@@ -178,7 +233,11 @@ window.Core = (function () {
         var t = 0; for (var k in data.stars) t += data.stars[k];
         return t;
       },
-      addScore: function (n) { data.score = Math.max(0, (data.score || 0) + n); save(); },
+      addScore: function (n) {
+        data.score = Math.max(0, (data.score || 0) + n);
+        save();
+        if (lvInfo(data.score).lv >= 10) grantBadge('lv10');
+      },
       addWrong: function (item) {
         // 同一题去重
         data.wrong = data.wrong.filter(function (w) { return !(w.sid === item.sid && w.qid === item.qid); });
@@ -190,7 +249,50 @@ window.Core = (function () {
         save();
       },
       toggleSound: function () { data.sound = !data.sound; save(); return data.sound; },
-      reset: function () { data.stars = {}; data.wrong = []; data.score = 0; save(); }
+      /* ---- 道具 ---- */
+      addItem: function (k, n) { data.items[k] = Math.max(0, (data.items[k] || 0) + (n == null ? 1 : n)); save(); },
+      useItem: function (k) {
+        if (!data.items[k] || data.items[k] <= 0) return false;
+        data.items[k]--; save(); return true;
+      },
+      /* ---- 徽章 ---- */
+      badge: function (id) { return grantBadge(id); },
+      hasBadge: function (id) { return (data.badges || []).indexOf(id) >= 0; },
+      /* ---- 统计 ---- */
+      stat: function (k, n) { data.stats[k] = (data.stats[k] || 0) + (n == null ? 1 : n); save(); },
+      setMax: function (k, v) { if (v > (data.stats[k] || 0)) { data.stats[k] = v; save(); } },
+      /* ---- 签到 ---- */
+      signIn: function () {
+        var t = today();
+        if (data.sign && data.sign.date === t) return { already: true, streak: data.sign.streak || 0 };
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        var ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+        var prev = data.sign && data.sign.date;
+        data.sign = { date: t, streak: prev === ys ? (data.sign.streak || 0) + 1 : 1 };
+        data.items.sword = (data.items.sword || 0) + 1;
+        save();
+        return { already: false, streak: data.sign.streak };
+      },
+      /* ---- 每日任务 ---- */
+      task: function () { return taskOf(); },
+      taskAdd: function (k, n) { var tk = taskOf(); tk[k] = (tk[k] || 0) + (n == null ? 1 : n); save(); return tk; },
+      claimTask: function () {
+        var tk = taskOf();
+        if (tk.claimed || tk.ans < 10 || tk.lessons < 1 || tk.perfect < 1) return false;
+        tk.claimed = true;
+        data.items.sword = (data.items.sword || 0) + 1;
+        data.items.shield = (data.items.shield || 0) + 1;
+        data.items.hint = (data.items.hint || 0) + 1;
+        data.score = (data.score || 0) + 50;
+        save();
+        return true;
+      },
+      reset: function () {
+        data.stars = {}; data.wrong = []; data.score = 0;
+        data.items = defItems(); data.badges = []; data.stats = defStats();
+        data.sign = { date: '', streak: 0 }; data.task = defTask();
+        save();
+      }
     };
   })();
 
@@ -210,5 +312,5 @@ window.Core = (function () {
     return { q: q.q, opts: opts, why: why, a: a, explain: q.explain, type: q.type, lv: q.lv, accept: q.accept };
   }
 
-  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview };
+  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview, lvInfo: lvInfo, lvTitle: lvTitle, BADGES: BADGES, today: today };
 })();

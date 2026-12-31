@@ -645,6 +645,49 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .lvstat{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
 .lvstat.lv1{color:#52e0a4}.lvstat.lv2{color:#ffd76e}.lvstat.lv3{color:#ff7d8d}
 
+/* ===== 道具条 ===== */
+.item-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.item-btn{display:flex;align-items:center;gap:4px;padding:5px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8e6ff;font-size:12.5px;font-weight:600;cursor:pointer}
+.item-btn .iem{font-size:14px}
+.item-btn i{font-style:normal;opacity:.8;font-size:11.5px}
+.item-btn:hover{border-color:#ffd76e;color:#ffd76e}
+.item-btn.on{border-color:#ffd76e;color:#ffd76e;box-shadow:0 0 10px rgba(255,215,110,.35)}
+.item-btn.off{opacity:.35;cursor:not-allowed}
+.q-option.excl{opacity:.25;text-decoration:line-through;pointer-events:none}
+.reward-line{margin:10px 0 0;font-size:13.5px;color:#ffd76e;font-weight:800;text-align:center}
+
+/* ===== 成长中心 ===== */
+.growth-wrap{max-width:720px;margin:0 auto;padding:16px 14px 70px}
+.g-card{background:rgba(20,20,40,.72);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;margin-top:12px}
+.g-card h3{margin:0 0 10px;font-size:15px;color:#ffd76e}
+.g-lv-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.g-lv-num{font-size:28px;font-weight:900;color:#ffd76e}
+.g-lv-title{font-size:15px;font-weight:800;color:#b79cff}
+.g-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden}
+.g-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7c6cff,#ff7eb6,#ffd76e);transition:width .4s}
+.g-lv-sub{margin-top:7px;font-size:12.5px;color:#a9a6d8}
+.g-items{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.g-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.g-item-em{font-size:22px}
+.g-item-tx{display:flex;flex-direction:column;gap:2px}
+.g-item-tx b{font-size:13px;color:#fff}
+.g-item-tx b i{font-style:normal;color:#ffd76e}
+.g-item-tx span{font-size:11.5px;color:#a9a6d8}
+.g-task{margin-bottom:10px}
+.g-task-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.g-task-ok{font-size:13px;color:#52e0a4;font-weight:700;margin-top:4px}
+.g-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g-badge{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center;opacity:.38;filter:grayscale(1)}
+.g-badge.has{opacity:1;filter:none;border-color:rgba(255,215,110,.5);box-shadow:0 0 12px rgba(255,215,110,.18)}
+.g-badge-em{font-size:22px}
+.g-badge b{font-size:12px;color:#fff}
+.g-badge span{font-size:10.5px;color:#a9a6d8;line-height:1.3}
+.g-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.g-stats div{display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.04)}
+.g-stats b{font-size:20px;color:#ffd76e}
+.g-stats span{font-size:11.5px;color:#a9a6d8}
+@media (max-width:480px){.g-items{grid-template-columns:1fr}.g-badges{grid-template-columns:repeat(3,1fr)}}
+
 </style>
 </head>
 <body>
@@ -802,8 +845,43 @@ window.Core = (function () {
 
   /* ---------- 存档 ---------- */
   var KEY = 'qimo-chu1-v1';
+
+  /* ---------- 日期 / 等级 / 徽章 ---------- */
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  var MAX_LV = 20;
+  function lvNeed(lv) { return 100 + (lv - 1) * 50; }
+  function lvInfo(score) {
+    var lv = 1, left = Math.max(0, score || 0), need = lvNeed(1);
+    while (lv < MAX_LV && left >= need) { left -= need; lv++; need = lvNeed(lv); }
+    return { lv: lv, cur: left, need: need, pct: lv >= MAX_LV ? 100 : Math.min(100, Math.round(left / need * 100)), max: MAX_LV };
+  }
+  function lvTitle(lv) {
+    if (lv >= 20) return '满级大神';
+    if (lv >= 15) return '期末战神';
+    if (lv >= 10) return '十级达人';
+    if (lv >= 5) return '五级新星';
+    return '见习学徒';
+  }
+  var BADGES = [
+    { id: 'first', em: '🌱', name: '首战告捷', desc: '完成第 1 节课' },
+    { id: 'combo10', em: '🔥', name: '连击达人', desc: '单次连对 10 题' },
+    { id: 'boss1', em: '⚔️', name: '斩魔勇士', desc: '击败大魔王 1 次' },
+    { id: 'clean', em: '🧹', name: '错题清零', desc: '清空一次错题本' },
+    { id: 'star30', em: '⭐', name: '摘星能手', desc: '累计获得 30 颗星' },
+    { id: 'full', em: '👑', name: '单科满星', desc: '任意一科全部三星' },
+    { id: 'lv10', em: '🏆', name: '十级达人', desc: '等级达到 Lv.10' },
+    { id: 'q300', em: '📚', name: '勤学不辍', desc: '累计答题 300 道' }
+  ];
+
   var Store = (function () {
-    var data = { stars: {}, wrong: [], score: 0, sound: true };
+    function defItems() { return { sword: 2, shield: 1, skip: 1, hint: 2 }; }
+    function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
+    function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
+    function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask() };
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
@@ -814,12 +892,32 @@ window.Core = (function () {
             data.wrong = Array.isArray(d.wrong) ? d.wrong : [];
             data.score = d.score || 0;
             data.sound = d.sound !== false;
+            data.items = merge(defItems(), d.items || {});
+            data.badges = Array.isArray(d.badges) ? d.badges : [];
+            data.stats = merge(defStats(), d.stats || {});
+            data.sign = d.sign || { date: '', streak: 0 };
+            data.task = d.task || defTask();
           }
         }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
     }
     function save() {
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+    }
+    function grantBadge(id) {
+      if (!data.badges) data.badges = [];
+      if (data.badges.indexOf(id) >= 0) return false;
+      data.badges.push(id);
+      save();
+      var b = null;
+      for (var i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) b = BADGES[i];
+      if (b) toast('🏅 新徽章：' + b.name + '（' + b.desc + '）');
+      return true;
+    }
+    function taskOf() {
+      var t = today();
+      if (!data.task || data.task.date !== t) { data.task = defTask(); data.task.date = t; save(); }
+      return data.task;
     }
     load();
     return {
@@ -833,7 +931,11 @@ window.Core = (function () {
         var t = 0; for (var k in data.stars) t += data.stars[k];
         return t;
       },
-      addScore: function (n) { data.score = Math.max(0, (data.score || 0) + n); save(); },
+      addScore: function (n) {
+        data.score = Math.max(0, (data.score || 0) + n);
+        save();
+        if (lvInfo(data.score).lv >= 10) grantBadge('lv10');
+      },
       addWrong: function (item) {
         // 同一题去重
         data.wrong = data.wrong.filter(function (w) { return !(w.sid === item.sid && w.qid === item.qid); });
@@ -845,7 +947,50 @@ window.Core = (function () {
         save();
       },
       toggleSound: function () { data.sound = !data.sound; save(); return data.sound; },
-      reset: function () { data.stars = {}; data.wrong = []; data.score = 0; save(); }
+      /* ---- 道具 ---- */
+      addItem: function (k, n) { data.items[k] = Math.max(0, (data.items[k] || 0) + (n == null ? 1 : n)); save(); },
+      useItem: function (k) {
+        if (!data.items[k] || data.items[k] <= 0) return false;
+        data.items[k]--; save(); return true;
+      },
+      /* ---- 徽章 ---- */
+      badge: function (id) { return grantBadge(id); },
+      hasBadge: function (id) { return (data.badges || []).indexOf(id) >= 0; },
+      /* ---- 统计 ---- */
+      stat: function (k, n) { data.stats[k] = (data.stats[k] || 0) + (n == null ? 1 : n); save(); },
+      setMax: function (k, v) { if (v > (data.stats[k] || 0)) { data.stats[k] = v; save(); } },
+      /* ---- 签到 ---- */
+      signIn: function () {
+        var t = today();
+        if (data.sign && data.sign.date === t) return { already: true, streak: data.sign.streak || 0 };
+        var y = new Date(); y.setDate(y.getDate() - 1);
+        var ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+        var prev = data.sign && data.sign.date;
+        data.sign = { date: t, streak: prev === ys ? (data.sign.streak || 0) + 1 : 1 };
+        data.items.sword = (data.items.sword || 0) + 1;
+        save();
+        return { already: false, streak: data.sign.streak };
+      },
+      /* ---- 每日任务 ---- */
+      task: function () { return taskOf(); },
+      taskAdd: function (k, n) { var tk = taskOf(); tk[k] = (tk[k] || 0) + (n == null ? 1 : n); save(); return tk; },
+      claimTask: function () {
+        var tk = taskOf();
+        if (tk.claimed || tk.ans < 10 || tk.lessons < 1 || tk.perfect < 1) return false;
+        tk.claimed = true;
+        data.items.sword = (data.items.sword || 0) + 1;
+        data.items.shield = (data.items.shield || 0) + 1;
+        data.items.hint = (data.items.hint || 0) + 1;
+        data.score = (data.score || 0) + 50;
+        save();
+        return true;
+      },
+      reset: function () {
+        data.stars = {}; data.wrong = []; data.score = 0;
+        data.items = defItems(); data.badges = []; data.stats = defStats();
+        data.sign = { date: '', streak: 0 }; data.task = defTask();
+        save();
+      }
     };
   })();
 
@@ -865,7 +1010,7 @@ window.Core = (function () {
     return { q: q.q, opts: opts, why: why, a: a, explain: q.explain, type: q.type, lv: q.lv, accept: q.accept };
   }
 
-  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview };
+  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview, lvInfo: lvInfo, lvTitle: lvTitle, BADGES: BADGES, today: today };
 })();
 
 </script>
@@ -5047,15 +5192,36 @@ window.Lesson = (function () {
   }
 
   /* ---------- 启动 ---------- */
+  function newState(ls) {
+    return {
+      step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0,
+      pick: -1, answered: false, quizFinished: false, stars: 0,
+      pre: (ls.pre || []).map(C.qview), quiz: (ls.quiz || []).map(C.qview), quizRes: [],
+      skipped: 0, shielded: 0, shield: false, shieldedNow: false, sword: false, swordBonus: 0, usedSword: false,
+      hintSet: null, combo: 0, maxCombo: 0, reward: []
+    };
+  }
   function start(lesson, callbacks) {
     disposeSim();
     cur = lesson;
     cb = callbacks || {};
-    st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (lesson.pre || []).map(C.qview), quiz: (lesson.quiz || []).map(C.qview), quizRes: [] };
+    st = newState(lesson);
     render();
   }
 
   function lvName(lv) { return lv === 3 ? '压轴' : lv === 2 ? '提升' : '基础'; }
+
+  /* 道具条（剑·盾·跳过·求助） */
+  function itemBar() {
+    var it = C.Store.get().items || {};
+    function btn(k, em, name, active) {
+      var n = it[k] || 0;
+      return '<button class="item-btn' + (active ? ' on' : '') + (n <= 0 && !active ? ' off' : '') + '" data-ls="item" data-k="' + k + '"' + (n <= 0 && !active ? ' disabled' : '') + '>' +
+        '<span class="iem">' + em + '</span><span class="inm">' + name + '</span><i>×' + n + '</i></button>';
+    }
+    return '<div class="item-bar">' + btn('sword', '⚔️', '剑·双倍', st.sword) + btn('shield', '🛡️', '盾·免扣', st.shield) +
+      btn('skip', '⏭️', '跳过', false) + btn('hint', '💡', '求助', !!st.hintSet) + '</div>';
+  }
 
   /* ---------- 1. 目标 + ABT ---------- */
   function renderGoal() {
@@ -5180,6 +5346,7 @@ window.Lesson = (function () {
     if (q.type === 'fill') return renderFill(q, m);
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
+      if (st.hintSet && st.hintSet.indexOf(i) >= 0) cls += ' excl';
       if (st.answered) {
         cls += ' dis';
         if (i === q.a) cls += ' correct';
@@ -5190,16 +5357,18 @@ window.Lesson = (function () {
     var fb = '';
     if (st.answered) {
       var ok = st.pick === q.a;
-      fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！' : '💡 错因诊断') + '</div>' +
+      var sh = !ok && st.shieldedNow;
+      fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
+        '<div class="fb-title">' + (ok ? (st.usedSword ? '⚔️ 暴击！本题双倍经验到手！' : '🎉 答对了！') : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 错因诊断') + '</div>' +
         '<div class="fb-exp">' + C.esc(q.why[st.pick]) + '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
+        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
           (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('练习 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
-          '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
+          '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + (st.combo >= 2 ? ' 🔥 连击 ' + st.combo : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
+          itemBar() +
           '<div class="q-text"><span class="qno">练习</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="q-options">' + opts + '</div>' + fb +
         '</div>' +
@@ -5223,17 +5392,19 @@ window.Lesson = (function () {
     var fb = '';
     if (st.answered) {
       var ok = st.pick === 1;
-      fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '🎉 答对了！' : '💡 正确答案与解析') + '</div>' +
+      var sh = !ok && st.shieldedNow;
+      fb = '<div class="q-feedback show ' + (ok || sh ? 'ok' : 'bad') + '">' +
+        '<div class="fb-title">' + (ok ? '🎉 答对了！' : sh ? '🛡️ 护盾生效，这一题不扣分！' : '💡 正确答案与解析') + '</div>' +
         '<div class="fb-exp">你的答案：<b>' + C.esc(st.fillText || '（空）') + '</b><br>正确答案：<b>' + C.esc(q.accept[0]) + '</b>' +
         '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-        '<div class="next-row"><button class="btn ' + (ok ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
+        '<div class="next-row"><button class="btn ' + (ok || sh ? 'btn-primary' : '') + '" data-ls="quiz-next">' +
           (st.quizIdx >= cur.quiz.length - 1 ? '看练习结果 →' : '下一题 →') + '</button></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
-          '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
+          '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + (st.combo >= 2 ? ' 🔥 连击 ' + st.combo : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
+          itemBar() +
           '<div class="q-text"><span class="qno">填空</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="fill-row"><input class="fill-input" id="fillInput" autocomplete="off" placeholder="填答案（分数写成 3/4，负数写 -3）"' +
             (st.answered ? ' disabled value="' + C.esc(st.fillText || '').replace(/"/g, '&quot;') + '"' : '') + '>' +
@@ -5253,7 +5424,10 @@ window.Lesson = (function () {
   }
 
   function renderQuizDone() {
-    var m = meta(cur.subject), total = cur.quiz.length, ok = st.quizOk;
+    var m = meta(cur.subject), total = cur.quiz.length - st.skipped - st.shielded, ok = st.quizOk;
+    if (total < 0) total = 0;
+    var comboHtml = st.maxCombo >= 2 ? '<div class="rs">最高连击<b>🔥 ' + st.maxCombo + '</b></div>' : '';
+    var rewardHtml = (st.reward && st.reward.length) ? '<div class="reward-line">🎁 奖励道具：' + st.reward.join('　') + '</div>' : '';
     var starsHtml = '';
     for (var i = 0; i < 3; i++) {
       starsHtml += '<span class="star ' + (i < st.stars ? 'lit' : '') + '" style="animation-delay:' + (0.25 + i * 0.3) + 's">★</span>';
@@ -5291,7 +5465,8 @@ window.Lesson = (function () {
           '<div class="result-stats">' +
             '<div class="rs">答对<b>' + ok + ' / ' + total + '</b></div>' +
             '<div class="rs">获得星星<b>' + st.stars + ' ⭐</b></div>' +
-          '</div>' + lvStat +
+            comboHtml +
+          '</div>' + lvStat + rewardHtml +
           '<div class="result-actions"><button class="btn btn-primary" data-ls="to-think">继续：思考与迁移 →</button></div>' +
         '</div>' +
         subjHtml +
@@ -5361,13 +5536,65 @@ window.Lesson = (function () {
   }
 
   /* ---------- 事件 ---------- */
+  function handleItem(k) {
+    if (!st || st.answered) return;
+    if (k === 'sword') {
+      if (st.sword) return;
+      if (!C.Store.useItem('sword')) { C.toast('没有剑了，完成关卡可得'); return; }
+      st.sword = true; C.sfx.click(); render(true); return;
+    }
+    if (k === 'shield') {
+      if (st.shield) return;
+      if (!C.Store.useItem('shield')) { C.toast('没有盾了'); return; }
+      st.shield = true; C.sfx.click(); render(true); return;
+    }
+    if (k === 'skip') {
+      if (!C.Store.useItem('skip')) { C.toast('没有跳过卡了'); return; }
+      st.skipped++; st.answered = false; st.pick = -1; st.shieldedNow = false; st.usedSword = false; st.hintSet = null; st.combo = 0;
+      st.quizIdx++;
+      if (st.quizIdx >= cur.quiz.length) finishQuiz();
+      C.sfx.click(); render(); return;
+    }
+    if (k === 'hint') {
+      if (st.hintSet) return;
+      var q = st.quiz[st.quizIdx];
+      if (q.type === 'fill') { C.toast('填空题用不了求助'); return; }
+      if (!C.Store.useItem('hint')) { C.toast('没有求助券了'); return; }
+      var wrongIdx = [];
+      for (var x = 0; x < q.opts.length; x++) if (x !== q.a) wrongIdx.push(x);
+      st.hintSet = C.shuffle(wrongIdx).slice(0, 2);
+      C.sfx.click(); render(true); return;
+    }
+  }
+
   function finishQuiz() {
-    var total = cur.quiz.length, ra = total ? st.quizOk / total : 0;
+    var total = cur.quiz.length - st.skipped - st.shielded;
+    if (total < 0) total = 0;
+    var ra = total ? st.quizOk / total : 0;
     var stars = ra >= 1 ? 3 : ra >= 0.8 ? 2 : ra >= 0.6 ? 1 : 0;
     st.stars = stars;
     st.quizFinished = true;
+    var prev = C.Store.get().stars[cur.id] || 0;
     C.Store.setStars(cur.id, stars);
-    C.Store.addScore(st.quizOk * 10 + stars * 10);
+    var xp = st.quizOk * 10 + stars * 10 + st.swordBonus * 10;
+    C.Store.addScore(xp);
+    st.reward = [];
+    if (stars > prev) {
+      if (stars === 3) { C.Store.addItem('sword', 1); C.Store.addItem('shield', 1); st.reward = ['⚔️ 剑 ×1', '🛡️ 盾 ×1']; }
+      else if (stars === 2) { C.Store.addItem('hint', 1); st.reward = ['💡 求助 ×1']; }
+      else if (stars === 1) { C.Store.addItem('skip', 1); st.reward = ['⏭️ 跳过 ×1']; }
+    }
+    C.Store.stat('lessons', 1);
+    C.Store.taskAdd('lessons', 1);
+    if (stars === 3) C.Store.taskAdd('perfect', 1);
+    C.Store.setMax('maxCombo', st.maxCombo);
+    if (stars >= 1) C.Store.badge('first');
+    if (st.maxCombo >= 10) C.Store.badge('combo10');
+    if (C.Store.totalStars() >= 30) C.Store.badge('star30');
+    if ((C.Store.get().stats.answered || 0) >= 300) C.Store.badge('q300');
+    if (C.lvInfo(C.Store.get().score).lv >= 10) C.Store.badge('lv10');
+    var subLs = (window.LESSONS || []).filter(function (l) { return l.subject === cur.subject; });
+    if (subLs.length && subLs.every(function (l) { return (C.Store.get().stars[l.id] || 0) >= 3; })) C.Store.badge('full');
     if (stars >= 2) { C.sfx.win(); setTimeout(function () { C.confettiRain(stars === 3 ? 120 : 70); }, 250); }
     else C.sfx.star();
   }
@@ -5402,6 +5629,7 @@ window.Lesson = (function () {
       if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; st.quizRes = []; }
       render(); return;
     }
+    if (act === 'item') { handleItem(t.dataset.k); return; }
     if (act === 'fill-check') {
       if (st.answered) return;
       var fq = st.quiz[st.quizIdx];
@@ -5410,34 +5638,52 @@ window.Lesson = (function () {
       var val = normFill(raw);
       var fok = val !== '' && (fq.accept || []).some(function (a) { return normFill(a) === val; });
       st.answered = true; st.fillText = raw; st.pick = fok ? 1 : 0;
-      st.quizRes.push({ lv: fq.lv || 1, ok: fok });
-      if (fok) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
-      else {
-        C.sfx.wrong();
+      C.Store.stat('answered');
+      if (fok) {
+        st.quizOk++; st.combo++; if (st.combo > st.maxCombo) st.maxCombo = st.combo;
+        C.Store.stat('correct'); C.Store.taskAdd('ans');
+        C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1);
+      } else if (st.shield) {
+        st.shield = false; st.shielded++; st.shieldedNow = true; st.combo = 0; C.sfx.star();
+      } else {
+        st.combo = 0; C.sfx.wrong();
         C.Store.addWrong({
           sid: cur.subject, qid: cur.id + ':' + st.quizIdx, subject: m.name, stage: cur.name,
           q: fq.q, your: raw || '（空）', right: fq.accept[0], explain: fq.explain || ''
         });
       }
+      st.quizRes.push({ lv: fq.lv || 1, ok: fok || st.shieldedNow });
       render(true); return;
     }
     if (act === 'quiz-opt') {
       if (st.answered) return;
       var q = st.quiz[st.quizIdx], i = +t.dataset.i;
+      if (st.hintSet && st.hintSet.indexOf(i) >= 0) return;
       st.pick = i; st.answered = true;
-      st.quizRes.push({ lv: q.lv || 1, ok: i === q.a });
-      if (i === q.a) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
-      else {
-        C.sfx.wrong();
-        C.Store.addWrong({
-          sid: cur.subject, qid: cur.id + ':' + st.quizIdx, subject: m.name, stage: cur.name,
-          q: q.q, your: q.opts[i], right: q.opts[q.a], explain: (q.explain || q.why[q.a] || '')
-        });
+      var right = i === q.a;
+      C.Store.stat('answered');
+      if (right) {
+        st.quizOk++; st.combo++; if (st.combo > st.maxCombo) st.maxCombo = st.combo;
+        C.Store.stat('correct'); C.Store.taskAdd('ans');
+        if (st.sword) { st.swordBonus++; st.sword = false; st.usedSword = true; }
+        C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1);
+      } else {
+        st.combo = 0;
+        if (st.shield) {
+          st.shield = false; st.shielded++; st.shieldedNow = true; C.sfx.star();
+        } else {
+          C.sfx.wrong();
+          C.Store.addWrong({
+            sid: cur.subject, qid: cur.id + ':' + st.quizIdx, subject: m.name, stage: cur.name,
+            q: q.q, your: q.opts[i], right: q.opts[q.a], explain: (q.explain || q.why[q.a] || '')
+          });
+        }
       }
+      st.quizRes.push({ lv: q.lv || 1, ok: right || st.shieldedNow });
       render(true); return;
     }
     if (act === 'quiz-next') {
-      st.answered = false; st.pick = -1; st.quizIdx++;
+      st.answered = false; st.pick = -1; st.shieldedNow = false; st.usedSword = false; st.hintSet = null; st.quizIdx++;
       if (st.quizIdx >= cur.quiz.length) finishQuiz();
       C.sfx.click(); render(); return;
     }
@@ -5449,7 +5695,7 @@ window.Lesson = (function () {
     }
     if (act === 'to-summary') { st.step = 'summary'; C.sfx.win(); render(); return; }
     if (act === 'restart') {
-      st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (cur.pre || []).map(C.qview), quiz: (cur.quiz || []).map(C.qview), quizRes: [] };
+      st = newState(cur);
       render(); return;
     }
     if (act === 'next') { disposeSim(); if (cb.next) cb.next(); return; }
@@ -5524,8 +5770,9 @@ window.Lesson = (function () {
     var pct = max ? Math.round(total / max * 100) : 0;
     var rank = getRank(total);
     var score = st.score || 0;
-    var lv = Math.floor(score / 100) + 1;
-    var xpPct = score % 100;
+    var li = C.lvInfo(score);
+    var sg = C.Store.signIn();
+    if (!sg.already) C.toast('📅 每日签到 +⚔️ 剑 ×1（连续 ' + sg.streak + ' 天）');
     var allDone = LESSONS.length > 0 && LESSONS.every(function (l) { return (st.stars[l.id] || 0) >= 1; });
     var cards = ORDER.map(function (sub, i) {
       var m = window.SUBJECT_META[sub];
@@ -5554,9 +5801,10 @@ window.Lesson = (function () {
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
-      '<div class="xp-row"><span class="xp-lv">Lv.' + lv + '</span><div class="xp-bar"><i style="width:' + xpPct + '%"></i></div><span class="xp-num">' + score + ' XP</span></div>' +
+      '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
       '<div class="toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
+        '<button class="btn btn-sm" data-act="growth">📊 成长与道具</button>' +
         '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button>' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
@@ -5700,7 +5948,67 @@ window.Lesson = (function () {
     else if (state.screen === 'wrong') renderWrong();
     else if (state.screen === 'cert') renderCert();
     else if (state.screen === 'boss') renderBoss();
+    else if (state.screen === 'growth') renderGrowth();
     if (state.screen !== 'lesson') window.scrollTo(0, 0);
+  }
+
+  /* ---------- 成长中心：等级 · 道具背包 · 每日任务 · 徽章墙 · 统计 ---------- */
+  function renderGrowth() {
+    var st = C.Store.get();
+    var li = C.lvInfo(st.score || 0);
+    var items = st.items || {};
+    var badges = st.badges || [];
+    var tk = C.Store.task();
+    var stats = st.stats || {};
+    var acc = stats.answered ? Math.round((stats.correct || 0) / stats.answered * 100) : 0;
+    var ITEMS = [
+      { k: 'sword', em: '⚔️', name: '剑 · 双倍经验', desc: '答题前点它，本题答对经验 ×2' },
+      { k: 'shield', em: '🛡️', name: '盾 · 免扣一次', desc: '本关第一次答错不扣分、不进错题' },
+      { k: 'skip', em: '⏭️', name: '跳过卡', desc: '跳过一道不会的题，不计对错' },
+      { k: 'hint', em: '💡', name: '求助券', desc: '排除两个错误选项（选择题可用）' }
+    ];
+    var itemHtml = ITEMS.map(function (it) {
+      return '<div class="g-item"><span class="g-item-em">' + it.em + '</span>' +
+        '<div class="g-item-tx"><b>' + it.name + ' <i>×' + (items[it.k] || 0) + '</i></b><span>' + it.desc + '</span></div></div>';
+    }).join('');
+    var tasks = [
+      { n: '答对 10 题', cur: tk.ans || 0, goal: 10 },
+      { n: '完成 1 节课', cur: tk.lessons || 0, goal: 1 },
+      { n: '拿 1 次三星', cur: tk.perfect || 0, goal: 1 }
+    ];
+    var taskDone = tk.ans >= 10 && tk.lessons >= 1 && tk.perfect >= 1;
+    var taskHtml = tasks.map(function (t) {
+      var p = Math.min(100, Math.round(t.cur / t.goal * 100));
+      return '<div class="g-task"><div class="g-task-top"><span>' + t.n + '</span><b>' + Math.min(t.cur, t.goal) + ' / ' + t.goal + '</b></div>' +
+        '<div class="g-bar"><i style="width:' + p + '%"></i></div></div>';
+    }).join('') +
+      (tk.claimed ? '<div class="g-task-ok">✅ 今日奖励已领取（⚔️×1 🛡️×1 💡×1 +50 XP）</div>'
+        : '<button class="btn btn-sm ' + (taskDone ? 'btn-gold' : '') + '" data-act="claimTask"' + (taskDone ? '' : ' disabled') + '>' +
+          (taskDone ? '🎁 领取今日奖励（⚔️🛡️💡 +50 XP）' : '完成 3 项任务即可领取奖励') + '</button>');
+    var badgeHtml = C.BADGES.map(function (b) {
+      var has = badges.indexOf(b.id) >= 0;
+      return '<div class="g-badge' + (has ? ' has' : '') + '"><span class="g-badge-em">' + b.em + '</span><b>' + b.name + '</b><span>' + b.desc + '</span></div>';
+    }).join('');
+    app.innerHTML =
+      '<div class="growth-wrap">' +
+        '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📊 成长中心</h2><span class="score">Lv.' + li.lv + '</span></div>' +
+        '<div class="g-card g-lv">' +
+          '<div class="g-lv-top"><span class="g-lv-num">Lv.' + li.lv + '</span><span class="g-lv-title">' + C.lvTitle(li.lv) + '</span></div>' +
+          '<div class="g-bar"><i style="width:' + li.pct + '%"></i></div>' +
+          '<div class="g-lv-sub">' + li.cur + ' / ' + li.need + ' XP · 累计 ' + (st.score || 0) + ' XP · 满级 Lv.' + li.max + '</div>' +
+        '</div>' +
+        '<div class="g-card"><h3>🛠 道具背包</h3><div class="g-items">' + itemHtml + '</div></div>' +
+        '<div class="g-card"><h3>📅 每日任务（' + (tk.date || '') + '）</h3>' + taskHtml + '</div>' +
+        '<div class="g-card"><h3>🏅 徽章墙（' + badges.length + ' / ' + C.BADGES.length + '）</h3><div class="g-badges">' + badgeHtml + '</div></div>' +
+        '<div class="g-card"><h3>📈 学习统计</h3><div class="g-stats">' +
+          '<div><b>' + (stats.answered || 0) + '</b><span>累计答题</span></div>' +
+          '<div><b>' + acc + '%</b><span>正确率</span></div>' +
+          '<div><b>' + (stats.lessons || 0) + '</b><span>完成课程</span></div>' +
+          '<div><b>' + (stats.bossKills || 0) + '</b><span>击败大魔王</span></div>' +
+          '<div><b>' + (stats.maxCombo || 0) + '</b><span>最高连击</span></div>' +
+          '<div><b>' + ((st.sign && st.sign.streak) || 0) + '</b><span>连续签到</span></div>' +
+        '</div></div>' +
+      '</div>';
   }
 
   /* ---------- 期末大魔王（Boss 战：答对 -100 HP，答错掉红心，3 心用完失败） ---------- */
@@ -5734,7 +6042,7 @@ window.Lesson = (function () {
     if (right) {
       boss.hp = Math.max(0, boss.hp - 100);
       boss.hit++;
-      if (boss.hp <= 0) boss.over = 'win';
+      if (boss.hp <= 0) { boss.over = 'win'; C.Store.stat('bossKills', 1); C.Store.badge('boss1'); }
       try { C.sfx.correct(); C.burst(window.innerWidth / 2, 200, 26, 1); } catch (err) {}
     } else {
       boss.hearts--;
@@ -5819,6 +6127,8 @@ window.Lesson = (function () {
     else if (act === 'wrong') { state.screen = 'wrong'; render(); }
     else if (act === 'cert') { state.screen = 'cert'; render(); }
     else if (act === 'poster') { showPoster(); }
+    else if (act === 'growth') { state.screen = 'growth'; render(); }
+    else if (act === 'claimTask') { if (C.Store.claimTask()) { C.toast('🎁 今日任务奖励已领取！'); C.sfx.win(); render(); } }
     else if (act === 'boss') { startBoss(); }
     else if (act === 'boss-opt') { bossAnswer(+t.dataset.k); }
     else if (act === 'boss-next') { bossNext(); }
@@ -5836,6 +6146,7 @@ window.Lesson = (function () {
       if (window.confirm('确定要清空错题本吗？')) {
         C.Store.get().wrong.length = 0;
         C.Store.save();
+        C.Store.badge('clean');
         render();
       }
     }

@@ -705,6 +705,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .rk-stars{font-size:12px;color:#a9a6d8}
 .rk-empty{padding:14px;text-align:center;color:#a9a6d8;font-size:13px}
 .rk-note{font-size:11.5px;color:#a9a6d8;margin:8px 0;line-height:1.5}
+/* ===== 管理员后台 ===== */
+.adm-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.adm-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-inp{width:84px!important;flex:none!important;padding:6px 8px!important;font-size:13px!important}
 
 /* ===== 期末模拟卷 ===== */
 .exam-grid{display:flex;flex-direction:column;gap:10px;margin-top:10px}
@@ -6448,10 +6452,10 @@ window.Lesson = (function () {
   function refreshCloud(cb) {
     if (!cloudReady()) { if (cb) cb(); return; }
     try {
-      fetch(cloudBase() + '/rest/v1/scores?select=name,score,stars&order=score.desc&limit=50', { headers: cloudHeaders() })
+      fetch(cloudBase() + '/rest/v1/scores?select=id,name,score,stars&order=score.desc&limit=100', { headers: cloudHeaders() })
         .then(function (r) { return r.json(); })
         .then(function (rows) {
-          if (Array.isArray(rows)) cloudList = rows.map(function (r) { return { name: r.name, score: r.score || 0, stars: r.stars || 0 }; });
+          if (Array.isArray(rows)) cloudList = rows.map(function (r) { return { id: r.id, name: r.name, score: r.score || 0, stars: r.stars || 0 }; });
           if (cb) cb();
         })
         .catch(function () { if (cb) cb(); C.toast('云榜读取失败，请检查地址和 key'); });
@@ -6467,6 +6471,85 @@ window.Lesson = (function () {
         body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
       }).then(function () { C.toast('已上传到云端排行榜'); }).catch(function () { C.toast('上传失败，稍后再试'); });
     } catch (e) { C.toast('上传失败'); }
+  }
+  /* 自动记录：打开排行榜拉到云榜后，若我的分数比云端高就自动上传一条 */
+  function cloudAutoPush() {
+    if (!cloudReady()) return;
+    var r = syncMyScore();
+    var cur = null;
+    for (var i = 0; i < cloudList.length; i++) if (cloudList[i].name === r.name) { cur = cloudList[i]; break; }
+    if (cur && (cur.score || 0) >= r.score) return;
+    if (!cur && r.score <= 0) return;
+    try {
+      fetch(cloudBase() + '/rest/v1/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key, Authorization: 'Bearer ' + rankData.cloud.key, Prefer: 'return=minimal' },
+        body: JSON.stringify({ name: r.name, score: r.score, stars: r.stars })
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ---------- 管理员（Supabase Auth 登录）：只有管理员能改分 / 删记录 ---------- */
+  var ADM_KEY = 'qimo-chu1-admin-v1';
+  var adm = null;
+  (function loadAdm() {
+    try {
+      var raw = localStorage.getItem(ADM_KEY);
+      if (raw) { var d = JSON.parse(raw); if (d && d.token && d.exp > Date.now()) adm = d; }
+    } catch (e) { /* ignore */ }
+  })();
+  function admOn() { return !!(adm && adm.token && adm.exp > Date.now()); }
+  function admStoreSave() { try { if (adm) localStorage.setItem(ADM_KEY, JSON.stringify(adm)); else localStorage.removeItem(ADM_KEY); } catch (e) {} }
+  function admHeaders(extra) {
+    var h = { apikey: rankData.cloud.key, Authorization: 'Bearer ' + adm.token };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function adminLogin() {
+    var em = ((document.getElementById('admEmail') || {}).value || '').trim();
+    var pw = (document.getElementById('admPass') || {}).value || '';
+    if (!em || !pw) { C.toast('请输入管理员邮箱和密码'); return; }
+    fetch(cloudBase() + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: rankData.cloud.key },
+      body: JSON.stringify({ email: em, password: pw })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j || !res.j.access_token) {
+          C.toast('登录失败：' + ((res.j && (res.j.error_description || res.j.msg || res.j.error)) || '账号或密码错误'));
+          return;
+        }
+        adm = { token: res.j.access_token, email: em, exp: Date.now() + ((res.j.expires_in || 3600) - 60) * 1000 };
+        admStoreSave(); C.toast('🛡 管理员登录成功'); render();
+      }).catch(function () { C.toast('登录请求失败，请检查网络'); });
+  }
+  function adminLogout() { adm = null; admStoreSave(); C.toast('已退出管理员'); render(); }
+  function adminSaveScore(id) {
+    if (!admOn()) { C.toast('请先登录管理员'); return; }
+    var inp = document.getElementById('admScore' + id);
+    var v = inp ? parseInt(inp.value, 10) : NaN;
+    if (isNaN(v) || v < 0) { C.toast('请输入有效的分数（≥0）'); return; }
+    fetch(cloudBase() + '/rest/v1/scores?id=eq.' + id, {
+      method: 'PATCH',
+      headers: admHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+      body: JSON.stringify({ score: v })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && Array.isArray(res.j) && res.j.length) { C.toast('✅ 已改为 ' + v + ' XP'); refreshCloud(function () { render(); }); }
+        else C.toast('修改失败：' + ((res.j && res.j.message) || '没有权限或记录不存在'));
+      }).catch(function () { C.toast('修改失败，请稍后再试'); });
+  }
+  function adminDel(id) {
+    if (!admOn()) { C.toast('请先登录管理员'); return; }
+    if (!window.confirm('确定要删除这条云端成绩记录吗？')) return;
+    fetch(cloudBase() + '/rest/v1/scores?id=eq.' + id, {
+      method: 'DELETE',
+      headers: admHeaders({ Prefer: 'return=representation' })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && Array.isArray(res.j) && res.j.length) { C.toast('🗑 已删除'); refreshCloud(function () { render(); }); }
+        else C.toast('删除失败：' + ((res.j && res.j.message) || '没有权限或记录不存在'));
+      }).catch(function () { C.toast('删除失败，请稍后再试'); });
   }
   function copyText(s) {
     function fallback() {
@@ -6489,7 +6572,7 @@ window.Lesson = (function () {
   function renderRank() {
     var st = C.Store.get();
     var rec = syncMyScore();
-    if (cloudReady() && !cloudTried) { cloudTried = true; refreshCloud(function () { render(); }); }
+    if (cloudReady() && !cloudTried) { cloudTried = true; refreshCloud(function () { cloudAutoPush(); render(); }); }
     var code = myCode();
     var list = rankList();
     var medals = ['🥇', '🥈', '🥉'];
@@ -6502,6 +6585,31 @@ window.Lesson = (function () {
         '<span class="rk-stars">⭐ ' + r.stars + '</span>' +
       '</div>';
     }).join('') : '<div class="rk-empty">还没有成绩。完成一节课后再来看看～</div>';
+    var admHtml = '';
+    if (!admOn()) {
+      admHtml = '<div class="g-card">' +
+        '<h3>🔐 管理员登录（改分 / 删记录）</h3>' +
+        '<div class="rk-note">普通同学只能改昵称、自动上传自己的成绩；改分和删记录只有管理员登录后才能用。</div>' +
+        '<div class="rk-row2"><input id="admEmail" class="fill-input" placeholder="管理员邮箱">' +
+        '<input id="admPass" class="fill-input" type="password" placeholder="密码"></div>' +
+        '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="adminLogin">登录</button></div>' +
+      '</div>';
+    } else {
+      var admRows = (cloudList || []).length ? cloudList.map(function (c) {
+        return '<div class="adm-row">' +
+          '<span class="adm-name">' + C.esc(c.name) + '</span>' +
+          '<input class="fill-input adm-inp" id="admScore' + c.id + '" type="number" min="0" value="' + (c.score || 0) + '">' +
+          '<button class="btn btn-sm btn-primary" data-act="admSave" data-i="' + c.id + '">保存</button>' +
+          '<button class="btn btn-sm" data-act="admDel" data-i="' + c.id + '">删</button>' +
+        '</div>';
+      }).join('') : '<div class="rk-empty">云端还没有记录</div>';
+      admHtml = '<div class="g-card adm-card">' +
+        '<h3>🛡 管理员后台 <small style="opacity:.7;font-weight:400">' + C.esc(adm.email) + '</small>' +
+        '<button class="btn btn-sm" data-act="adminLogout" style="float:right">退出</button></h3>' +
+        '<div class="rk-note">下面是云端全部原始记录（含重复上传），改分/删除立刻生效，普通用户无此权限。</div>' +
+        '<div class="adm-list">' + admRows + '</div>' +
+      '</div>';
+    }
     app.innerHTML =
       '<div class="growth-wrap">' +
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🏆 排行榜</h2></div>' +
@@ -6527,6 +6635,7 @@ window.Lesson = (function () {
           '<div class="rk-list">' + rows + '</div>' +
           '<div class="rk-note">规则：成绩码 = Z7|昵称|总XP|星星；本机榜 + 接龙导入 + 云榜自动合并去重</div>' +
         '</div>' +
+        admHtml +
         '<div class="g-card">' +
           '<h3>☁️ 云端排行榜（Supabase · 可选）</h3>' +
           '<div class="rk-note">' + (cloudReady() ? '已配置，可点「刷新云榜」同步全班成绩' : '未配置：在 Supabase 免费建表后，把 Project URL 和 anon key 贴到下面即可启用') + '</div>' +
@@ -7058,6 +7167,10 @@ window.Lesson = (function () {
     }
     else if (act === 'pushCloud') { pushCloud(); }
     else if (act === 'refreshCloud') { C.toast('正在刷新云榜…'); refreshCloud(function () { render(); }); }
+    else if (act === 'adminLogin') { adminLogin(); }
+    else if (act === 'adminLogout') { adminLogout(); }
+    else if (act === 'admSave') { adminSaveScore(t.dataset.i); }
+    else if (act === 'admDel') { adminDel(t.dataset.i); }
     else if (act === 'claimTask') { if (C.Store.claimTask()) { C.toast('🎁 今日任务奖励已领取！'); C.sfx.win(); render(); } }
     else if (act === 'boss') { startBoss(); }
     else if (act === 'boss-opt') { bossAnswer(+t.dataset.k); }

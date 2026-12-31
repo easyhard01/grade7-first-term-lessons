@@ -133,6 +133,13 @@
         '<div class="mini-bar"><i style="width:' + p + '%"></i></div>' +
         '<span class="go">进入 →</span></button>';
     }).join('');
+    var taskHtml = '';
+    if (state.classTask && state.classTask.text && state.classTask.week === weekId() && state.classTaskClass === myClass()) {
+      var wkl = C.Store.weekLog();
+      taskHtml = '<div class="home-task">📌 老师本周任务：<b>' + C.esc(state.classTask.text) + '</b>' +
+        '<span>学完 ' + (wkl.lessons || 0) + '/' + (state.classTask.lessons || 0) + ' 课 · 模考 ' + (wkl.exams || 0) + '/' + (state.classTask.exams || 0) + ' 套</span></div>';
+    }
+    var sgv = st.sign || {};
     app.innerHTML = heroHtml +
       '<div class="progress-row">' +
         '<div class="rank-badge"><span class="em">' + rank.em + '</span><span>' + rank.name + '</span></div>' +
@@ -140,6 +147,11 @@
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
+      taskHtml +
+      '<div class="home-mini-row">' +
+        '<button class="home-mini-btn" data-act="checkin">📅 21天打卡挑战 · 连续 <b>' + (sgv.streak || 0) + '</b> 天</button>' +
+        '<button class="home-mini-btn" data-act="team">🧑‍🤝‍🧑 学习小队' + (st.team ? '：' + C.esc(st.team.name) : '：组队一起学') + '</button>' +
+      '</div>' +
       '<button class="cmp-home" data-act="shop">' +
         '<span class="cmp-thumb">' + CP.svg(cos) + '</span>' +
         '<span class="cmp-home-tx"><b>我的学习搭子 · ' + C.esc((CP.MAP[cos.equip.char] || CP.MAP.char_boy).name.replace(' · ', ' ')) + '</b>' +
@@ -164,6 +176,7 @@
       '</div>' +
       funHtml();
     maybeAutoSync();
+    loadMyClassTask();
   }
   function funHtml() {
     var s = C.Store.get();
@@ -183,7 +196,9 @@
       { act: 'shop', em: '🧑‍🎤', t: '成长伙伴装扮屋', s: '星币 ' + (s.coins || 0) + ' · 学习解锁新装扮' },
       { act: 'pk', em: '🧩', t: '小组 PK', s: '红蓝黄三队比总分' },
       { act: 'video', em: '🎬', t: '短视频素材', s: '15 秒动画 · 可下载分享' },
-      { act: 'parent', em: '👨‍👩‍👧', t: '家长查看', s: '进度 / 错题 / 排名' },
+      { act: 'parent', em: '👨‍👩‍👧', t: '家长查看', s: '进度 / 错题 / 周报' },
+      { act: 'checkin', em: '📅', t: '21天打卡挑战', s: '连续打卡 ' + ((s.sign && s.sign.streak) || 0) + ' 天 · 领奖状' },
+      { act: 'team', em: '🧑‍🤝‍🧑', t: '学习小队', s: '2-5 人组队 · 每周目标' },
       { act: 'class', em: '🏫', t: '班级空间', s: '老师端看易错题 / 进步榜' },
       { act: 'wall', em: '🏅', t: '成就装扮墙', s: '徽章 + 伙伴装扮展示' }
     ];
@@ -396,6 +411,7 @@
     else if (state.screen === 'video') renderVideo();
     else if (state.screen === 'parent') renderParentView();
     else if (state.screen === 'class') renderClass();
+    else if (state.screen === 'team') renderTeam();
     else if (state.screen === 'goal') renderGoal();
     else if (state.screen === 'wall') renderWall();
     if (state.screen !== 'lesson' && state.screen !== 'rush' && state.screen !== 'mock') window.scrollTo(0, 0);
@@ -405,7 +421,7 @@
   var RKEY = 'qimo-chu1-rank-v1';
   /* 内置云榜（Supabase 公开 publishable key，可安全放前端）——手机打开即用，无需填写 */
   var CLOUD_DEFAULT = { url: 'https://iofxsohpzsoogzoarckx.supabase.co', key: 'sb_publishable_2XORHYqlR1EzatvxYSi_SQ_-gbO_36K' };
-  var rankData = { profile: { name: '我' }, cloud: { url: CLOUD_DEFAULT.url, key: CLOUD_DEFAULT.key } };
+  var rankData = { profile: { name: '我', classCode: '' }, cloud: { url: CLOUD_DEFAULT.url, key: CLOUD_DEFAULT.key } };
   (function loadRank() {
     try {
       var raw = localStorage.getItem(RKEY);
@@ -419,6 +435,8 @@
     } catch (e) { /* ignore */ }
   })();
   function rankSave() { try { localStorage.setItem(RKEY, JSON.stringify(rankData)); } catch (e) {} }
+  function normClass(v) { return String(v == null ? '' : v).trim().slice(0, 16).toUpperCase(); }
+  function myClass() { return normClass((rankData.profile && rankData.profile.classCode) || ''); }
   var cloudList = [];
   var cloudTried = false;
   var cloudLoaded = false; /* 是否真的成功拉到过云榜（拉到空列表也算，此时不再显示本机旧数据） */
@@ -617,7 +635,9 @@
   function applyCloudRow(row, sid, pinHash) {
     if (row && row.save && typeof row.save === 'object' && Object.keys(row.save).length) C.Store.replaceSave(row.save);
     var nm = (row && row.name) || '';
-    if (nm && nm !== '我') { rankData.profile.name = nm; rankSave(); }
+    if (nm && nm !== '我') { rankData.profile.name = nm; }
+    if (row && row.class_code) { rankData.profile.classCode = normClass(row.class_code); }
+    rankSave();
     acct = { sid: sid, pinHash: pinHash, name: myName() || nm, lastSync: row && row.updated_at ? (Date.parse(row.updated_at) || Date.now()) : Date.now() };
     acctSave();
     cloudTried = false; lastAutoKey = '';
@@ -636,10 +656,11 @@
     if (cloudSaving) { cloudPending = true; return Promise.resolve(false); }
     cloudSaving = true;
     var nm = myName() || acct.name || '';
-    var patch = { name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString() };
+    var patch = { name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString(), class_code: myClass() };
     return stuPatch(acct.sid, patch).then(function (row) {
       if (!row) throw new Error('云端没有找到该学号或没有更新权限，请检查 students 表 SQL');
       cloudSaving = false;
+      try { teamPushMember(true); } catch (e) {}
       acct.lastSync = Date.now(); if (nm) acct.name = nm; acctSave();
       if (!silent) C.toast('☁️ 已同步到云端（错题 ' + (C.Store.get().wrong || []).length + ' 道）');
       if (cb) cb(true);
@@ -677,7 +698,7 @@
         }
         if (!opt.createIfMissing) throw new Error('这个学号还没注册，请点「注册新学号」');
         var nm = (name || myName() || '').trim();
-        var payload = { sid: sid, pin_hash: ph, name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString() };
+        var payload = { sid: sid, pin_hash: ph, name: nm, save: C.Store.exportSave(), updated_at: new Date().toISOString(), class_code: myClass() };
         return stuCreate(payload).then(function () {
           if (nm && nm !== '我') { rankData.profile.name = nm; rankSave(); }
           acct = { sid: sid, pinHash: ph, name: nm || myName(), lastSync: Date.now() };
@@ -940,7 +961,326 @@
       '</div>';
   }
 
+  /* ---------- 班级本周任务：学生端读取 ---------- */
+  function loadMyClassTask(force) {
+    if (!cloudReady() || !myClass()) return;
+    var key = myClass() + '|' + weekId();
+    if (!force && state.taskKey === key) return;
+    state.taskKey = key;
+    fetch(cloudBase() + '/rest/v1/class_tasks?class_code=eq.' + encodeURIComponent(myClass()) + '&select=task&limit=1', { headers: cloudHeaders(), cache: 'no-store' })
+      .then(parseResp).then(function (rows) {
+        var task = (Array.isArray(rows) && rows[0]) ? rows[0].task : null;
+        state.classTask = (task && task.week === weekId() && task.text) ? task : null;
+        state.classTaskClass = myClass();
+        if (state.screen === 'home') render();
+      }).catch(function () { /* 未执行任务表 SQL 或断网时忽略 */ });
+  }
+
+  /* ---------- 21 天打卡挑战 + 电子奖状 ---------- */
+  function signSummary() {
+    var sg = C.Store.get().sign || {};
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
+    var last = sg.date || '';
+    var streak = (last === C.today() || last === ys) ? (sg.streak || 0) : 0;
+    return { streak: streak, total: sg.total || (sg.days || []).length || 0, days: Array.isArray(sg.days) ? sg.days : [] };
+  }
+  function showCheckinCert() {
+    var info = signSummary(), nm = myName() || '学习之星';
+    var cv = document.createElement('canvas');
+    cv.width = 900; cv.height = 640;
+    var x = cv.getContext('2d');
+    function finish(qrImg) {
+      var g = x.createLinearGradient(0, 0, 900, 640);
+      g.addColorStop(0, '#122347'); g.addColorStop(0.55, '#1c2f63'); g.addColorStop(1, '#2b1b5e');
+      x.fillStyle = g; x.fillRect(0, 0, 900, 640);
+      x.fillStyle = 'rgba(255,215,110,.08)'; x.beginPath(); x.arc(110, 80, 160, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.arc(830, 600, 140, 0, Math.PI * 2); x.fill();
+      rrBox(x, 26, 22, 848, 596, 26); x.strokeStyle = '#ffd76e'; x.lineWidth = 5; x.stroke();
+      rrBox(x, 40, 36, 820, 568, 20); x.strokeStyle = 'rgba(255,215,110,.45)'; x.lineWidth = 2; x.stroke();
+      x.textAlign = 'center';
+      x.fillStyle = '#cfc9f5'; x.font = 'bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('CHECK-IN CERTIFICATE · 打卡荣誉证书', 450, 86);
+      x.font = '64px sans-serif'; x.fillText(info.streak >= 21 ? '🏅' : '📅', 450, 160);
+      x.fillStyle = '#ffd76e'; x.font = 'bold 50px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText(info.streak >= 21 ? '坚持之星 · 21天打卡达成' : '21天打卡挑战 · 进行中', 450, 238);
+      x.fillStyle = '#cfc9f5'; x.font = '20px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('每天进步一点点 · 初一上学期期末冲刺', 450, 276);
+      x.fillStyle = '#ffffff';
+      var fs = 66, name = nm;
+      do { x.font = 'bold ' + fs + 'px "Microsoft YaHei","PingFang SC",sans-serif'; fs -= 4; } while (x.measureText(name).width > 600 && fs > 32);
+      x.fillText(name, 450, 360);
+      x.fillStyle = '#ffd76e'; x.font = 'bold 46px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('连续打卡 ' + info.streak + ' 天', 450, 432);
+      x.fillStyle = '#e8e4ff'; x.font = '24px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('累计打卡 ' + info.total + ' 天 · 离 21 天目标还差 ' + Math.max(0, 21 - info.streak) + ' 天', 450, 488);
+      x.fillStyle = '#cfc9f5'; x.font = '20px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('坚持每天打开学习，比一次考高分更了不起', 450, 528);
+      x.textAlign = 'left';
+      x.fillStyle = '#cfc9f5'; x.font = 'bold 20px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('星伴学堂 · 初中七科互动闯关', 78, 574);
+      var d = new Date();
+      x.fillStyle = 'rgba(207,201,245,.75)'; x.font = '16px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('颁发日期：' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日', 78, 604);
+      rrBox(x, 738, 470, 126, 146, 14); x.fillStyle = '#ffffff'; x.fill();
+      if (qrImg) { try { x.drawImage(qrImg, 749, 480, 104, 104); } catch (e) {} }
+      x.textAlign = 'center'; x.fillStyle = '#2a1a5e'; x.font = 'bold 13px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('扫码一起学', 801, 604);
+      var box = document.createElement('div'); box.className = 'poster-mask'; box.appendChild(cv);
+      var tip = document.createElement('div'); tip.className = 'poster-tip';
+      tip.textContent = '📸 截图 / 长按保存，发给家长和同学看看 · 点空白关闭';
+      box.appendChild(tip);
+      box.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
+      document.body.appendChild(box);
+    }
+    var qr = new Image(); qr.onload = function () { finish(qr); }; qr.onerror = function () { finish(null); }; qr.src = QR_IMG;
+  }
+  function showCheckinPanel() {
+    if (document.getElementById('ckMask')) return;
+    var info = signSummary();
+    var cells = '';
+    for (var i = 20; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var ds = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      var done = info.days.indexOf(ds) >= 0, isT = ds === C.today();
+      cells += '<div class="ck-cell' + (done ? ' done' : '') + (isT ? ' today' : '') + '"><b>' + (d.getMonth() + 1) + '/' + d.getDate() + '</b><span>' + (done ? '✅' : '·') + '</span></div>';
+    }
+    var d2 = document.createElement('div'); d2.id = 'ckMask'; d2.className = 'gate-mask';
+    d2.innerHTML = '<div class="gate-card"><div class="gate-em">📅</div><h3>21 天打卡挑战</h3>' +
+      '<p>每天打开页面自动签到（送 ⚔️ 剑 ×1）；连续打卡 <b>' + info.streak + '</b> 天，累计打卡 <b>' + info.total + '</b> 天。目标：连续 21 天！</p>' +
+      '<div class="bar" style="margin:6px 0 10px"><i style="width:' + Math.min(100, Math.round(info.streak / 21 * 100)) + '%"></i></div>' +
+      '<div class="ck-grid">' + cells + '</div>' +
+      '<div class="gate-btnrow"><button type="button" class="btn btn-gold" id="ckCertBtn">🏆 生成打卡奖状</button><button type="button" class="btn" id="ckCloseBtn">关闭</button></div>' +
+      '<div class="acct-note">💡 断签后连续天数会从 1 重新开始，累计天数保留；连续满 21 天奖状会显示「21天打卡达成」。</div></div>';
+    document.body.appendChild(d2);
+    function close() { if (d2.parentNode) d2.parentNode.removeChild(d2); }
+    document.getElementById('ckCloseBtn').addEventListener('click', close);
+    d2.addEventListener('click', function (ev) { if (ev.target === d2) close(); });
+    document.getElementById('ckCertBtn').addEventListener('click', function () { showCheckinCert(); });
+  }
+
+  /* ---------- 学习小队（云端 teams / team_members 表） ---------- */
+  var teamState = { loading: false, loaded: false, error: '', members: [] };
+  function validTeamCode(c) { return /^[A-Z0-9]{4,8}$/.test(c || ''); }
+  function genTeamCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '';
+    for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+  function teamPushMember(silent) {
+    var st = C.Store.get(), tm = st.team, nm = myName();
+    if (!tm || !tm.code || !nm || !cloudReady() || !validTeamCode(tm.code)) return Promise.resolve(false);
+    var row = { team_code: tm.code, name: nm, score: st.score || 0, stars: C.Store.totalStars(), week_score: Math.max(0, weeklyGain(st.score || 0)), updated_at: new Date().toISOString() };
+    return fetch(cloudBase() + '/rest/v1/team_members?on_conflict=team_code,name', {
+      method: 'POST', headers: stuHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }), body: JSON.stringify(row)
+    }).then(function (r) { return r.text().then(function (t) { if (!r.ok) throw new Error(t || ('HTTP ' + r.status)); return true; }); })
+      .catch(function () { if (!silent) C.toast('小队进度同步失败（请确认已执行小队建表 SQL）'); return false; });
+  }
+  function loadTeam(cb) {
+    var st = C.Store.get(), tm = st.team;
+    if (!cloudReady()) { teamState.loaded = true; teamState.error = '云端未配置'; if (cb) cb(); return; }
+    if (!tm || !tm.code) { teamState.loaded = true; teamState.error = ''; teamState.members = []; if (cb) cb(); return; }
+    teamState.loading = true; teamState.error = '';
+    Promise.all([
+      fetch(cloudBase() + '/rest/v1/teams?code=eq.' + encodeURIComponent(tm.code) + '&select=*&limit=1', { headers: cloudHeaders(), cache: 'no-store' }).then(parseResp),
+      fetch(cloudBase() + '/rest/v1/team_members?team_code=eq.' + encodeURIComponent(tm.code) + '&select=*&order=week_score.desc&limit=20', { headers: cloudHeaders(), cache: 'no-store' }).then(parseResp)
+    ]).then(function (res) {
+      teamState.loading = false; teamState.loaded = true;
+      var t = (Array.isArray(res[0]) && res[0][0]) ? res[0][0] : null;
+      if (!t) { teamState.error = '小队不存在或已解散（小队码 ' + tm.code + '）'; st.team = null; C.Store.save(); teamState.members = []; }
+      else { st.team = { code: t.code, name: t.name, goal: t.goal || 200 }; C.Store.save(); teamState.members = Array.isArray(res[1]) ? res[1] : []; }
+      if (cb) cb();
+    }).catch(function (err) { teamState.loading = false; teamState.loaded = true; teamState.error = cloudErrText(err); if (cb) cb(); });
+  }
+  function renderTeam() {
+    var st = C.Store.get(), tm = st.team;
+    var head = '<div class="growth-wrap"><div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🧑‍🤝‍🧑 学习小队</h2></div>';
+    if (tm && !teamState.loaded && !teamState.loading) {
+      app.innerHTML = head + '<div class="g-card"><div class="rk-empty">正在读取小队数据…</div></div></div>';
+      loadTeam(function () { if (state.screen === 'team') render(); });
+      return;
+    }
+    if (tm && teamState.loading && !teamState.loaded) {
+      app.innerHTML = head + '<div class="g-card"><div class="rk-empty">正在读取小队数据…</div></div></div>';
+      return;
+    }
+    if (!tm) {
+      app.innerHTML = head +
+        (teamState.error ? '<div class="g-card"><div class="rk-note">⚠️ ' + C.esc(teamState.error) + '</div></div>' : '') +
+        '<div class="g-card"><h3>🏗 创建小队</h3>' +
+          '<input id="tmName" class="fill-input" maxlength="12" placeholder="小队名字，例如：冲刺七人组">' +
+          '<input id="tmGoal" class="fill-input" type="number" min="50" step="50" value="300" placeholder="每周全队目标 XP（例如 300）">' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="teamCreate">创建小队并生成小队码</button></div></div>' +
+        '<div class="g-card"><h3>🔗 加入小队</h3>' +
+          '<input id="tmCode" class="fill-input" maxlength="8" placeholder="输入 6 位小队码（如 K7M2QX）">' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="teamJoin">加入小队</button></div>' +
+          '<div class="rk-note">小队 2–5 人，按全队「本周进步 XP」合计完成每周目标；把小队码发给同学就能一起学。需要先填名字并登录云存档。</div></div></div>';
+      return;
+    }
+    var members = (teamState.members || []).slice();
+    var myn = myName();
+    if (myn && !members.some(function (m) { return m.name === myn; })) members.unshift({ name: myn, score: st.score || 0, stars: C.Store.totalStars(), week_score: Math.max(0, weeklyGain(st.score || 0)) });
+    var totalWeek = 0;
+    members.forEach(function (m) { totalWeek += (m.week_score || 0); });
+    var goal = tm.goal || 200, pct = Math.min(100, Math.round(totalWeek / goal * 100));
+    var medals = ['🥇', '🥈', '🥉'];
+    var memHtml = members.length ? members.map(function (m, i) {
+      return '<div class="rk-row' + (m.name === myn ? ' me' : '') + '"><span class="rk-no">' + (medals[i] || (i + 1)) + '</span><span class="rk-name">' + C.esc(m.name) + (m.name === myn ? '（我）' : '') + '</span><span class="rk-score">本周 +' + (m.week_score || 0) + ' XP</span><span class="rk-stars">总 ' + (m.score || 0) + ' 分</span></div>';
+    }).join('') : '<div class="rk-empty">还没有成员进度，点下方「同步我的进度」试试。</div>';
+    app.innerHTML = head +
+      (teamState.error ? '<div class="g-card"><div class="rk-note">⚠️ ' + C.esc(teamState.error) + '</div></div>' : '') +
+      '<div class="g-card"><h3>🏫 ' + C.esc(tm.name) + ' <span class="team-code">小队码 ' + C.esc(tm.code) + '</span></h3>' +
+        '<div class="cls-bar" style="margin-left:0;height:10px"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="rk-note">本周全队进步 <b>' + totalWeek + '</b> / 目标 <b>' + goal + '</b> XP（' + pct + '%）' + (pct >= 100 ? ' 🎉 目标达成！' : '') + '</div>' +
+        '<div class="rk-btns"><button class="btn btn-sm" data-act="teamCopy">📋 复制小队码</button><button class="btn btn-sm btn-primary" data-act="teamSync">☁️ 同步我的进度</button><button class="btn btn-sm" data-act="teamRefresh">🔄 刷新</button><button class="btn btn-sm" data-act="teamLeave">退出小队</button></div></div>' +
+      '<div class="g-card"><h3>👥 队员进步榜（' + members.length + '/5 人）</h3><div class="rk-list">' + memHtml + '</div></div>' +
+    '</div>';
+  }
+
+  /* ---------- 家长周报（本地数据生成海报） ---------- */
+  function showWeeklyReport() {
+    var st = C.Store.get(), nm = myName() || '同学', wkl = C.Store.weekLog(), li = C.lvInfo(st.score || 0);
+    var cv = document.createElement('canvas');
+    cv.width = 720; cv.height = 960;
+    var x = cv.getContext('2d');
+    function finish(qrImg) {
+      var g = x.createLinearGradient(0, 0, 720, 960);
+      g.addColorStop(0, '#1b1548'); g.addColorStop(0.5, '#2a1f66'); g.addColorStop(1, '#0e1a3a');
+      x.fillStyle = g; x.fillRect(0, 0, 720, 960);
+      rrBox(x, 18, 18, 684, 924, 26); x.strokeStyle = 'rgba(255,215,110,.6)'; x.lineWidth = 3; x.stroke();
+      x.textAlign = 'center';
+      x.fillStyle = '#cfc9f5'; x.font = 'bold 22px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('星伴学堂 · 家长周报', 360, 78);
+      x.fillStyle = '#ffffff'; x.font = 'bold 46px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText(nm, 360, 148);
+      x.fillStyle = '#cfc9f5'; x.font = '20px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText(weekRangeText() + ' · Lv.' + li.lv + ' ' + C.lvTitle(li.lv), 360, 188);
+      x.fillStyle = '#ffd76e'; x.font = 'bold 78px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('+' + Math.max(0, weeklyGain(st.score || 0)), 360, 286);
+      x.fillStyle = '#e8e4ff'; x.font = '24px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('本周进步 XP', 360, 326);
+      var stats = [
+        ['本周完成课程', (wkl.lessons || 0) + ' 课'],
+        ['本周模拟卷', (wkl.exams || 0) + ' 套'],
+        ['累计星星', termStars() + ' ⭐'],
+        ['连续打卡', ((st.sign && st.sign.streak) || 0) + ' 天'],
+        ['错题本剩余', (st.wrong || []).length + ' 道'],
+        ['累计答题', ((st.stats && st.stats.answered) || 0) + ' 题']
+      ];
+      stats.forEach(function (row, i) {
+        var yy = 386 + i * 62;
+        rrBox(x, 70, yy, 580, 48, 12); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill();
+        x.textAlign = 'left'; x.fillStyle = '#cfc9f5'; x.font = '20px "Microsoft YaHei","PingFang SC",sans-serif';
+        x.fillText(row[0], 94, yy + 31);
+        x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = 'bold 22px "Microsoft YaHei","PingFang SC",sans-serif';
+        x.fillText(row[1], 626, yy + 32);
+      });
+      x.textAlign = 'center'; x.fillStyle = '#ffd76e'; x.font = 'bold 22px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('每天进步一点点，期末冲刺 100 分！', 360, 806);
+      rrBox(x, 566, 832, 96, 96, 10); x.fillStyle = '#ffffff'; x.fill();
+      if (qrImg) { try { x.drawImage(qrImg, 574, 840, 80, 80); } catch (e) {} }
+      x.textAlign = 'left'; x.fillStyle = 'rgba(207,201,245,.8)'; x.font = '16px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillText('扫码一起学', 70, 880);
+      x.fillStyle = 'rgba(207,201,245,.55)'; x.fillText('星伴学堂 · 初中七科互动闯关', 70, 906);
+      var box = document.createElement('div'); box.className = 'poster-mask'; box.appendChild(cv);
+      var tip = document.createElement('div'); tip.className = 'poster-tip';
+      tip.textContent = '📸 截图 / 长按保存，发到家长群或家庭群 · 点空白关闭';
+      box.appendChild(tip);
+      box.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
+      document.body.appendChild(box);
+    }
+    var qr = new Image(); qr.onload = function () { finish(qr); }; qr.onerror = function () { finish(null); }; qr.src = QR_IMG;
+  }
+
   /* ---------- 班级空间 · 老师端易错题统计 / 进步榜 ---------- */
+  function saveClassTaskAction(code) {
+    if (!admOn()) { C.toast('请先登录管理员'); return; }
+    var text = (((document.getElementById('clsTaskText') || {}).value) || '').trim();
+    var lessons = Math.max(0, Math.min(20, parseInt((document.getElementById('clsTaskLessons') || {}).value, 10) || 0));
+    var exams = Math.max(0, Math.min(10, parseInt((document.getElementById('clsTaskExams') || {}).value, 10) || 0));
+    if (!text) { C.toast('请填写任务内容'); return; }
+    var payload = { class_code: normClass(code), task: { text: text.slice(0, 60), lessons: lessons, exams: exams, week: weekId(), by: '老师' }, updated_at: new Date().toISOString() };
+    fetch(cloudBase() + '/rest/v1/class_tasks?on_conflict=class_code', {
+      method: 'POST', headers: admHeaders({ 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=representation' }), body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) {
+          var msg = /class_tasks|schema cache|PGRST/i.test(t) ? '云端还没创建 class_tasks 表，请先执行 tools/supabase-setup.sql 末尾 SQL' : ('发布失败：HTTP ' + r.status);
+          throw new Error(msg);
+        }
+        return true;
+      });
+    }).then(function () {
+      var tasks = (state.classData && state.classData.tasks) ? state.classData.tasks : [];
+      var hit = tasks.filter(function (x) { return x.class_code === payload.class_code; })[0];
+      if (hit) hit.task = payload.task; else tasks.push({ class_code: payload.class_code, task: payload.task });
+      if (state.classData) state.classData.tasks = tasks;
+      C.toast('📌 已发布到「' + payload.class_code + '」班首页');
+      render();
+    }).catch(function (e) { C.toast(e.message || '发布失败'); });
+  }
+  function admDeleteStudent(sid, name) {
+    if (!admOn()) { C.toast('请先登录管理员'); return; }
+    if (!window.confirm('确定删除学生「' + (name || sid) + '」的云端存档吗？\n会删除学号登录、云存档、错题本、排行榜外的小队进度；不可恢复。')) return;
+    fetch(cloudBase() + '/rest/v1/rpc/admin_delete_student', {
+      method: 'POST', headers: admHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ p_sid: sid })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = JSON.parse(t); } catch (e) {}
+        var d = Array.isArray(j) ? j[0] : j;
+        if (r.status === 404 || /function|PGRST202/i.test(t)) throw new Error('云端还没创建 admin_delete_student 函数，请先执行 tools/supabase-setup.sql 末尾 SQL');
+        if (!r.ok) throw new Error((d && (d.message || d.msg)) || ('HTTP ' + r.status));
+        if (!d || d.ok !== true) throw new Error((d && d.msg) || '删除失败');
+        C.toast('🗑 已删除「' + (name || sid) + '」的云端存档');
+        state.classLoaded = false;
+        loadClassData(function () { if (state.screen === 'class') render(); });
+      });
+    }).catch(function (e) { C.toast(e.message || '删除失败'); });
+  }
+  function teamCreateAction() {
+    if (!myName()) { C.toast('请先在页面顶部或云存档里填好名字'); return; }
+    if (!cloudReady()) { C.toast('云端未配置'); return; }
+    var nm = (((document.getElementById('tmName') || {}).value) || '').trim().slice(0, 12);
+    var goal = Math.max(50, Math.min(2000, parseInt((document.getElementById('tmGoal') || {}).value, 10) || 300));
+    if (!nm) { C.toast('请填写小队名字'); return; }
+    var code = genTeamCode();
+    fetch(cloudBase() + '/rest/v1/teams', {
+      method: 'POST', headers: stuHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }), body: JSON.stringify({ code: code, name: nm, goal: goal })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error(/teams|schema cache|PGRST/i.test(t) ? '云端还没创建小队表，请先执行 tools/supabase-setup.sql 末尾 SQL' : ('创建失败：' + t.slice(0, 80)));
+        return true;
+      });
+    }).then(function () {
+      var st = C.Store.get(); st.team = { code: code, name: nm, goal: goal }; C.Store.save();
+      C.toast('🎉 小队已创建！小队码：' + code + '，发给同学加入吧');
+      return teamPushMember(false).then(function () {
+        teamState.loaded = false;
+        if (state.screen === 'team') { render(); loadTeam(function () { if (state.screen === 'team') render(); }); }
+      });
+    }).catch(function (e) { C.toast(e.message || '创建失败'); });
+  }
+  function teamJoinAction() {
+    if (!myName()) { C.toast('请先在页面顶部或云存档里填好名字'); return; }
+    if (!cloudReady()) { C.toast('云端未配置'); return; }
+    var code = normClass((document.getElementById('tmCode') || {}).value || '');
+    if (!validTeamCode(code)) { C.toast('小队码是 4-8 位大写字母/数字'); return; }
+    Promise.all([
+      fetch(cloudBase() + '/rest/v1/teams?code=eq.' + encodeURIComponent(code) + '&select=*&limit=1', { headers: cloudHeaders(), cache: 'no-store' }).then(parseResp),
+      fetch(cloudBase() + '/rest/v1/team_members?team_code=eq.' + encodeURIComponent(code) + '&select=name&limit=20', { headers: cloudHeaders(), cache: 'no-store' }).then(parseResp)
+    ]).then(function (res) {
+      var t = (Array.isArray(res[0]) && res[0][0]) ? res[0][0] : null;
+      var mem = Array.isArray(res[1]) ? res[1] : [];
+      if (!t) { C.toast('没找到小队码 ' + code + '，请核对一下'); return; }
+      if (mem.length >= 5 && !mem.some(function (m) { return m.name === myName(); })) { C.toast('这个小队已经满 5 人啦，换一个或自己建一个'); return; }
+      var st = C.Store.get(); st.team = { code: t.code, name: t.name, goal: t.goal || 200 }; C.Store.save();
+      C.toast('🤝 已加入小队「' + t.name + '」');
+      return teamPushMember(false).then(function () {
+        teamState.loaded = false;
+        if (state.screen === 'team') { render(); loadTeam(function () { if (state.screen === 'team') render(); }); }
+      });
+    }).catch(function (e) { C.toast(/team|schema cache|PGRST/i.test(String(e.message)) ? '云端还没创建小队表，请先执行小队建表 SQL' : (e.message || '加入失败')); });
+  }
   function weekRangeText() {
     var now = new Date(), day = (now.getDay() + 6) % 7;
     var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
@@ -953,11 +1293,18 @@
     state.classLoading = true; state.classErr = '';
     var h = cloudHeaders();
     Promise.all([
-      fetch(cloudBase() + '/rest/v1/students?select=sid,name,save,updated_at&order=updated_at.desc&limit=500', { headers: h, cache: 'no-store' }).then(parseResp),
-      fetch(cloudBase() + '/rest/v1/scores?select=id,name,score,stars,week,week_score&order=score.desc&limit=200', { headers: h, cache: 'no-store' }).then(parseResp).catch(function () { return []; })
+      fetch(cloudBase() + '/rest/v1/students?select=sid,name,save,updated_at,class_code&order=updated_at.desc&limit=500', { headers: h, cache: 'no-store' }).then(parseResp),
+      fetch(cloudBase() + '/rest/v1/scores?select=id,name,score,stars,week,week_score&order=score.desc&limit=200', { headers: h, cache: 'no-store' }).then(parseResp).catch(function () { return []; }),
+      fetch(cloudBase() + '/rest/v1/class_tasks?select=*&limit=100', { headers: h, cache: 'no-store' }).then(parseResp).catch(function () { return []; }),
+      fetch(cloudBase() + '/rest/v1/teams?select=*&order=created_at.desc&limit=50', { headers: h, cache: 'no-store' }).then(parseResp).catch(function () { return []; })
     ]).then(function (res) {
       state.classLoading = false;
-      state.classData = { students: Array.isArray(res[0]) ? res[0] : [], scores: Array.isArray(res[1]) ? res[1] : [] };
+      state.classData = {
+        students: Array.isArray(res[0]) ? res[0] : [],
+        scores: Array.isArray(res[1]) ? res[1] : [],
+        tasks: Array.isArray(res[2]) ? res[2] : [],
+        teams: Array.isArray(res[3]) ? res[3] : []
+      };
       state.classLoaded = true;
       if (cb) cb(true);
     }).catch(function (err) {
@@ -967,7 +1314,14 @@
   }
   function classStats() {
     var rows = (state.classData && state.classData.students) || [];
+    var filter = state.classFilter || 'all';
+    if (filter !== 'all') {
+      var fv = filter === '__none__' ? '' : filter;
+      rows = rows.filter(function (r) { return normClass(r.class_code || '') === fv; });
+    }
     var now = Date.now();
+    var y = new Date(); y.setDate(y.getDate() - 1);
+    var ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
     var list = rows.map(function (r) {
       var sv = (r.save && typeof r.save === 'object') ? r.save : {};
       var wrong = Array.isArray(sv.wrong) ? sv.wrong : [];
@@ -978,10 +1332,13 @@
         for (var sub in sv.exam) { var e = sv.exam[sub]; if (e && (e.best || 0) > examBest) examBest = e.best || 0; }
       }
       var sb = sv.stats || {};
+      var sg = sv.sign || {};
+      var streak = (sg.date === C.today() || sg.date === ys) ? (sg.streak || 0) : 0;
+      var signTotal = sg.total || (Array.isArray(sg.days) ? sg.days.length : 0);
       return {
-        sid: r.sid, name: (r.name || '').trim() || '（未命名）', score: sv.score || 0, stars: starSum,
+        sid: r.sid, name: (r.name || '').trim() || '（未命名）', classCode: normClass(r.class_code || ''), score: sv.score || 0, stars: starSum,
         wrongN: wrong.length, done: done, examBest: examBest, answered: sb.answered || 0, correct: sb.correct || 0, updated: r.updated_at,
-        wrong: wrong
+        streak: streak, signTotal: signTotal, wrong: wrong
       };
     });
     var totalWrong = 0, totalAns = 0, totalCorrect = 0, sumScore = 0, sumStars = 0, sumExam = 0, examCnt = 0, active7 = 0;
@@ -1006,13 +1363,15 @@
       .sort(function (a, b) { return b.cnt - a.cnt; }).slice(0, 10);
     var subjectBars = Object.keys(subCnt).map(function (k) { return { name: k, cnt: subCnt[k] }; })
       .sort(function (a, b) { return b.cnt - a.cnt; }).slice(0, 8);
+    var signTop = list.slice().sort(function (a, b) { return b.streak - a.streak || b.signTotal - a.signTotal; })
+      .filter(function (s) { return s.streak > 0 || s.signTotal > 0; }).slice(0, 5);
     list.sort(function (a, b) { return b.score - a.score || b.stars - a.stars; });
     return {
       list: list, totalWrong: totalWrong, totalAns: totalAns, acc: totalAns ? Math.round(totalCorrect / Math.max(1, totalAns) * 100) : 0,
       avgScore: list.length ? Math.round(sumScore / list.length) : 0,
       avgStars: list.length ? Math.round(sumStars / list.length) : 0,
       avgExam: examCnt ? Math.round(sumExam / examCnt) : 0,
-      active7: active7, topWrong: topWrong, subjectBars: subjectBars
+      active7: active7, topWrong: topWrong, subjectBars: subjectBars, signTop: signTop
     };
   }
   function renderClass() {
@@ -1026,8 +1385,36 @@
         '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="classRefresh">🔄 重试</button><button class="btn btn-sm" data-act="home">返回首页</button></div></div></div>';
       return;
     }
+    var allStudents = (state.classData && state.classData.students) || [];
+    var clsCount = {};
+    allStudents.forEach(function (r) { var cc = normClass(r.class_code || ''); clsCount[cc] = (clsCount[cc] || 0) + 1; });
+    var flt = state.classFilter || 'all';
+    if (flt !== 'all') {
+      var fv = flt === '__none__' ? '' : flt;
+      if (!clsCount[fv]) { state.classFilter = 'all'; flt = 'all'; }
+    }
+    var classChips = '<div class="term-tabs" style="margin-bottom:4px"><button class="term-tab small' + (flt === 'all' ? ' active' : '') + '" data-act="classFilter" data-v="all"><b>全部班级</b><span>' + allStudents.length + ' 人</span></button>' +
+      Object.keys(clsCount).sort().map(function (cc) {
+        var v = cc || '__none__';
+        return '<button class="term-tab small' + (flt === v ? ' active' : '') + '" data-act="classFilter" data-v="' + C.esc(v) + '"><b>' + C.esc(cc || '未填班级码') + '</b><span>' + clsCount[cc] + ' 人</span></button>';
+      }).join('') + '</div>';
     var st = classStats();
     var wkRows = weekListFrom((state.classData && state.classData.scores) || []);
+    var selCls = (flt !== 'all' && flt !== '__none__') ? flt : (Object.keys(clsCount).filter(function (k) { return k; })[0] || '');
+    var curTask = {};
+    ((state.classData && state.classData.tasks) || []).forEach(function (row) {
+      if (row.class_code === selCls && row.task && row.task.week === weekId()) curTask = row.task;
+    });
+    var taskCard = '<div class="g-card"><h3>📌 老师本周任务（班级：' + (selCls ? C.esc(selCls) : '未设置班级码') + '）</h3>';
+    if (!selCls) taskCard += '<div class="rk-note">学生登录云存档时填「班级码」后，这里就能按班级布置本周任务；点上面的班级标签可以切换不同班级。</div>';
+    else if (!admOn()) taskCard += '<div class="rk-note">请先在上方「管理员工具」登录管理员账号，登录后可按「' + C.esc(selCls) + '」班布置本周任务，学生首页会显示任务和完成进度。</div>';
+    else {
+      taskCard += '<input id="clsTaskText" class="fill-input" maxlength="60" placeholder="任务内容，例如：学完数学 2 课 + 做 1 套历史模拟卷" value="' + C.esc(curTask.text || '') + '">' +
+        '<div class="gate-row2"><input id="clsTaskLessons" class="fill-input" type="number" min="0" max="20" value="' + (curTask.lessons || 0) + '" placeholder="目标课程数"><input id="clsTaskExams" class="fill-input" type="number" min="0" max="10" value="' + (curTask.exams || 0) + '" placeholder="目标模拟卷数"></div>' +
+        '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="saveClassTask" data-code="' + C.esc(selCls) + '">📌 保存并发布到该班首页</button>' +
+        (curTask.text ? '<span class="rk-note">本周已发布：<b>' + C.esc(curTask.text) + '</b></span>' : '') + '</div>';
+    }
+    taskCard += '</div>';
     var medals = ['🥇', '🥈', '🥉'];
     var kpis = [
       { n: st.list.length + ' 人', t: '☁️ 云端学生' },
@@ -1059,8 +1446,9 @@
         '<div class="rk-note">学生忘掉 4 位口令时，由管理员在这里重置成新口令（可自定义或自动随机生成），重置后旧口令立即失效，学习进度和错题本不受影响。系统只存不可逆哈希，看不到原口令。</div>' +
         (st.list.length ? '<div class="cls-stu cls-stu-head" style="grid-template-columns:1.5fr 1.2fr 1fr"><span>学生</span><span>学号</span><span>操作</span></div>' +
           st.list.slice(0, 100).map(function (s) {
-            return '<div class="cls-stu" style="grid-template-columns:1.5fr 1.2fr 1fr"><span>' + C.esc(s.name) + '</span><span>' + C.esc(s.sid) + '</span>' +
-              '<span><button class="btn btn-sm" data-act="admResetPin" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🔐 重置口令</button></span></div>';
+            return '<div class="cls-stu" style="grid-template-columns:1.4fr 1.1fr 1.5fr"><span>' + C.esc(s.name) + ' <small>' + C.esc(s.classCode || '') + '</small></span><span>' + C.esc(s.sid) + '</span>' +
+              '<span><button class="btn btn-sm" data-act="admResetPin" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🔐 重置口令</button> ' +
+              '<button class="btn btn-sm" data-act="admDelStu" data-sid="' + C.esc(s.sid) + '" data-name="' + C.esc(s.name) + '">🗑 删除</button></span></div>';
           }).join('') : '<div class="rk-empty">暂无云端学生</div>') +
         '<div class="rk-btns"><button class="btn btn-sm" data-act="adminLogout">退出管理员</button></div></div>';
     } else {
@@ -1074,7 +1462,11 @@
         var ut = s.updated ? Date.parse(s.updated) : 0;
         return '<div class="cls-stu"><span>' + C.esc(s.name) + '</span><span>' + s.score + '</span><span>⭐' + s.stars + '</span><span>' + s.wrongN + '</span><span>' + s.done + ' 课</span><span>' + (s.examBest || '—') + '</span><span>' + (ut ? fmtTime(ut) : '—') + '</span></div>';
       }).join('') : '<div class="rk-empty">还没有同学登录学号云存档。把网址发到班级群，让同学们用「学号 + 4 位口令」登录一次，数据就会自动出现在这里。</div>';
+    var signHtml = st.signTop.length ? st.signTop.map(function (s, i) {
+      return '<div class="rk-row"><span class="rk-no">' + (medals[i] || (i + 1)) + '</span><span class="rk-name">' + C.esc(s.name) + '</span><span class="rk-score">连续 ' + s.streak + ' 天</span><span class="rk-stars">累计 ' + s.signTotal + ' 天</span></div>';
+    }).join('') : '<div class="rk-empty">还没有同学打卡，学生每天打开首页会自动签到。</div>';
     app.innerHTML = head +
+      classChips +
       '<div class="g-card"><div class="rk-note">📡 数据来自云端学号存档（只读统计）：只统计已用「学号 + 4 位口令」登录并同步过的同学，不包含手机号等隐私。' +
         (wkRows.length ? '' : ' 本周进步榜来自云端排行榜。') + '</div>' +
         '<div class="rk-btns"><button class="btn btn-sm btn-primary" data-act="classRefresh">🔄 刷新数据</button>' +
@@ -1082,7 +1474,9 @@
         '<button class="btn btn-sm" data-act="classCsv">📥 导出 CSV</button>' +
         '<button class="btn btn-sm" data-act="rank">🏆 排行榜</button></div></div>' +
       adminCard +
+      taskCard +
       '<div class="cls-kpis">' + kpis + '</div>' +
+      '<div class="g-card"><h3>🔥 连续打卡榜（21 天挑战）</h3>' + signHtml + '</div>' +
       '<div class="g-card"><h3>🔥 全班易错题 TOP 10</h3><div class="rk-note">按做错该题的人数排名，方便老师上课集中讲评。</div>' + wrongHtml + '</div>' +
       '<div class="g-card"><h3>📊 各科错题分布</h3>' + subHtml + '</div>' +
       '<div class="g-card"><h3>🚀 本周进步榜（' + weekRangeText() + '）</h3>' +
@@ -1264,6 +1658,7 @@
   function examFinish() {
     var sub = examSt.ex.subject, total = examSt.score;
     var res = C.Store.saveExam(sub, total);
+    if (res.firstToday) { try { C.Store.logWeek('exams', 1); } catch (e) {} }
     if (res.firstToday && total > 0) C.Store.addScore(total);
     C.Store.badge('exam1');
     if (total >= 100) C.Store.badge('exam100');
@@ -2266,12 +2661,17 @@
       for (var i = 0; i < rl.length; i++) if (rl[i].name === nm) { rankTxt = '第 ' + (i + 1) + ' 名'; break; }
     }
     var gain = weeklyGain(st.score || 0);
+    var wkl = C.Store.weekLog();
+    var sgi = signSummary();
     app.innerHTML = '<div class="growth-wrap">' +
       '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>👨‍👩‍👧 家长查看</h2></div>' +
       '<div class="g-card"><h3>👤 ' + C.esc(nm || '未起名') + '</h3>' +
       '<div class="g-stats"><div><b>' + (st.score || 0) + '</b><span>累计 XP</span></div><div><b>Lv.' + li.lv + '</b><span>等级</span></div><div><b>' + termStars() + '</b><span>本学期星星</span></div><div><b>+' + gain + '</b><span>本周新增</span></div><div><b>' + rankTxt + '</b><span>班级排名</span></div><div><b>' + (stats.answered || 0) + '</b><span>累计答题</span></div></div></div>' +
       '<div class="g-card"><h3>📚 各科进度</h3>' + subRows + '</div>' +
       '<div class="g-card"><h3>📕 最近错题（共 ' + (st.wrong || []).length + ' 道）</h3>' + (wrongs || '<div class="rk-empty">没有错题，太棒了！</div>') + '</div>' +
+      '<div class="g-card"><h3>📅 本周学习周报（' + weekRangeText() + '）</h3>' +
+        '<div class="g-stats"><div><b>+' + gain + '</b><span>本周进步 XP</span></div><div><b>' + (wkl.lessons || 0) + '</b><span>本周完成课程</span></div><div><b>' + (wkl.exams || 0) + '</b><span>本周模拟卷</span></div><div><b>' + sgi.streak + '</b><span>连续打卡天数</span></div></div>' +
+        '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="weekReport">📤 生成本周学习周报海报</button><button class="btn btn-sm" data-act="checkin">📅 21天打卡详情</button></div></div>' +
       '<div class="g-card"><h3>🛡️ 家长放心说明</h3><div class="rk-note">学习伙伴的装扮全部靠学习成就解锁（答题、清错题、模拟卷满分等）或用做题赚的星币明码兑换；没有充值、没有随机抽奖、没有广告和陌生人聊天，装扮入口只在装扮屋，不会在做题时弹出打断。</div></div>' +
     '</div>';
     if (cloudReady() && !cloudLoaded && !cloudTried) {
@@ -2328,6 +2728,7 @@
           '<span>' + ch.em + '</span>' + ch.name.split(' · ')[0] + '</button>';
       }).join('') + '</div>' +
       '<div class="gate-row2"><input id="gateSid" class="fill-input" maxlength="20" placeholder="学号（选填，字母数字）"><input id="gatePin" class="fill-input" maxlength="4" inputmode="numeric" placeholder="4位口令（选填）"></div>' +
+      '<input id="gateClass" class="fill-input" maxlength="16" placeholder="班级码（选填，例如 7A1，老师按班级看数据）">' +
       '<div class="gate-err" id="gateErr"></div>' +
       '<button class="btn btn-primary btn-block" id="gateBtn">开始闯关 →</button>' +
       '<button type="button" class="btn btn-sm btn-block gate-skip" id="gateSkip">暂不登录，先本地使用（之后可点「云存档」登录）</button></div>';
@@ -2344,7 +2745,7 @@
     function localStart() {
       var v = ((document.getElementById('gateName') || {}).value || '').trim().slice(0, 12);
       if (!v || v === '我') { var e = document.getElementById('gateErr'); if (e) e.textContent = '名字不能为空，也不能只写“我”'; return; }
-      rankData.profile.name = v; rankSave();
+      rankData.profile.name = v; rankData.profile.classCode = normClass((document.getElementById('gateClass') || {}).value || ''); rankSave();
       setChar(curCh);
       if (d.parentNode) d.parentNode.removeChild(d);
       var chn = (CP.MAP[curCh] || CP.MAP.char_boy).name.replace(' · ', ' ');
@@ -2362,7 +2763,7 @@
       if (!sidv && !pinv) { localStart(); return; }
       if (!validSid(sidv)) { if (e0) e0.textContent = '学号用数字或字母，2-20 位（例如 20260101）'; return; }
       if (!validPin(pinv)) { if (e0) e0.textContent = '口令必须是 4 位数字，例如 2580'; return; }
-      rankData.profile.name = v; rankSave();
+      rankData.profile.name = v; rankData.profile.classCode = normClass((document.getElementById('gateClass') || {}).value || ''); rankSave();
       setChar(curCh);
       var btn = document.getElementById('gateBtn');
       if (btn) { btn.disabled = true; btn.textContent = '正在连接云端…'; }
@@ -2405,6 +2806,7 @@
       '<input id="acctSid" class="fill-input" maxlength="20" placeholder="学号（数字或字母，2-20 位）" value="' + (ac ? C.esc(ac.sid) : '') + '">' +
       '<input id="acctPin" class="fill-input" maxlength="4" inputmode="numeric" placeholder="4 位数字口令">' +
       '<input id="acctName" class="fill-input" maxlength="12" placeholder="名字（排行榜显示）" value="' + C.esc(myName() || (ac && ac.name) || '') + '">' +
+      '<input id="acctClass" class="fill-input" maxlength="16" placeholder="班级码（选填，例如 7A1，老师按班级统计）" value="' + C.esc(myClass()) + '">' +
       '<div class="gate-err" id="acctErr"></div>' +
       '<div class="gate-btnrow"><button type="button" class="btn btn-primary" id="acctLoginBtn">登录并同步</button><button type="button" class="btn btn-gold" id="acctRegBtn">注册新学号</button></div>' +
       '<button type="button" class="btn btn-sm btn-block gate-skip" id="acctCloseBtn">关闭</button>' +
@@ -2434,9 +2836,11 @@
       var sid = ((document.getElementById('acctSid') || {}).value || '').trim();
       var pin = ((document.getElementById('acctPin') || {}).value || '').trim();
       var nm = ((document.getElementById('acctName') || {}).value || '').trim().slice(0, 12);
+      var clsv = normClass((document.getElementById('acctClass') || {}).value || '');
       if (!validSid(sid)) { err('学号用数字或字母，2-20 位（例如 20260101）'); return; }
       if (!validPin(pin)) { err('口令必须是 4 位数字，例如 2580'); return; }
       if ((kind === 'reg' || !myName()) && (!nm || nm === '我')) { err('请填名字（排行榜显示），不能只写“我”'); return; }
+      rankData.profile.classCode = clsv; rankSave();
       var lb = document.getElementById('acctLoginBtn'), rb = document.getElementById('acctRegBtn');
       if (lb) lb.disabled = true; if (rb) rb.disabled = true;
       if (lb) lb.textContent = '连接中…';
@@ -2721,6 +3125,39 @@
     }
     else if (act === 'classCsv') { downloadClassCsv(); }
     else if (act === 'weekCert') { showWeekCert(); }
+    else if (act === 'classFilter') { state.classFilter = t.dataset.v || 'all'; C.sfx.click(); render(); }
+    else if (act === 'saveClassTask') { saveClassTaskAction(t.dataset.code || ''); }
+    else if (act === 'admDelStu') { admDeleteStudent(t.dataset.sid || '', t.dataset.name || ''); }
+    else if (act === 'checkin') { C.sfx.click(); showCheckinPanel(); }
+    else if (act === 'weekReport') { C.sfx.click(); showWeeklyReport(); }
+    else if (act === 'team') {
+      state.screen = 'team'; C.sfx.click(); teamState.loaded = false; render();
+      if (C.Store.get().team && C.Store.get().team.code) loadTeam(function () { if (state.screen === 'team') render(); });
+    }
+    else if (act === 'teamCreate') { teamCreateAction(); }
+    else if (act === 'teamJoin') { teamJoinAction(); }
+    else if (act === 'teamLeave') {
+      if (window.confirm('确定退出当前小队吗？退出后小队进度不再同步你。')) {
+        var stt = C.Store.get(); stt.team = null; C.Store.save();
+        teamState.loaded = false; teamState.members = []; C.toast('已退出小队'); render();
+      }
+    }
+    else if (act === 'teamSync') {
+      if (!C.Store.get().team) return;
+      C.toast('正在同步小队进度…');
+      teamPushMember(false).then(function (ok) {
+        loadTeam(function () { if (state.screen === 'team') render(); });
+        if (ok) C.toast('✅ 小队进度已同步');
+      });
+    }
+    else if (act === 'teamRefresh') { teamState.loaded = false; C.toast('正在刷新小队…'); render(); loadTeam(function () { if (state.screen === 'team') render(); }); }
+    else if (act === 'teamCopy') {
+      var tm = C.Store.get().team; if (!tm) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tm.code).then(function () { C.toast('已复制小队码：' + tm.code); }, function () { C.toast('小队码：' + tm.code); });
+        else C.toast('小队码：' + tm.code);
+      } catch (e) { C.toast('小队码：' + tm.code); }
+    }
     else if (act === 'wall') { state.screen = 'wall'; C.sfx.click(); render(); }
     else if (act === 'adminLogin') { adminLogin(); }
     else if (act === 'adminLogout') { adminLogout(); }

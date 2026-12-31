@@ -64,3 +64,71 @@ end $$;
 revoke all on function public.admin_reset_student_pin(text, text) from public;
 revoke all on function public.admin_reset_student_pin(text, text) from anon;
 grant execute on function public.admin_reset_student_pin(text, text) to authenticated;
+
+-- ===== 升级（2027-01）：多班级 / 老师本周任务 / 学习小队 / 管理员删学生 / 加固 =====
+-- ===== 1) 学生表增加班级码；限制普通学生只能改存档相关列，不能直接改 pin_hash =====
+alter table public.students add column if not exists class_code text not null default '';
+revoke update on public.students from anon;
+grant update (name, save, updated_at, class_code) on public.students to anon;
+
+-- ===== 2) 班级本周任务表 =====
+create table if not exists public.class_tasks (
+  class_code text primary key,
+  task jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.class_tasks enable row level security;
+drop policy if exists "class_tasks read" on public.class_tasks;
+drop policy if exists "class_tasks insert" on public.class_tasks;
+drop policy if exists "class_tasks update" on public.class_tasks;
+create policy "class_tasks read" on public.class_tasks for select using (true);
+create policy "class_tasks insert" on public.class_tasks for insert with check (true);
+create policy "class_tasks update" on public.class_tasks for update using (true) with check (true);
+
+-- ===== 3) 学习小队 + 队员表 =====
+create table if not exists public.teams (
+  code text primary key,
+  name text not null,
+  goal int not null default 200,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.team_members (
+  team_code text not null,
+  name text not null,
+  score int not null default 0,
+  stars int not null default 0,
+  week_score int not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (team_code, name)
+);
+alter table public.teams enable row level security;
+alter table public.team_members enable row level security;
+drop policy if exists "teams read" on public.teams;
+drop policy if exists "teams insert" on public.teams;
+drop policy if exists "team_members read" on public.team_members;
+drop policy if exists "team_members insert" on public.team_members;
+drop policy if exists "team_members update" on public.team_members;
+create policy "teams read" on public.teams for select using (true);
+create policy "teams insert" on public.teams for insert with check (true);
+create policy "team_members read" on public.team_members for select using (true);
+create policy "team_members insert" on public.team_members for insert with check (true);
+create policy "team_members update" on public.team_members for update using (true) with check (true);
+
+-- ===== 4) 管理员删除学生云端存档（仅管理员 JWT 可调用） =====
+create or replace function public.admin_delete_student(p_sid text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if coalesce(auth.jwt() ->> 'email', '') <> '48285672@qq.com' then
+    raise exception '仅管理员可以删除学生存档';
+  end if;
+  delete from public.students where sid = p_sid;
+  if not found then return jsonb_build_object('ok', false, 'msg', '学号不存在'); end if;
+  return jsonb_build_object('ok', true, 'sid', p_sid);
+end $$;
+revoke all on function public.admin_delete_student(text) from public;
+revoke all on function public.admin_delete_student(text) from anon;
+grant execute on function public.admin_delete_student(text) to authenticated;

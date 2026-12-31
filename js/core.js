@@ -184,6 +184,12 @@ window.Core = (function () {
     function defItems() { return { sword: 2, shield: 1, skip: 1, hint: 2 }; }
     function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
     function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
+    function defWeek() { return { id: '', lessons: 0, exams: 0 }; }
+    function weekKey() {
+      var d = new Date(), y = d.getFullYear(), start = new Date(y, 0, 1);
+      var w = Math.ceil((((d - start) / 86400000) + start.getDay() + 1) / 7);
+      return y + '-W' + w;
+    }
     function defCos() {
       return {
         av: '🦊', title: '',
@@ -194,7 +200,7 @@ window.Core = (function () {
       };
     }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
-    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {}, coins: 30, cos: defCos(), daily: null, goal: null };
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0, days: [], total: 0 }, task: defTask(), exam: {}, coins: 30, cos: defCos(), daily: null, goal: null, week: defWeek(), team: null };
     function applyRaw(d) {
       if (!d || typeof d !== 'object') return;
       data.stars = d.stars || {};
@@ -205,8 +211,11 @@ window.Core = (function () {
       data.items = merge(defItems(), d.items || {});
       data.badges = Array.isArray(d.badges) ? d.badges : [];
       data.stats = merge(defStats(), d.stats || {});
-      data.sign = d.sign || { date: '', streak: 0 };
+      var sg = d.sign || {};
+      data.sign = { date: sg.date || '', streak: sg.streak || 0, days: Array.isArray(sg.days) ? sg.days : [], total: sg.total || 0 };
       data.task = d.task || defTask();
+      data.week = (d.week && typeof d.week === 'object') ? d.week : defWeek();
+      data.team = (d.team && typeof d.team === 'object' && d.team.code) ? d.team : null;
       data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
       data.coins = typeof d.coins === 'number' ? d.coins : 30;
       var bc = defCos();
@@ -322,14 +331,31 @@ window.Core = (function () {
       /* ---- 签到 ---- */
       signIn: function () {
         var t = today();
-        if (data.sign && data.sign.date === t) return { already: true, streak: data.sign.streak || 0 };
+        if (data.sign && data.sign.date === t) return { already: true, streak: data.sign.streak || 0, total: data.sign.total || (data.sign.days || []).length };
         var y = new Date(); y.setDate(y.getDate() - 1);
         var ys = y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate();
         var prev = data.sign && data.sign.date;
-        data.sign = { date: t, streak: prev === ys ? (data.sign.streak || 0) + 1 : 1 };
+        var newStreak = prev === ys ? ((data.sign.streak || 0) + 1) : 1;
+        var days = (data.sign && Array.isArray(data.sign.days)) ? data.sign.days.slice() : [];
+        if (days.indexOf(t) < 0) days.push(t);
+        if (days.length > 120) days = days.slice(-120);
+        var total = Math.max(((data.sign && data.sign.total) || 0) + 1, newStreak);
+        data.sign = { date: t, streak: newStreak, days: days, total: total };
         data.items.sword = (data.items.sword || 0) + 1;
         save();
-        return { already: false, streak: data.sign.streak };
+        return { already: false, streak: newStreak, total: total };
+      },
+      /* 本周学习记录（用于老师任务进度 / 家长周报） */
+      weekLog: function () {
+        var id = weekKey();
+        if (!data.week || data.week.id !== id) { data.week = { id: id, lessons: 0, exams: 0 }; save(); }
+        return data.week;
+      },
+      logWeek: function (k, n) {
+        var w = this.weekLog();
+        w[k] = (w[k] || 0) + (n == null ? 1 : n);
+        save();
+        return w;
       },
       /* ---- 每日任务 ---- */
       task: function () { return taskOf(); },
@@ -362,8 +388,8 @@ window.Core = (function () {
       reset: function () {
         data.stars = {}; data.wrong = []; data.score = 0;
         data.items = defItems(); data.badges = []; data.stats = defStats();
-        data.sign = { date: '', streak: 0 }; data.task = defTask(); data.exam = {};
-        data.coins = 30; data.cos = defCos(); data.daily = null; data.goal = null;
+        data.sign = { date: '', streak: 0, days: [], total: 0 }; data.task = defTask(); data.exam = {};
+        data.coins = 30; data.cos = defCos(); data.daily = null; data.goal = null; data.week = defWeek(); data.team = null;
         save();
       }
     };

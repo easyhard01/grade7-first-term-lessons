@@ -446,6 +446,7 @@ window.Lesson = (function () {
       else if (stars === 1) { C.Store.addItem('skip', 1); st.reward = ['⏭️ 跳过 ×1']; }
     }
     C.Store.stat('lessons', 1);
+    if (stars >= 1) { try { C.Store.logWeek('lessons', 1); } catch (e) {} }
     C.Store.taskAdd('lessons', 1);
     if (stars === 3) C.Store.taskAdd('perfect', 1);
     C.Store.setMax('maxCombo', st.maxCombo);

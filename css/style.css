@@ -960,3 +960,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .cls-kpis{grid-template-columns:repeat(2,1fr)}
   .cls-stu{grid-template-columns:1.4fr .7fr .7fr .6fr .7fr .6fr 1fr;font-size:11px}
 }
+
+/* ===== 本周任务 / 21天打卡 / 学习小队 / 家长周报 ===== */
+.home-task{background:rgba(255,215,110,.12);border:1px solid rgba(255,215,110,.45);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:13.5px;color:#fff;line-height:1.6}
+.home-task b{color:#ffd76e}
+.home-task span{display:block;font-size:12px;color:#cfc9f5;margin-top:2px}
+.home-mini-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.home-mini-btn{flex:1;min-width:46%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 10px;font-size:12.5px;color:#e8e4ff;cursor:pointer;text-align:center}
+.home-mini-btn b{color:#ffd76e}
+.ck-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 10px}
+.ck-cell{border-radius:9px;padding:5px 2px;text-align:center;font-size:10.5px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#9f99c8}
+.ck-cell b{display:block;font-weight:600}
+.ck-cell.done{background:rgba(61,220,151,.18);border-color:rgba(61,220,151,.55);color:#b9f5d6}
+.ck-cell.today{box-shadow:0 0 0 1px #ffd76e inset}
+.g-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.g-stats>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 4px;text-align:center}
+.g-stats b{display:block;color:#ffd76e;font-size:18px}
+.g-stats span{font-size:11px;color:#cfc9f5}
+.team-code{float:right;font-size:12px;font-weight:700;color:#ffd76e;background:rgba(255,215,110,.14);border:1px solid rgba(255,215,110,.4);border-radius:99px;padding:2px 9px}
+.rk-row.me{background:rgba(255,215,110,.1);border-radius:10px}
+@media(max-width:640px){.g-stats{grid-template-columns:repeat(2,1fr)}}

@@ -250,7 +250,9 @@
 
   /* ---------- 排行榜：本机榜 + 班级接龙码 + Supabase 云榜（可选） ---------- */
   var RKEY = 'qimo-chu1-rank-v1';
-  var rankData = { profile: { name: '我' }, board: [], remote: [], cloud: { url: '', key: '' } };
+  /* 内置云榜（Supabase 公开 publishable key，可安全放前端）——手机打开即用，无需填写 */
+  var CLOUD_DEFAULT = { url: 'https://iofxsohpzsoogzoarckx.supabase.co', key: 'sb_publishable_2XORHYqlR1EzatvxYSi_SQ_-gbO_36K' };
+  var rankData = { profile: { name: '我' }, board: [], remote: [], cloud: { url: CLOUD_DEFAULT.url, key: CLOUD_DEFAULT.key } };
   (function loadRank() {
     try {
       var raw = localStorage.getItem(RKEY);
@@ -260,13 +262,14 @@
           rankData.profile = d.profile || rankData.profile;
           rankData.board = Array.isArray(d.board) ? d.board : [];
           rankData.remote = Array.isArray(d.remote) ? d.remote : [];
-          rankData.cloud = d.cloud || rankData.cloud;
+          if (d.cloud && d.cloud.url && d.cloud.key) rankData.cloud = d.cloud;
         }
       }
     } catch (e) { /* ignore */ }
   })();
   function rankSave() { try { localStorage.setItem(RKEY, JSON.stringify(rankData)); } catch (e) {} }
   var cloudList = [];
+  var cloudTried = false;
 
   function myName() { return (rankData.profile && rankData.profile.name) || '我'; }
   function syncMyScore() {
@@ -354,6 +357,7 @@
   function renderRank() {
     var st = C.Store.get();
     var rec = syncMyScore();
+    if (cloudReady() && !cloudTried) { cloudTried = true; refreshCloud(function () { render(); }); }
     var code = myCode();
     var list = rankList();
     var medals = ['🥇', '🥈', '🥉'];

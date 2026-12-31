@@ -175,7 +175,9 @@ window.Core = (function () {
     { id: 'star30', em: '⭐', name: '摘星能手', desc: '累计获得 30 颗星' },
     { id: 'full', em: '👑', name: '单科满星', desc: '任意一科全部三星' },
     { id: 'lv10', em: '🏆', name: '十级达人', desc: '等级达到 Lv.10' },
-    { id: 'q300', em: '📚', name: '勤学不辍', desc: '累计答题 300 道' }
+    { id: 'q300', em: '📚', name: '勤学不辍', desc: '累计答题 300 道' },
+    { id: 'exam1', em: '📝', name: '模考战士', desc: '完成 1 套期末模拟卷' },
+    { id: 'exam100', em: '💯', name: '满分传奇', desc: '模拟卷拿到 100 分' }
   ];
 
   var Store = (function () {
@@ -183,7 +185,7 @@ window.Core = (function () {
     function defStats() { return { answered: 0, correct: 0, lessons: 0, bossKills: 0, maxCombo: 0 }; }
     function defTask() { return { date: today(), ans: 0, lessons: 0, perfect: 0, claimed: false }; }
     function merge(base, obj) { for (var k in obj) if (Object.prototype.hasOwnProperty.call(obj, k)) base[k] = obj[k]; return base; }
-    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask() };
+    var data = { stars: {}, wrong: [], score: 0, sound: true, items: defItems(), badges: [], stats: defStats(), sign: { date: '', streak: 0 }, task: defTask(), exam: {} };
     function load() {
       try {
         var raw = localStorage.getItem(KEY);
@@ -199,6 +201,7 @@ window.Core = (function () {
             data.stats = merge(defStats(), d.stats || {});
             data.sign = d.sign || { date: '', streak: 0 };
             data.task = d.task || defTask();
+            data.exam = (d.exam && typeof d.exam === 'object') ? d.exam : {};
           }
         }
       } catch (e) { /* 本地文件环境可能禁用 storage，忽略 */ }
@@ -287,10 +290,24 @@ window.Core = (function () {
         save();
         return true;
       },
+      /* ---- 期末模拟卷成绩 ---- */
+      saveExam: function (sub, score) {
+        if (!data.exam) data.exam = {};
+        var rec = data.exam[sub] || { best: 0, last: 0, date: '' };
+        var t = today();
+        var firstToday = rec.date !== t;
+        rec.last = score;
+        var isBest = score > (rec.best || 0);
+        if (isBest) rec.best = score;
+        if (firstToday) rec.date = t;
+        data.exam[sub] = rec;
+        save();
+        return { best: rec.best, isBest: isBest, firstToday: firstToday };
+      },
       reset: function () {
         data.stars = {}; data.wrong = []; data.score = 0;
         data.items = defItems(); data.badges = []; data.stats = defStats();
-        data.sign = { date: '', streak: 0 }; data.task = defTask();
+        data.sign = { date: '', streak: 0 }; data.task = defTask(); data.exam = {};
         save();
       }
     };

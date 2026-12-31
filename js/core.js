@@ -194,5 +194,21 @@ window.Core = (function () {
     };
   })();
 
-  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx };
+  /* ---------- 题目视图：选项洗牌（opts 与 why 成对打乱，答案位置随之重算） ---------- */
+  function qview(q) {
+    if (!q || !q.opts || !q.opts.length || q.type === 'fill') return q;
+    var n = q.opts.length;
+    var idx = [];
+    for (var i = 0; i < n; i++) idx.push(i);
+    for (var j = n - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    var opts = idx.map(function (i) { return q.opts[i]; });
+    var why = (q.why && q.why.length === n) ? idx.map(function (i) { return q.why[i]; }) : q.why;
+    var a = idx.indexOf(q.a);
+    return { q: q.q, opts: opts, why: why, a: a, explain: q.explain, type: q.type, lv: q.lv, accept: q.accept };
+  }
+
+  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview };
 })();

@@ -43,9 +43,11 @@ window.Lesson = (function () {
     disposeSim();
     cur = lesson;
     cb = callbacks || {};
-    st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0 };
+    st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (lesson.pre || []).map(C.qview), quiz: (lesson.quiz || []).map(C.qview), quizRes: [] };
     render();
   }
+
+  function lvName(lv) { return lv === 3 ? '压轴' : lv === 2 ? '提升' : '基础'; }
 
   /* ---------- 1. 目标 + ABT ---------- */
   function renderGoal() {
@@ -70,7 +72,7 @@ window.Lesson = (function () {
 
   /* ---------- 2. 前测 ---------- */
   function renderPre() {
-    var m = meta(cur.subject), q = cur.pre[st.preIdx];
+    var m = meta(cur.subject), q = st.pre[st.preIdx];
     var L = 'ABCDEF';
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
@@ -166,7 +168,7 @@ window.Lesson = (function () {
   function renderQuiz() {
     var m = meta(cur.subject);
     if (st.quizFinished) return renderQuizDone();
-    var q = cur.quiz[st.quizIdx], L = 'ABCDEF';
+    var q = st.quiz[st.quizIdx], L = 'ABCDEF';
     if (q.type === 'fill') return renderFill(q, m);
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
@@ -190,7 +192,7 @@ window.Lesson = (function () {
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('练习 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
           '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
-          '<div class="q-text"><span class="qno">练习</span>' + q.q + '</div>' +
+          '<div class="q-text"><span class="qno">练习</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="q-options">' + opts + '</div>' + fb +
         '</div>' +
       '</div>';
@@ -224,7 +226,7 @@ window.Lesson = (function () {
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
           '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
-          '<div class="q-text"><span class="qno">填空</span>' + q.q + '</div>' +
+          '<div class="q-text"><span class="qno">填空</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="fill-row"><input class="fill-input" id="fillInput" autocomplete="off" placeholder="填答案（分数写成 3/4，负数写 -3）"' +
             (st.answered ? ' disabled value="' + C.esc(st.fillText || '').replace(/"/g, '&quot;') + '"' : '') + '>' +
           '<button class="btn btn-primary" data-ls="fill-check"' + (st.answered ? ' disabled' : '') + '>提交</button></div>' + fb +
@@ -247,6 +249,14 @@ window.Lesson = (function () {
     var starsHtml = '';
     for (var i = 0; i < 3; i++) {
       starsHtml += '<span class="star ' + (i < st.stars ? 'lit' : '') + '" style="animation-delay:' + (0.25 + i * 0.3) + 's">★</span>';
+    }
+    var lvStat = '';
+    if (st.quizRes && st.quizRes.length) {
+      var tot = [0, 0, 0], okc = [0, 0, 0];
+      st.quizRes.forEach(function (r) { var k = Math.max(0, Math.min(2, (r.lv || 1) - 1)); tot[k]++; if (r.ok) okc[k]++; });
+      lvStat = '<div class="lv-stat">' + [0, 1, 2].map(function (k) {
+        return '<span class="lvstat lv' + (k + 1) + '">' + lvName(k + 1) + ' <b>' + okc[k] + '/' + tot[k] + '</b></span>';
+      }).join('') + '</div>';
     }
     var subjHtml = '';
     if (cur.subjective && cur.subjective.length) {
@@ -273,7 +283,7 @@ window.Lesson = (function () {
           '<div class="result-stats">' +
             '<div class="rs">答对<b>' + ok + ' / ' + total + '</b></div>' +
             '<div class="rs">获得星星<b>' + st.stars + ' ⭐</b></div>' +
-          '</div>' +
+          '</div>' + lvStat +
           '<div class="result-actions"><button class="btn btn-primary" data-ls="to-think">继续：思考与迁移 →</button></div>' +
         '</div>' +
         subjHtml +
@@ -370,7 +380,7 @@ window.Lesson = (function () {
     if (act === 'pre-opt') {
       if (st.preDone) return;
       st.prePick = +t.dataset.i; st.preDone = true;
-      if (st.prePick === cur.pre[st.preIdx].a) C.sfx.correct(); else C.sfx.wrong();
+      if (st.prePick === st.pre[st.preIdx].a) C.sfx.correct(); else C.sfx.wrong();
       render(true); return;
     }
     if (act === 'pre-next') {
@@ -381,17 +391,18 @@ window.Lesson = (function () {
     if (act === 'page-prev') { if (st.pageIdx > 0) { st.pageIdx--; C.sfx.click(); render(); } return; }
     if (act === 'page-next') {
       st.pageIdx++; C.sfx.click();
-      if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; }
+      if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; st.quizRes = []; }
       render(); return;
     }
     if (act === 'fill-check') {
       if (st.answered) return;
-      var fq = cur.quiz[st.quizIdx];
+      var fq = st.quiz[st.quizIdx];
       var inp = document.getElementById('fillInput');
       var raw = inp ? inp.value : '';
       var val = normFill(raw);
       var fok = val !== '' && (fq.accept || []).some(function (a) { return normFill(a) === val; });
       st.answered = true; st.fillText = raw; st.pick = fok ? 1 : 0;
+      st.quizRes.push({ lv: fq.lv || 1, ok: fok });
       if (fok) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
       else {
         C.sfx.wrong();
@@ -404,8 +415,9 @@ window.Lesson = (function () {
     }
     if (act === 'quiz-opt') {
       if (st.answered) return;
-      var q = cur.quiz[st.quizIdx], i = +t.dataset.i;
+      var q = st.quiz[st.quizIdx], i = +t.dataset.i;
       st.pick = i; st.answered = true;
+      st.quizRes.push({ lv: q.lv || 1, ok: i === q.a });
       if (i === q.a) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
       else {
         C.sfx.wrong();
@@ -429,7 +441,7 @@ window.Lesson = (function () {
     }
     if (act === 'to-summary') { st.step = 'summary'; C.sfx.win(); render(); return; }
     if (act === 'restart') {
-      st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0 };
+      st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (cur.pre || []).map(C.qview), quiz: (cur.quiz || []).map(C.qview), quizRes: [] };
       render(); return;
     }
     if (act === 'next') { disposeSim(); if (cb.next) cb.next(); return; }

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d4870d7e-afbc-4280-b04e-40985606fa1c",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\candidate.json",
+  "output": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\upgrade-plan.html",
+  "specification": {
+    "sha256": "733856d41741ce15a64a61b16665c253b2244599d771a82aa6619cb6f382e5a2",
+    "bytes": 4254
+  },
+  "artifact": {
+    "sha256": "2d661071f3cf046dd21c23f34932db6611a32423d65e94a359b7c3b6959d088d",
+    "bytes": 828975
+  }
+}

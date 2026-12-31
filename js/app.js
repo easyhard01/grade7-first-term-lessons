@@ -23,6 +23,18 @@
     { min: 5, name: '见习勇士', em: '⚔️' },
     { min: 0, name: '初出茅庐', em: '🌱' }
   ];
+  /* 给每课练习题打难度标签：1 基础 / 2 提升 / 3 压轴（按题序由易到难 + 关键词升级） */
+  LESSONS.forEach(function (l) {
+    var qs = l.quiz || [], n = qs.length;
+    qs.forEach(function (q, i) {
+      if (q.lv) return;
+      var lv = i < Math.ceil(n * 0.4) ? 1 : (i < n - 1 ? 2 : 3);
+      var s = (q.q || '') + ' ' + (q.explain || '');
+      if (/综合|探究|设计|实验|规律|推导|材料|应用|计算|评价|为什么|原因/.test(s)) lv = Math.max(lv, 2);
+      q.lv = lv;
+    });
+  });
+
   var state = { screen: 'home', subjectId: null };
 
   function getRank(stars) {
@@ -245,7 +257,8 @@
   }
 
   function newBoss() {
-    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: bossPool(), over: null, fb: null, hit: 0 };
+    var pool = bossPool().map(function (it) { return { q: C.qview(it.q), lesson: it.lesson }; });
+    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: pool, over: null, fb: null, hit: 0 };
   }
 
   function startBoss() { boss = newBoss(); state.screen = 'boss'; render(); }

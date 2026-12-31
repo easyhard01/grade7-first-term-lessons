@@ -636,6 +636,15 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+/* ===== 难度标签（基础/提升/压轴）与结算难度统计 ===== */
+.q-lv{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;vertical-align:2px;border:1px solid transparent}
+.q-lv.lv1{background:rgba(82,224,164,.16);color:#52e0a4;border-color:rgba(82,224,164,.45)}
+.q-lv.lv2{background:rgba(255,215,110,.16);color:#ffd76e;border-color:rgba(255,215,110,.45)}
+.q-lv.lv3{background:rgba(255,125,141,.18);color:#ff7d8d;border-color:rgba(255,125,141,.5)}
+.lv-stat{display:flex;justify-content:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+.lvstat{padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.lvstat.lv1{color:#52e0a4}.lvstat.lv2{color:#ffd76e}.lvstat.lv3{color:#ff7d8d}
+
 </style>
 </head>
 <body>
@@ -840,7 +849,23 @@ window.Core = (function () {
     };
   })();
 
-  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx };
+  /* ---------- 题目视图：选项洗牌（opts 与 why 成对打乱，答案位置随之重算） ---------- */
+  function qview(q) {
+    if (!q || !q.opts || !q.opts.length || q.type === 'fill') return q;
+    var n = q.opts.length;
+    var idx = [];
+    for (var i = 0; i < n; i++) idx.push(i);
+    for (var j = n - 1; j > 0; j--) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    var opts = idx.map(function (i) { return q.opts[i]; });
+    var why = (q.why && q.why.length === n) ? idx.map(function (i) { return q.why[i]; }) : q.why;
+    var a = idx.indexOf(q.a);
+    return { q: q.q, opts: opts, why: why, a: a, explain: q.explain, type: q.type, lv: q.lv, accept: q.accept };
+  }
+
+  return { $: $, $$: $$, esc: esc, el: el, shuffle: shuffle, sfx: sfx, burst: burst, confettiRain: confettiRain, toast: toast, Store: Store, initFx: initFx, qview: qview };
 })();
 
 </script>
@@ -5026,9 +5051,11 @@ window.Lesson = (function () {
     disposeSim();
     cur = lesson;
     cb = callbacks || {};
-    st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0 };
+    st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (lesson.pre || []).map(C.qview), quiz: (lesson.quiz || []).map(C.qview), quizRes: [] };
     render();
   }
+
+  function lvName(lv) { return lv === 3 ? '压轴' : lv === 2 ? '提升' : '基础'; }
 
   /* ---------- 1. 目标 + ABT ---------- */
   function renderGoal() {
@@ -5053,7 +5080,7 @@ window.Lesson = (function () {
 
   /* ---------- 2. 前测 ---------- */
   function renderPre() {
-    var m = meta(cur.subject), q = cur.pre[st.preIdx];
+    var m = meta(cur.subject), q = st.pre[st.preIdx];
     var L = 'ABCDEF';
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
@@ -5149,7 +5176,7 @@ window.Lesson = (function () {
   function renderQuiz() {
     var m = meta(cur.subject);
     if (st.quizFinished) return renderQuizDone();
-    var q = cur.quiz[st.quizIdx], L = 'ABCDEF';
+    var q = st.quiz[st.quizIdx], L = 'ABCDEF';
     if (q.type === 'fill') return renderFill(q, m);
     var opts = q.opts.map(function (o, i) {
       var cls = 'q-option';
@@ -5173,7 +5200,7 @@ window.Lesson = (function () {
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('练习 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
           '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
-          '<div class="q-text"><span class="qno">练习</span>' + q.q + '</div>' +
+          '<div class="q-text"><span class="qno">练习</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="q-options">' + opts + '</div>' + fb +
         '</div>' +
       '</div>';
@@ -5207,7 +5234,7 @@ window.Lesson = (function () {
       '<div class="ls-wrap" style="--sc:' + m.color + '">' + topbar('填空 ' + (st.quizIdx + 1) + ' / ' + cur.quiz.length) + stepper() +
         '<div class="q-card">' +
           '<div class="quiz-head"><span class="combo">' + (st.quizOk >= 2 ? '✅ 已答对 ' + st.quizOk : '') + '</span><span class="score">' + (st.quizIdx + 1) + ' / ' + cur.quiz.length + '</span></div>' +
-          '<div class="q-text"><span class="qno">填空</span>' + q.q + '</div>' +
+          '<div class="q-text"><span class="qno">填空</span><span class="q-lv lv' + (q.lv || 1) + '">' + lvName(q.lv) + '</span>' + q.q + '</div>' +
           '<div class="fill-row"><input class="fill-input" id="fillInput" autocomplete="off" placeholder="填答案（分数写成 3/4，负数写 -3）"' +
             (st.answered ? ' disabled value="' + C.esc(st.fillText || '').replace(/"/g, '&quot;') + '"' : '') + '>' +
           '<button class="btn btn-primary" data-ls="fill-check"' + (st.answered ? ' disabled' : '') + '>提交</button></div>' + fb +
@@ -5230,6 +5257,14 @@ window.Lesson = (function () {
     var starsHtml = '';
     for (var i = 0; i < 3; i++) {
       starsHtml += '<span class="star ' + (i < st.stars ? 'lit' : '') + '" style="animation-delay:' + (0.25 + i * 0.3) + 's">★</span>';
+    }
+    var lvStat = '';
+    if (st.quizRes && st.quizRes.length) {
+      var tot = [0, 0, 0], okc = [0, 0, 0];
+      st.quizRes.forEach(function (r) { var k = Math.max(0, Math.min(2, (r.lv || 1) - 1)); tot[k]++; if (r.ok) okc[k]++; });
+      lvStat = '<div class="lv-stat">' + [0, 1, 2].map(function (k) {
+        return '<span class="lvstat lv' + (k + 1) + '">' + lvName(k + 1) + ' <b>' + okc[k] + '/' + tot[k] + '</b></span>';
+      }).join('') + '</div>';
     }
     var subjHtml = '';
     if (cur.subjective && cur.subjective.length) {
@@ -5256,7 +5291,7 @@ window.Lesson = (function () {
           '<div class="result-stats">' +
             '<div class="rs">答对<b>' + ok + ' / ' + total + '</b></div>' +
             '<div class="rs">获得星星<b>' + st.stars + ' ⭐</b></div>' +
-          '</div>' +
+          '</div>' + lvStat +
           '<div class="result-actions"><button class="btn btn-primary" data-ls="to-think">继续：思考与迁移 →</button></div>' +
         '</div>' +
         subjHtml +
@@ -5353,7 +5388,7 @@ window.Lesson = (function () {
     if (act === 'pre-opt') {
       if (st.preDone) return;
       st.prePick = +t.dataset.i; st.preDone = true;
-      if (st.prePick === cur.pre[st.preIdx].a) C.sfx.correct(); else C.sfx.wrong();
+      if (st.prePick === st.pre[st.preIdx].a) C.sfx.correct(); else C.sfx.wrong();
       render(true); return;
     }
     if (act === 'pre-next') {
@@ -5364,17 +5399,18 @@ window.Lesson = (function () {
     if (act === 'page-prev') { if (st.pageIdx > 0) { st.pageIdx--; C.sfx.click(); render(); } return; }
     if (act === 'page-next') {
       st.pageIdx++; C.sfx.click();
-      if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; }
+      if (st.pageIdx >= cur.pages.length) { st.step = 'quiz'; st.quizIdx = 0; st.quizOk = 0; st.answered = false; st.quizFinished = false; st.quizRes = []; }
       render(); return;
     }
     if (act === 'fill-check') {
       if (st.answered) return;
-      var fq = cur.quiz[st.quizIdx];
+      var fq = st.quiz[st.quizIdx];
       var inp = document.getElementById('fillInput');
       var raw = inp ? inp.value : '';
       var val = normFill(raw);
       var fok = val !== '' && (fq.accept || []).some(function (a) { return normFill(a) === val; });
       st.answered = true; st.fillText = raw; st.pick = fok ? 1 : 0;
+      st.quizRes.push({ lv: fq.lv || 1, ok: fok });
       if (fok) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
       else {
         C.sfx.wrong();
@@ -5387,8 +5423,9 @@ window.Lesson = (function () {
     }
     if (act === 'quiz-opt') {
       if (st.answered) return;
-      var q = cur.quiz[st.quizIdx], i = +t.dataset.i;
+      var q = st.quiz[st.quizIdx], i = +t.dataset.i;
       st.pick = i; st.answered = true;
+      st.quizRes.push({ lv: q.lv || 1, ok: i === q.a });
       if (i === q.a) { st.quizOk++; C.sfx.correct(); C.burst(window.innerWidth / 2, window.innerHeight / 2, 24, 1); }
       else {
         C.sfx.wrong();
@@ -5412,7 +5449,7 @@ window.Lesson = (function () {
     }
     if (act === 'to-summary') { st.step = 'summary'; C.sfx.win(); render(); return; }
     if (act === 'restart') {
-      st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0 };
+      st = { step: 'goal', preIdx: 0, prePick: -1, preDone: false, pageIdx: 0, quizIdx: 0, quizOk: 0, pick: -1, answered: false, quizFinished: false, stars: 0, pre: (cur.pre || []).map(C.qview), quiz: (cur.quiz || []).map(C.qview), quizRes: [] };
       render(); return;
     }
     if (act === 'next') { disposeSim(); if (cb.next) cb.next(); return; }
@@ -5448,6 +5485,18 @@ window.Lesson = (function () {
     { min: 5, name: '见习勇士', em: '⚔️' },
     { min: 0, name: '初出茅庐', em: '🌱' }
   ];
+  /* 给每课练习题打难度标签：1 基础 / 2 提升 / 3 压轴（按题序由易到难 + 关键词升级） */
+  LESSONS.forEach(function (l) {
+    var qs = l.quiz || [], n = qs.length;
+    qs.forEach(function (q, i) {
+      if (q.lv) return;
+      var lv = i < Math.ceil(n * 0.4) ? 1 : (i < n - 1 ? 2 : 3);
+      var s = (q.q || '') + ' ' + (q.explain || '');
+      if (/综合|探究|设计|实验|规律|推导|材料|应用|计算|评价|为什么|原因/.test(s)) lv = Math.max(lv, 2);
+      q.lv = lv;
+    });
+  });
+
   var state = { screen: 'home', subjectId: null };
 
   function getRank(stars) {
@@ -5670,7 +5719,8 @@ window.Lesson = (function () {
   }
 
   function newBoss() {
-    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: bossPool(), over: null, fb: null, hit: 0 };
+    var pool = bossPool().map(function (it) { return { q: C.qview(it.q), lesson: it.lesson }; });
+    return { hp: 600, max: 600, hearts: 3, idx: 0, pool: pool, over: null, fb: null, hit: 0 };
   }
 
   function startBoss() { boss = newBoss(); state.screen = 'boss'; render(); }

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "初一上互动课件 · 二次改造架构",
+    "subtitle": "现有 53 课引擎之上叠加 5 个模块：难度分级、选项洗牌、道具、成长、排行榜",
+    "output": ".archify/architecture-upgrade-plan-20261230-120000/upgrade-plan.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "player", "type": "external", "label": "学生 / 家长", "sublabel": "手机浏览器", "pos": [40, 300], "size": [130, 64], "icon": "person" },
+    { "id": "engine", "type": "frontend", "label": "课件引擎", "sublabel": "lesson.js 七步教学流", "pos": [220, 300], "size": [168, 64], "icon": "frontend" },
+    { "id": "sims", "type": "frontend", "label": "互动仿真", "sublabel": "53 个 canvas / DOM 动画", "pos": [220, 120], "size": [168, 64], "icon": "frontend" },
+    { "id": "bank", "type": "database", "label": "题库", "sublabel": "257 选择 · 42 填空 · 44 主观", "pos": [220, 480], "size": [168, 64], "icon": "database" },
+    { "id": "store", "type": "database", "label": "本地存档", "sublabel": "stars · wrong · XP", "pos": [220, 680], "size": [168, 64], "icon": "database" },
+
+    { "id": "shuffle", "type": "frontend", "label": "选项洗牌", "sublabel": "opts + why 同步打乱", "pos": [520, 120], "size": [168, 64], "icon": "frontend" },
+    { "id": "diff", "type": "backend", "label": "难度分级", "sublabel": "lv1 基础 / lv2 提升 / lv3 压轴", "pos": [520, 300], "size": [168, 64], "icon": "backend" },
+    { "id": "items", "type": "backend", "label": "道具系统", "sublabel": "剑 · 盾 · 跳过 · 求助", "pos": [520, 480], "size": [168, 64], "icon": "backend" },
+    { "id": "growth", "type": "cloud", "label": "成长体系", "sublabel": "经验曲线 · 等级 · 徽章", "pos": [780, 120], "size": [168, 64], "icon": "cloud" },
+    { "id": "rank", "type": "database", "label": "排行榜", "sublabel": "本机榜 + 班级接龙码", "pos": [780, 300], "size": [168, 64], "icon": "database" }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "已上线底座（53 课）", "wraps": ["sims", "engine", "bank", "store"] },
+    { "kind": "region", "label": "本次改造（待确认）", "wraps": ["shuffle", "diff", "items", "growth", "rank"] }
+  ],
+  "connections": [
+    { "id": "c-player-engine", "from": "player", "to": "engine", "label": "打开课件", "variant": "emphasis" },
+    { "id": "c-engine-sims", "from": "engine", "to": "sims", "label": "播放动画" },
+    { "id": "c-engine-bank", "from": "engine", "to": "bank", "label": "按课取题" },
+    { "id": "c-engine-shuffle", "from": "engine", "to": "shuffle", "label": "渲染前洗牌" },
+    { "id": "c-engine-diff", "from": "engine", "to": "diff", "label": "按难度抽题" },
+    { "id": "c-engine-items", "from": "engine", "to": "items", "label": "消耗道具" },
+    { "id": "c-engine-growth", "from": "engine", "to": "growth", "label": "结算发经验" },
+    { "id": "c-growth-rank", "from": "growth", "to": "rank", "label": "上报成绩" },
+    { "id": "c-store-rank", "from": "store", "to": "rank", "label": "本机成绩", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "问题根因（已核对代码）",
+      "items": [
+        "题库里几乎所有选择题 a:0，所以答案永远在 A 位",
+        "题目没有难度标签，全是基础题，缺少压轴与综合",
+        "只有选择/填空/主观，没有道具、成长与排行榜"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "改造后怎么运转",
+      "items": [
+        "取题 → 选项洗牌 → 按 lv 分层出题 → 答题中用道具",
+        "答对得经验 → 写回本地存档 → 刷新等级/徽章/排行榜",
+        "全部在当前单文件里完成，离线也能用"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "需要你拍板的 3 件事",
+      "items": [
+        "难度分三档，还是每科加一套期末模拟卷？",
+        "排行榜用「本机榜 + 接龙码」，还是接云端（需注册免费服务）？",
+        "改造顺序：先洗牌+难度，再道具+成长，最后排行榜？"
+      ]
+    }
+  ]
+}

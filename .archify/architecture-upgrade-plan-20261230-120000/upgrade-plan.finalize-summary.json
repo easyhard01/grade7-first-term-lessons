@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\candidate.json",
+    "sha256": "733856d41741ce15a64a61b16665c253b2244599d771a82aa6619cb6f382e5a2",
+    "bytes": 4254
+  },
+  "artifact": {
+    "path": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\upgrade-plan.html",
+    "sha256": "2d661071f3cf046dd21c23f34932db6611a32423d65e94a359b7c3b6959d088d",
+    "bytes": 828975
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\upgrade-plan.finalize.json",
+    "summaryReceipt": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\upgrade-plan.finalize-summary.json",
+    "browserCheckReceipt": "E:\\EnglishTalk\\Trae\\.archify\\architecture-upgrade-plan-20261230-120000\\upgrade-plan.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7623,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

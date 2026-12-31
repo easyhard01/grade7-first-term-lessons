@@ -686,7 +686,7 @@
       '</div>';
   }
 
-  /* ---------- 期末模拟卷（每科 100 分：选择/填空自动判分 + 解答题对照评分要点自评） ---------- */
+  /* ---------- 期末模拟卷（每科 100 分：20 道四选一选择题，系统自动判分） ---------- */
   var EXAMS = window.EXAMS || [];
   EXAMS.forEach(function (e) { if (!e.term) e.term = 'g7a'; });
   var examSt = null;
@@ -694,16 +694,6 @@
   function examOf(sub) {
     for (var i = 0; i < EXAMS.length; i++) if (EXAMS[i].subject === sub && (EXAMS[i].term || 'g7a') === state.term) return EXAMS[i];
     return null;
-  }
-  function examNorm(s) {
-    return String(s == null ? '' : s)
-      .replace(/[\s　]+/g, '')
-      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 65248); })
-      .replace(/[－—–]/g, '-')
-      .replace(/[（]/g, '(').replace(/[）]/g, ')')
-      .replace(/，/g, ',')
-      .toLowerCase()
-      .replace(/度$|℃$|°$/g, '');
   }
   function examFlat(ex) {
     var list = [];
@@ -738,14 +728,14 @@
       var best = r.best || 0;
       return '<button class="exam-card" data-ex="' + sub + '" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
         '<div class="ec-top"><span class="ec-icon">' + m.icon + '</span><div class="ec-tx"><h3>' + ex.name + '</h3>' +
-        '<div class="ec-sub">满分 100 · 建议 ' + ex.minutes + ' 分钟 · 8 选择+4 填空+4 解答</div></div></div>' +
+        '<div class="ec-sub">满分 100 · 建议 ' + ex.minutes + ' 分钟 · 20 道选择题</div></div></div>' +
         '<div class="ec-foot"><span class="ec-best">' + (best ? '最好成绩 <b>' + best + ' 分</b>' : '还没考过') + '</span><span class="go">开始模拟 →</span></div>' +
       '</button>';
     }).join('');
     app.innerHTML =
       '<div class="growth-wrap">' +
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📝 期末模拟卷</h2></div>' +
-        '<div class="g-card"><h3>💡 怎么用</h3><div class="rk-note">每科一套按天津期末题型改编的 <b>100 分模拟卷</b>：8 道选择（每题 3 分）+ 4 道填空（每题 3 分）+ 4 道解答/主观（每题 16 分）。选择和填空自动判分、错题自动进错题本；解答题先自己写，再对照评分要点自评“满分 / 一半 / 0 分”。</div></div>' +
+        '<div class="g-card"><h3>💡 怎么用</h3><div class="rk-note">每科一套按天津期末考点改编的 <b>100 分模拟卷</b>：全部是四选一选择题，共 20 题、每题 5 分。选完立刻由系统自动判对错，答错的题自动进错题本，不需要自己打分。</div></div>' +
         (cards ? '<div class="exam-grid">' + cards + '</div>' : '<div class="g-card"><div class="rk-note">📚 ' + curTerm().name + ' 的模拟卷正在制作中，先练已上线的学期吧。</div></div>') +
       '</div>';
   }
@@ -753,7 +743,7 @@
   function startExam(sub) {
     var ex = examOf(sub);
     if (!ex) return;
-    examSt = { ex: ex, list: examFlat(ex), idx: 0, score: 0, picks: {}, got: {}, graded: {}, revealed: {}, finished: false, res: null };
+    examSt = { ex: ex, list: examFlat(ex), idx: 0, score: 0, picks: {}, got: {}, graded: {}, finished: false, res: null };
     state.screen = 'exam';
     render();
   }
@@ -771,38 +761,6 @@
       examWrongAdd(it, examSt.idx, q.opts[i]);
     }
     render();
-  }
-
-  function examCheck() {
-    if (!examSt || examSt.graded[examSt.idx]) return;
-    var it = examSt.list[examSt.idx], q = it.q;
-    var inp = document.getElementById('exFillInput');
-    var raw = inp ? inp.value : '';
-    var val = examNorm(raw);
-    var ok = val !== '' && (q.accept || []).some(function (a) { return examNorm(a) === val; });
-    examSt.picks[examSt.idx] = raw;
-    examSt.graded[examSt.idx] = true;
-    if (ok) { examSt.got[examSt.idx] = it.score; examSt.score += it.score; C.sfx.correct(); }
-    else { examSt.got[examSt.idx] = 0; C.sfx.wrong(); examWrongAdd(it, examSt.idx, raw || '（空）'); }
-    render();
-  }
-
-  function examReveal() {
-    if (!examSt) return;
-    var ta = document.getElementById('exSubjInput');
-    if (ta) examSt.picks[examSt.idx] = ta.value;
-    examSt.revealed[examSt.idx] = true;
-    render();
-  }
-
-  function examSelf(v) {
-    if (!examSt || examSt.graded[examSt.idx]) return;
-    var it = examSt.list[examSt.idx];
-    var pts = v === 'full' ? it.score : v === 'half' ? Math.round(it.score / 2) : 0;
-    examSt.graded[examSt.idx] = true;
-    examSt.got[examSt.idx] = pts;
-    examSt.score += pts;
-    C.sfx.click(); render();
   }
 
   function examNext() {
@@ -845,7 +803,7 @@
             '<div class="exam-total">' + total + '<small> / 100 分</small></div>' +
             '<div class="result-stats">' + subs + '</div>' +
             (examSt.res && examSt.res.isBest ? '<div class="reward-line">🎉 新纪录！这是你的最好成绩</div>' : '') +
-            '<div class="rk-note" style="text-align:center">答错的选择/填空题已自动收进错题本；解答题按你对照评分要点的自评计分。</div>' +
+            '<div class="rk-note" style="text-align:center">全卷由系统自动判分，答错的题已经自动收进错题本。</div>' +
             '<div class="result-actions">' +
               '<button class="btn btn-primary" data-act="ex-retry">🔁 再考一次</button>' +
               '<button class="btn" data-act="ex-back">返回模拟卷列表</button>' +
@@ -857,62 +815,24 @@
     }
     var totalQ = examSt.list.length;
     var it = examSt.list[examSt.idx], q = it.q, graded = !!examSt.graded[examSt.idx];
-    var typeTip = it.type === 'choice' ? '选择' : it.type === 'fill' ? '填空' : '解答';
-    var body = '';
-    if (it.type === 'choice') {
-      var opts = q.opts.map(function (o, i) {
-        var cls = 'q-option';
-        if (graded) {
-          cls += ' dis';
-          if (i === q.a) cls += ' correct';
-          if (i === examSt.picks[examSt.idx] && i !== q.a) cls += ' wrong';
-        }
-        return '<button class="' + cls + '" data-act="ex-opt" data-i="' + i + '">' +
-          '<span class="key">' + 'ABCD'.charAt(i) + '</span><span>' + C.esc(o) + '</span></button>';
-      }).join('');
-      var fb = '';
+    var opts = q.opts.map(function (o, i) {
+      var cls = 'q-option';
       if (graded) {
-        var ok = examSt.picks[examSt.idx] === q.a;
-        fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
-          '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
-          '<div class="fb-exp">' + C.esc((q.why && q.why[examSt.picks[examSt.idx]]) || '') +
-            '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-          '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div></div>';
+        cls += ' dis';
+        if (i === q.a) cls += ' correct';
+        if (i === examSt.picks[examSt.idx] && i !== q.a) cls += ' wrong';
       }
-      body = '<div class="q-options">' + opts + '</div>' + fb;
-    } else if (it.type === 'fill') {
-      var fb2 = '';
-      if (graded) {
-        var picked = examSt.picks[examSt.idx] || '';
-        var pkv = examNorm(picked);
-        var okf = pkv !== '' && (q.accept || []).some(function (a) { return examNorm(a) === pkv; });
-        fb2 = '<div class="q-feedback show ' + (okf ? 'ok' : 'bad') + '">' +
-          '<div class="fb-title">' + (okf ? '🎉 答对了！+' + it.score + ' 分' : '💡 正确答案与解析') + '</div>' +
-          '<div class="fb-exp">你的答案：<b>' + C.esc(picked || '（空）') + '</b><br>正确答案：<b>' + C.esc(q.accept[0]) + '</b>' +
-            '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
-          '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div></div>';
-      }
-      body = '<div class="fill-row"><input class="fill-input" id="exFillInput" autocomplete="off" placeholder="填答案（分数写成 3/4，负数写 -3）"' +
-        (graded ? ' disabled value="' + C.esc(examSt.picks[examSt.idx] || '').replace(/"/g, '&quot;') + '"' : '') + '>' +
-        '<button class="btn btn-primary" data-act="ex-check"' + (graded ? ' disabled' : '') + '>提交</button></div>' + fb2;
-    } else {
-      var revealed = !!examSt.revealed[examSt.idx];
-      var savedTxt = examSt.picks[examSt.idx] || '';
-      var fbS = '';
-      if (graded) {
-        fbS = '<div class="q-feedback show ok"><div class="fb-title">✍️ 本题你给自己打了 ' + (examSt.got[examSt.idx] || 0) + ' 分（满分 ' + it.score + ' 分）</div></div>' +
-          '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div>';
-      } else if (revealed) {
-        fbS = '<div class="subj-ans" style="margin-top:10px">' +
-          '<div class="subj-points"><b>评分要点：</b><ul>' + q.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div>' +
-          '<div class="subj-answer"><b>参考答案：</b>' + q.answer + '</div>' +
-          '<div class="next-row"><button class="btn btn-sm btn-primary" data-act="ex-self" data-v="full">满分 ' + it.score + ' 分</button>' +
-          '<button class="btn btn-sm" data-act="ex-self" data-v="half">一半 ' + Math.round(it.score / 2) + ' 分</button>' +
-          '<button class="btn btn-sm" data-act="ex-self" data-v="zero">0 分</button></div>' +
-          '</div>';
-      }
-      body = '<textarea class="subj-input" id="exSubjInput"' + (revealed || graded ? ' disabled' : '') + ' placeholder="先自己写出解答过程，再点下方按钮对照评分要点">' + C.esc(savedTxt) + '</textarea>' +
-        (revealed || graded ? '' : '<div class="next-row"><button class="btn btn-primary" data-act="ex-reveal">写完了，看评分要点与参考答案</button></div>') + fbS;
+      return '<button class="' + cls + '" data-act="ex-opt" data-i="' + i + '">' +
+        '<span class="key">' + 'ABCD'.charAt(i) + '</span><span>' + C.esc(o) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (graded) {
+      var ok = examSt.picks[examSt.idx] === q.a;
+      fb = '<div class="q-feedback show ' + (ok ? 'ok' : 'bad') + '">' +
+        '<div class="fb-title">' + (ok ? '🎉 答对了！+' + it.score + ' 分' : '💡 错因诊断') + '</div>' +
+        '<div class="fb-exp">' + C.esc((q.why && q.why[examSt.picks[examSt.idx]]) || '') +
+          '<br><span class="fb-ex">' + C.esc(q.explain || '') + '</span></div>' +
+        '<div class="next-row"><button class="btn btn-primary" data-act="ex-next">' + (examSt.idx >= totalQ - 1 ? '交卷看成绩 →' : '下一题 →') + '</button></div></div>';
     }
     app.innerHTML =
       '<div class="ls-wrap" style="--sc:' + m.color + '">' +
@@ -920,16 +840,10 @@
         '<div class="exam-prog"><i style="width:' + Math.round((examSt.idx + (graded ? 1 : 0)) / totalQ * 100) + '%"></i></div>' +
         '<div class="q-card">' +
           '<div class="quiz-head"><span class="combo">' + it.sec.name.split('（')[0] + '</span><span class="score">' + it.score + ' 分</span></div>' +
-          '<div class="q-text"><span class="qno">' + typeTip + '</span>' + q.q.replace(/\n/g, '<br>') + '</div>' +
-          body +
+          '<div class="q-text"><span class="qno">选择</span>' + q.q.replace(/\n/g, '<br>') + '</div>' +
+          '<div class="q-options">' + opts + '</div>' + fb +
         '</div>' +
       '</div>';
-    if (it.type === 'fill' && !graded) {
-      var inp = document.getElementById('exFillInput');
-      if (inp) inp.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); var b = app.querySelector('[data-act="ex-check"]'); if (b) b.click(); }
-      });
-    }
   }
 
   /* ---------- 成长中心：等级 · 道具背包 · 每日任务 · 徽章墙 · 统计 ---------- */
@@ -2083,9 +1997,6 @@
     else if (act === 'rank') { cloudTried = false; state.screen = 'rank'; render(); }
     else if (act === 'exam') { examSt = null; state.screen = 'exam'; render(); }
     else if (act === 'ex-opt') { examOpt(+t.dataset.i); }
-    else if (act === 'ex-check') { examCheck(); }
-    else if (act === 'ex-reveal') { examReveal(); }
-    else if (act === 'ex-self') { examSelf(t.dataset.v); }
     else if (act === 'ex-next') { examNext(); }
     else if (act === 'ex-retry') { startExam(examSt ? examSt.ex.subject : 'math'); }
     else if (act === 'ex-back') { examSt = null; state.screen = 'exam'; render(); }

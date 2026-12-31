@@ -29,6 +29,7 @@ const files = [
   'js/lessons-bio.js',
   'js/lessons-future.js',
   'js/exams.js',
+  'js/companion.js',
   'js/lesson.js',
   'js/app.js'
 ];

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var C = window.Core;
+  var CP = window.Companion;
   var app = document.getElementById('app');
   var LESSONS = window.LESSONS || [];
   /* 学期标记：现有 53 节课都属于初一上；以后新增初一下/初二/初三课件时，在数据里加 term:'g7b' 等即可自动归类 */
@@ -74,10 +75,11 @@
     var term = curTerm();
     var sg = C.Store.signIn();
     if (!sg.already) C.toast('📅 每日签到 +⚔️ 剑 ×1（连续 ' + sg.streak + ' 天）');
+    if (term.live) CP.checkUnlocks();
     var cos = C.Store.getCos();
     var nm = myName();
     var meChip = '<button class="me-chip" data-act="' + (nm ? 'rank' : 'gate') + '">' +
-      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' ✏️') : '👋 点这里起名字') + '</button>';
+      (nm ? ('👤 ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' ✏️') : '👋 点这里起名字') + '</button>';
     var termTabs = TERMS.map(function (tm) {
       var act = tm.id === state.term;
       var cnt = termLessons(tm.id).length;
@@ -138,6 +140,13 @@
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
+      '<button class="cmp-home" data-act="shop">' +
+        '<span class="cmp-thumb">' + CP.svg(cos) + '</span>' +
+        '<span class="cmp-home-tx"><b>我的学习搭子 · 小星</b>' +
+          '<span>已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + '</span>' +
+          '<i>' + (cos.title ? C.esc(cos.title) : '答题、清错题、考满分就能换新装扮') + '</i></span>' +
+        '<span class="cmp-go">去装扮 →</span>' +
+      '</button>' +
       '<div class="subject-grid">' + cards + '</div>' +
       '<div class="toolbar home-toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
@@ -170,11 +179,11 @@
       { act: 'mock', em: '📝', t: '混合限时整卷', s: '20 题 15 分钟 · 可满分重刷' },
       { act: 'train', em: '🎯', t: '薄弱专项特训', s: '当前最弱：' + wkName + ' · 针对练' },
       { act: 'goal', em: '🎯', t: '今日目标', s: '定个小目标领星币' },
-      { act: 'shop', em: '🛍️', t: '盲盒商店', s: '星币 ' + (s.coins || 0) + ' · 抽头像称号' },
+      { act: 'shop', em: '🧑‍🎤', t: '成长伙伴装扮屋', s: '星币 ' + (s.coins || 0) + ' · 学习解锁新装扮' },
       { act: 'pk', em: '🧩', t: '小组 PK', s: '红蓝黄三队比总分' },
       { act: 'video', em: '🎬', t: '短视频素材', s: '15 秒动画 · 可下载分享' },
       { act: 'parent', em: '👨‍👩‍👧', t: '家长查看', s: '进度 / 错题 / 排名' },
-      { act: 'wall', em: '🏅', t: '成就皮肤墙', s: '徽章 + 装扮展示' }
+      { act: 'wall', em: '🏅', t: '成就装扮墙', s: '徽章 + 伙伴装扮展示' }
     ];
     return '<div class="fun-head">🎮 趣味玩法</div><div class="fun-grid">' + fun.map(function (f) {
       return '<button class="fun-card" data-act="' + f.act + '"><span class="fun-em">' + f.em + '</span><div><b>' + f.t + '</b><span>' + f.s + '</span></div></button>';
@@ -312,7 +321,8 @@
       x.fillStyle = m.color;
       x.fillText(m.icon + ' ' + m.name + '  ' + subjectStars(sub) + '⭐', 200 + (k % 2) * 320, 458 + Math.floor(k / 2) * 46);
     });
-    function finish(qrImg) {
+    var cos = C.Store.getCos();
+    function finish(qrImg, cmpImg) {
       rrBox(x, 40, 640, 640, 282, 22); x.fillStyle = 'rgba(255,255,255,.08)'; x.fill();
       x.strokeStyle = 'rgba(255,215,110,.45)'; x.lineWidth = 2; x.stroke();
       rrBox(x, 64, 708, 150, 150, 14); x.fillStyle = '#ffffff'; x.fill();
@@ -322,13 +332,21 @@
         x.fillText('扫码', 139, 774); x.fillText('免费练', 139, 808);
       }
       x.textAlign = 'left';
-      x.fillStyle = '#ffd76e'; x.font = '900 30px "Microsoft YaHei",sans-serif';
-      x.fillText('扫码免费练 · 不用注册', 240, 744);
-      x.fillStyle = '#ffffff'; x.font = '700 22px "Microsoft YaHei",sans-serif';
-      x.fillText('每课 1 个动画 · 1 秒记住考点', 240, 792);
-      x.fillStyle = '#c7c3f0'; x.font = '600 19px "Microsoft YaHei",sans-serif';
-      x.fillText('easyhard01.github.io/', 240, 842);
-      x.fillText('grade7-first-term-lessons/', 240, 870);
+      x.fillStyle = '#ffd76e'; x.font = '900 28px "Microsoft YaHei",sans-serif';
+      x.fillText('扫码免费练', 240, 700);
+      x.fillStyle = '#ffffff'; x.font = '700 19px "Microsoft YaHei",sans-serif';
+      x.fillText('不用注册 · 打开就能学', 240, 742);
+      x.fillText('每课1个动画 · 1秒记住考点', 240, 774);
+      x.fillStyle = '#c7c3f0'; x.font = '600 16px "Microsoft YaHei",sans-serif';
+      x.fillText('easyhard01.github.io/', 240, 820);
+      x.fillText('grade7-first-term-lessons/', 240, 848);
+      if (cmpImg) x.drawImage(cmpImg, 512, 656, 164, 224);
+      else {
+        x.textAlign = 'center'; x.font = '800 60px "Microsoft YaHei",sans-serif'; x.fillStyle = '#ffd76e';
+        x.fillText('🧑‍🚀', 594, 800);
+      }
+      x.textAlign = 'center'; x.fillStyle = '#ffd76e'; x.font = '700 15px "Microsoft YaHei",sans-serif';
+      x.fillText('我的学习搭子', 594, 906);
       var box = document.createElement('div');
       box.className = 'poster-mask';
       box.appendChild(cv);
@@ -339,10 +357,16 @@
       box.addEventListener('click', function () { if (box.parentNode) box.parentNode.removeChild(box); });
       document.body.appendChild(box);
     }
+    var qrImg = null, cmpImg = null, got = 0;
+    function tryFinish() { got++; if (got >= 2) finish(qrImg, cmpImg); }
     var qr = new Image();
-    qr.onload = function () { finish(qr); };
-    qr.onerror = function () { finish(null); };
+    qr.onload = function () { qrImg = qr; tryFinish(); };
+    qr.onerror = function () { tryFinish(); };
     qr.src = QR_IMG;
+    var cmp = new Image();
+    cmp.onload = function () { cmpImg = cmp; tryFinish(); };
+    cmp.onerror = function () { tryFinish(); };
+    cmp.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CP.svg(cos));
   }
 
   function render() {
@@ -850,7 +874,9 @@
 
   /* ---------- 成长中心：等级 · 道具背包 · 每日任务 · 徽章墙 · 统计 ---------- */
   function renderGrowth() {
+    CP.checkUnlocks();
     var st = C.Store.get();
+    var cos = C.Store.getCos();
     var li = C.lvInfo(st.score || 0);
     var items = st.items || {};
     var badges = st.badges || [];
@@ -888,6 +914,13 @@
     app.innerHTML =
       '<div class="growth-wrap">' +
         '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>📊 成长中心</h2><span class="score">Lv.' + li.lv + '</span></div>' +
+        '<div class="g-card cmp-growth">' +
+          '<div class="cmp-stage cmp-stage-sm">' + CP.svg(cos) + '</div>' +
+          '<div class="cmp-growth-tx"><h3>🧑‍🎤 我的学习搭子 · 小星</h3>' +
+            '<div class="rk-note">已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币<br>装扮全部靠学习解锁或星币明码兑换，没有充值、没有抽奖。</div>' +
+            '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
+          '</div>' +
+        '</div>' +
         '<div class="g-card g-lv">' +
           '<div class="g-lv-top"><span class="g-lv-num">Lv.' + li.lv + '</span><span class="g-lv-title">' + C.lvTitle(li.lv) + '</span></div>' +
           '<div class="g-bar"><i style="width:' + li.pct + '%"></i></div>' +
@@ -1088,53 +1121,53 @@
     return arr;
   }
 
-  /* ---------- 3. 盲盒商店 / 装扮（头像 + 称号） ---------- */
-  var AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐙', '🦄', '🐲', '🦁', '🐨', '🐷', '🐵', '🐰', '🤖', '👽'];
+  /* ---------- 3. 成长伙伴装扮屋（学习解锁 + 星币明码兑换，无盲盒无充值） ---------- */
   var TITLES = ['星际探险家', '错题终结者', '连胜小火苗', '期末冲刺王', '学霸预备役', '云榜挑战者', '满分预言家', '卷王本王'];
-  var BOX_COST = 20;
-  function drawBox() {
-    if (!C.Store.spendCoins(BOX_COST)) { C.toast('星币不够（需要 ' + BOX_COST + ' 星币），答题去赚吧'); return; }
-    var cos = C.Store.getCos();
-    var pool = [];
-    AVATARS.forEach(function (a) { if (cos.owned.indexOf(a) < 0) pool.push({ k: 'av', v: a }); });
-    TITLES.forEach(function (t) { if (cos.owned.indexOf('t:' + t) < 0) pool.push({ k: 'title', v: t }); });
-    if (!pool.length) { C.Store.addCoins(5); C.toast('🎉 装扮已经集齐，返还 5 星币'); render(); return; }
-    var pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick.k === 'av') { cos.owned.push(pick.v); cos.av = pick.v; }
-    else { cos.owned.push('t:' + pick.v); cos.title = pick.v; }
-    C.Store.setCos({ av: cos.av, title: cos.title, owned: cos.owned });
-    C.toast('🎁 抽到' + (pick.k === 'av' ? '头像 ' + pick.v : '称号「' + pick.v + '」') + '，已自动换装！');
-    C.sfx.win(); try { C.confettiRain(50); } catch (e) {}
-    render();
-  }
-  function equipCos(k, v) {
-    var cos = C.Store.getCos();
-    if (k === 'av') {
-      if (cos.owned.indexOf(v) < 0) return;
-      C.Store.setCos({ av: v });
-    } else if (k === 'title') {
-      if (cos.owned.indexOf('t:' + v) < 0) return;
-      C.Store.setCos({ title: v });
-    }
-    C.sfx.click(); C.toast('已换装'); render();
-  }
+  var TITLE_COST = 40;
   function renderShop() {
-    var st = C.Store.get(), cos = C.Store.getCos();
-    var avHtml = AVATARS.map(function (a) {
-      var own = cos.owned.indexOf(a) >= 0;
-      return '<button class="cos-item' + (own ? '' : ' lock') + (cos.av === a ? ' eq' : '') + '"' + (own ? ' data-act="equip" data-k="av" data-v="' + a + '"' : ' disabled') + '>' + a + '</button>';
+    CP.checkUnlocks();
+    var st = C.Store.get(), cos = C.Store.getCos(), coins = st.coins || 0;
+    var sections = CP.SLOTS.map(function (slot) {
+      var items = CP.ITEMS.filter(function (it) { return it.slot === slot.k; });
+      var cards = items.map(function (it) {
+        var own = CP.isOwned(it.id, cos), eq = cos.equip[slot.k] === it.id;
+        var sub = '', btn = '';
+        if (own) {
+          sub = '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : (it.base ? '点一下换回' : '已解锁')) + '</div>';
+          if (!eq) btn = '<button class="btn btn-sm btn-primary" data-act="cmpEquip" data-id="' + it.id + '">' + (it.base ? '换回' : '穿上') + '</button>';
+        } else if (it.cost) {
+          sub = '<div class="cmp-tag price">🪙 ' + it.cost + ' 星币 · 明码兑换</div>';
+          btn = '<button class="btn btn-sm ' + (coins >= it.cost ? 'btn-gold' : '') + '" data-act="cmpBuy" data-id="' + it.id + '">' + (coins >= it.cost ? '兑换并穿上' : '星币不足') + '</button>';
+        } else {
+          sub = '<div class="cmp-tag lock">🔒 ' + it.needText + '</div>';
+        }
+        var subHtml = it.base ? '<div class="cmp-tag">' + (eq ? '✅ 已穿戴' : '默认拥有') + '</div>' : sub;
+        return '<div class="cmp-item' + (eq ? ' eq' : '') + (own ? ' owned' : ' locked') + '">' +
+          '<div class="cmp-ico">' + it.em + '</div>' +
+          '<div class="cmp-name">' + it.name + '</div>' +
+          subHtml + btn +
+          '</div>';
+      }).join('');
+      return '<div class="g-card"><h3>' + slot.em + ' ' + slot.name + '（已解锁 ' + CP.ownedCount(slot.k) + ' / ' + CP.totalOwnable(slot.k) + '）</h3><div class="cmp-grid">' + cards + '</div></div>';
     }).join('');
-    var tHtml = TITLES.map(function (t) {
-      var own = cos.owned.indexOf('t:' + t) >= 0;
-      return '<button class="cos-title' + (own ? '' : ' lock') + (cos.title === t ? ' eq' : '') + '"' + (own ? ' data-act="equip" data-k="title" data-v="' + t + '"' : ' disabled') + '>' + (own ? t : '🔒 ' + t) + '</button>';
+    var titleHtml = TITLES.map(function (t) {
+      var own = (cos.owned || []).indexOf('t:' + t) >= 0, eq = cos.title === t;
+      return '<button class="cos-title' + (own ? '' : ' lock') + (eq ? ' eq' : '') + '" data-act="cmpTitle" data-v="' + t + '">' +
+        t + (own ? (eq ? ' ✅' : '') : ' · 🪙' + TITLE_COST) + '</button>';
     }).join('');
     app.innerHTML = '<div class="growth-wrap">' +
-      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🛍️ 盲盒商店</h2><span class="score">🪙 ' + (st.coins || 0) + '</span></div>' +
-      '<div class="g-card fun-center"><div class="fun-big">🎁</div><div class="rk-note">每次开盲盒 ' + BOX_COST + ' 星币，随机抽头像或称号，抽到自动换上；集齐后返还 5 星币。</div>' +
-      '<div class="rk-note">星币怎么赚：每日一题 +3、错题复活赛 +2/题、限时抢答 +1/题、今日目标 +8。</div>' +
-      '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-gold" data-act="drawBox">🎁 开盲盒（-' + BOX_COST + ' 星币）</button></div></div>' +
-      '<div class="g-card"><h3>😀 头像（点已拥有的即可换装）</h3><div class="cos-grid">' + avHtml + '</div></div>' +
-      '<div class="g-card"><h3>🏷️ 称号</h3><div class="cos-titles">' + tHtml + '</div></div>' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🧑‍🎤 成长伙伴装扮屋</h2><span class="score">🪙 ' + coins + '</span></div>' +
+      '<div class="g-card cmp-hero">' +
+        '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
+        '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
+          '<div class="rk-note">这是你的学习搭子「小星」。答题、清错题、模拟卷考满分，它就会解锁新衣服、新披风、新伙伴。</div>' +
+          '<div class="cmp-rule">✅ 靠学习免费解锁　✅ 星币明码兑换<br>🚫 不能充值　🚫 没有随机抽奖　🚫 不影响做题</div>' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="poster">📤 带伙伴上成绩海报</button></div>' +
+        '</div>' +
+      '</div>' +
+      sections +
+      '<div class="g-card"><h3>🏷️ 称号（' + TITLE_COST + ' 星币明码兑换，点一下切换）</h3><div class="cos-titles">' + titleHtml + '</div></div>' +
+      '<div class="g-card"><h3>🛡️ 家长放心说明</h3><div class="rk-note">① 装扮只能通过学习成就解锁，或用做题赚的星币明码兑换；<br>② 没有充值入口、没有盲盒抽奖、没有广告和陌生人聊天；<br>③ 装扮入口只在装扮屋，做题过程中不会弹出来打扰。<br>星币怎么赚：每日一题 +3、错题重做 +2/题、限时抢答 +1/题、今日目标 +8、首次学完一课 +5。</div></div>' +
     '</div>';
   }
 
@@ -1759,6 +1792,7 @@
       '<div class="g-stats"><div><b>' + (st.score || 0) + '</b><span>累计 XP</span></div><div><b>Lv.' + li.lv + '</b><span>等级</span></div><div><b>' + termStars() + '</b><span>本学期星星</span></div><div><b>+' + gain + '</b><span>本周新增</span></div><div><b>' + rankTxt + '</b><span>班级排名</span></div><div><b>' + (stats.answered || 0) + '</b><span>累计答题</span></div></div></div>' +
       '<div class="g-card"><h3>📚 各科进度</h3>' + subRows + '</div>' +
       '<div class="g-card"><h3>📕 最近错题（共 ' + (st.wrong || []).length + ' 道）</h3>' + (wrongs || '<div class="rk-empty">没有错题，太棒了！</div>') + '</div>' +
+      '<div class="g-card"><h3>🛡️ 家长放心说明</h3><div class="rk-note">学习伙伴的装扮全部靠学习成就解锁（答题、清错题、模拟卷满分等）或用做题赚的星币明码兑换；没有充值、没有随机抽奖、没有广告和陌生人聊天，装扮入口只在装扮屋，不会在做题时弹出打断。</div></div>' +
     '</div>';
     if (cloudReady() && !cloudLoaded && !cloudTried) {
       cloudTried = true;
@@ -1766,30 +1800,35 @@
     }
   }
 
-  /* ---------- 8. 成就与皮肤墙 ---------- */
+  /* ---------- 8. 成就与装扮墙 ---------- */
   function renderWall() {
+    CP.checkUnlocks();
     var st = C.Store.get(), cos = C.Store.getCos(), badges = st.badges || [];
     var bh = C.BADGES.map(function (b) {
       var has = badges.indexOf(b.id) >= 0;
       return '<div class="g-badge' + (has ? ' has' : '') + '"><span class="g-badge-em">' + b.em + '</span><b>' + b.name + '</b><span>' + b.desc + '</span></div>';
     }).join('');
-    var own = cos.owned || [];
-    var avs = AVATARS.map(function (a) {
-      var has = own.indexOf(a) >= 0;
-      return '<div class="cos-item' + (has ? '' : ' lock') + (cos.av === a ? ' eq' : '') + '">' + a + '</div>';
+    var slotRows = CP.SLOTS.map(function (slot) {
+      var cur = CP.MAP[cos.equip[slot.k]];
+      return '<div class="rk-row"><span class="rk-name">' + slot.em + ' ' + slot.name + '</span><span class="rk-stars">已解锁 ' + CP.ownedCount(slot.k) + ' / ' + CP.totalOwnable(slot.k) + '</span><span class="rk-score">' + (cur ? cur.em + ' ' + cur.name : '—') + '</span></div>';
     }).join('');
     var ts = TITLES.map(function (t) {
-      var has = own.indexOf('t:' + t) >= 0;
-      return '<div class="cos-title' + (has ? '' : ' lock') + (cos.title === t ? ' eq' : '') + '">' + (has ? t : '🔒 未解锁') + '</div>';
+      var own = (cos.owned || []).indexOf('t:' + t) >= 0, eq = cos.title === t;
+      return '<button class="cos-title' + (own ? '' : ' lock') + (eq ? ' eq' : '') + '" data-act="cmpTitle" data-v="' + t + '">' +
+        t + (own ? (eq ? ' ✅' : '') : ' · 🪙' + TITLE_COST) + '</button>';
     }).join('');
     app.innerHTML = '<div class="growth-wrap">' +
-      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🏅 成就与皮肤墙</h2></div>' +
-      '<div class="g-card fun-center"><div class="fun-big">' + cos.av + '</div><b>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</b>' +
-      '<div class="rk-note" style="margin-top:6px">当前装扮 · 星币 ' + (st.coins || 0) + ' 个</div>' +
-      '<div class="rk-btns" style="justify-content:center"><button class="btn btn-sm btn-gold" data-act="shop">🛍️ 去盲盒商店</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div></div>' +
+      '<div class="topbar"><button class="back" data-act="home">← 返回首页</button><h2>🏅 成就与装扮墙</h2></div>' +
+      '<div class="g-card cmp-hero">' +
+        '<div class="cmp-stage">' + CP.svg(cos) + '</div>' +
+        '<div class="cmp-hero-tx"><h3>' + C.esc(myName() || '未起名') + (cos.title ? ' · ' + C.esc(cos.title) : '') + '</h3>' +
+          '<div class="rk-note">我的学习搭子「小星」 · 已解锁 ' + CP.ownedCount() + ' / ' + CP.totalOwnable() + ' 件装扮 · 🪙 ' + (st.coins || 0) + ' 星币</div>' +
+          '<div class="rk-btns"><button class="btn btn-sm btn-gold" data-act="shop">🎨 去装扮屋</button><button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="g-card"><h3>🧑‍🎤 当前装扮（' + CP.ownedCount() + ' / ' + CP.totalOwnable() + '）</h3>' + slotRows + '</div>' +
       '<div class="g-card"><h3>🏅 徽章墙（' + badges.length + ' / ' + C.BADGES.length + '）</h3><div class="g-badges">' + bh + '</div></div>' +
-      '<div class="g-card"><h3>😀 头像收藏</h3><div class="cos-grid">' + avs + '</div></div>' +
-      '<div class="g-card"><h3>🏷️ 称号收藏</h3><div class="cos-titles">' + ts + '</div></div>' +
+      '<div class="g-card"><h3>🏷️ 称号（' + TITLE_COST + ' 星币明码兑换）</h3><div class="cos-titles">' + ts + '</div></div>' +
     '</div>';
   }
 
@@ -2025,8 +2064,20 @@
     else if (act === 'rushOpt') { rushAnswer(+t.dataset.i); }
     else if (act === 'rushNext') { rushNext(); }
     else if (act === 'shop') { state.screen = 'shop'; C.sfx.click(); render(); }
-    else if (act === 'drawBox') { drawBox(); }
-    else if (act === 'equip') { equipCos(t.dataset.k, t.dataset.v); }
+    else if (act === 'cmpEquip') { if (CP.equip(t.dataset.id)) { C.sfx.click(); C.toast('已换装'); render(); } }
+    else if (act === 'cmpBuy') {
+      var br = CP.buy(t.dataset.id);
+      C.toast(br.msg);
+      if (br.ok) { C.sfx.win(); try { C.confettiRain(40); } catch (e) {} render(); }
+    }
+    else if (act === 'cmpTitle') {
+      var tv = t.dataset.v, tc = C.Store.getCos(), town = (tc.owned || []).indexOf('t:' + tv) >= 0;
+      if (town) { var wasT = tc.title === tv; C.Store.setCos({ title: wasT ? '' : tv }); C.sfx.click(); C.toast(wasT ? '已取下称号' : ('已戴上称号：' + tv)); render(); }
+      else if (C.Store.spendCoins(TITLE_COST)) {
+        tc.owned.push('t:' + tv); C.Store.setCos({ owned: tc.owned, title: tv });
+        C.sfx.win(); try { C.confettiRain(40); } catch (e) {} C.toast('已兑换称号：' + tv); render();
+      } else C.toast('星币不够（需要 ' + TITLE_COST + ' 星币），做题去赚吧');
+    }
     else if (act === 'pk') { state.screen = 'pk'; C.sfx.click(); render(); }
     else if (act === 'refreshPk') { cloudTried = true; C.toast('正在刷新分组…'); refreshCloud(function () { render(); }); }
     else if (act === 'review') { startReview(); }

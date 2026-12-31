@@ -752,20 +752,38 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .fun-em{font-size:24px;line-height:1;flex:none}
 .fun-card b{display:block;font-size:13px;margin-bottom:2px}
 .fun-card span{display:block;font-size:11px;color:var(--muted);line-height:1.35}
-/* 星球路线 */
+/* 星球路线（统一左对齐直排，不左右交错） */
 .map-head{display:flex;align-items:center;gap:12px;max-width:720px;margin:0 auto 14px;padding:0 6px}
 .map-planet{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,var(--sc),rgba(0,0,0,.35));box-shadow:0 0 22px var(--sc)}
 .map-head b{display:block;font-size:16px}
 .map-head span{font-size:12px;color:var(--muted)}
-.map-path{position:relative;max-width:720px;margin:0 auto;padding:6px 0 10px}
-.map-path::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,rgba(124,108,255,.55),transparent);transform:translateX(-50%)}
-.map-row{position:relative;display:flex;align-items:center;margin-bottom:14px}
-.map-row.l{flex-direction:row}
-.map-row.r{flex-direction:row-reverse}
-.map-row .map-dot{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;background:#2a2550;border:2px solid rgba(124,108,255,.6);z-index:1}
-.map-row .map-dot.done{background:linear-gradient(135deg,#7c6cff,#3ddc97);border-color:#3ddc97}
-.map-row .map-card{flex:1;margin:0 12px;text-align:left;font-family:inherit;cursor:pointer;color:#fff;background:rgba(20,20,40,.72);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:12px;transition:all .2s}
-.map-row .map-card:hover{border-color:var(--sc);transform:translateY(-2px)}
+.map-list{max-width:720px;margin:0 auto;gap:12px}
+.lesson-card{animation:none}
+.lesson-card:hover{transform:none;border-color:var(--sc);box-shadow:0 8px 22px rgba(0,0,0,.32)}
+.map-card2 .mc-no{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;background:rgba(124,108,255,.16);border:2px solid rgba(124,108,255,.55)}
+.map-card2 .mc-no.done{background:linear-gradient(135deg,#7c6cff,#3ddc97);border-color:#3ddc97}
+/* 首页紧凑布局：一进来先看到科目 */
+.hero-compact{padding:8px 0 6px}
+.hero-compact .hero-top{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.hero-compact .hero-tag{margin:0}
+.hero-compact .me-chip{margin:0}
+.hero-compact h1{font-size:clamp(22px,4vw,34px);letter-spacing:1px;margin:2px 0}
+.hero-compact .sub{font-size:13px;margin-top:4px}
+.hero-line{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.hero-line b{color:#ffd76e;font-size:14px}
+.hero-line i{opacity:.4;font-style:normal}
+.term-tabs{padding-bottom:6px}
+.term-tab{padding:8px 10px;min-width:80px}
+.home-toolbar{margin:18px 0 8px}
+.home-tools{margin:0 0 4px}
+.home-tools .btn{opacity:.82;font-size:12px;padding:6px 10px}
+.fun-head{margin-top:20px}
+.subject-grid{align-items:stretch}
+.subject-card{animation:none;display:flex;flex-direction:column;min-height:156px;padding:16px}
+.subject-card:last-child:nth-child(odd){grid-column:1/-1}
+.subject-card .stars-row{margin-top:auto;padding-top:12px}
+.subject-card:hover{transform:none;border-color:var(--sc);box-shadow:0 10px 26px rgba(0,0,0,.36),0 0 0 1px var(--sc) inset}
+@media(max-width:640px){.subject-card{min-height:136px;padding:13px 12px}.hero-compact h1{font-size:23px}}
 /* 通用玩法卡片 */
 .fun-hero{display:flex;align-items:center;gap:14px}
 .fun-flame{font-size:40px;line-height:1;animation:pulse 1.4s infinite}
@@ -6320,12 +6338,7 @@ window.Lesson = (function () {
   function maxStars() { return termLessons().length * 3; }
   function termStars() { return termLessons().reduce(function (a, l) { return a + (C.Store.get().stars[l.id] || 0); }, 0); }
   function heroChars(str) {
-    var out = '';
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charAt(i);
-      out += '<span style="animation-delay:' + (i * 0.05) + 's">' + ch + '</span>';
-    }
-    return out;
+    return str;
   }
 
   /* ---------- 首页 ---------- */
@@ -6337,7 +6350,7 @@ window.Lesson = (function () {
     var cos = C.Store.getCos();
     var nm = myName();
     var meChip = '<button class="me-chip" data-act="' + (nm ? 'rank' : 'gate') + '">' +
-      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' · 改名/排行') : '👋 点这里起名字') + '</button>';
+      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' ✏️') : '👋 点这里起名字') + '</button>';
     var termTabs = TERMS.map(function (tm) {
       var act = tm.id === state.term;
       var cnt = termLessons(tm.id).length;
@@ -6347,19 +6360,13 @@ window.Lesson = (function () {
       '</button>';
     }).join('');
     var heroHtml =
-      '<div class="hero">' +
-        '<div class="hero-tag">🔥 初中三年 · 六学期 · ' + term.name + '</div>' +
-        meChip +
+      '<div class="hero hero-compact">' +
+        '<div class="hero-top"><span class="hero-tag">🔥 初中三年 · ' + term.name + '</span>' + meChip + '</div>' +
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
         '<p class="sub">' + (term.live ? '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>' : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
-        '<div class="hero-stats">' +
-          '<div class="hs"><b>' + LESSONS.length + '</b><span>已上线互动课</span></div>' +
-          '<div class="hs"><b>' + TERMS.length + '</b><span>规划学期</span></div>' +
-          '<div class="hs"><b>7</b><span>大科目</span></div>' +
-          '<div class="hs"><b>3</b><span>年长期更新</span></div>' +
-        '</div>' +
+        '<div class="hero-line"><span><b>' + LESSONS.length + '</b> 节已上线</span><i>·</i><span><b>' + TERMS.length + '</b> 学期规划</span><i>·</i><span><b>7</b> 大科目</span><i>·</i><span><b>3</b> 年长期更新</span></div>' +
       '</div>' +
-      '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期版面已预留、陆续更新</span></div>' +
+      '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期陆续更新</span></div>' +
       '<div class="term-tabs">' + termTabs + '</div>';
     if (!term.live) {
       var locks = ORDER.map(function (sub, i) {
@@ -6404,19 +6411,21 @@ window.Lesson = (function () {
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
-      '<div class="toolbar">' +
+      '<div class="subject-grid">' + cards + '</div>' +
+      '<div class="toolbar home-toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
         '<button class="btn btn-sm btn-gold" data-act="exam">📝 期末模拟卷</button>' +
+        '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="growth">📊 成长与道具</button>' +
         '<button class="btn btn-sm" data-act="rank">🏆 排行榜</button>' +
-        '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button>' +
+      '</div>' +
+      '<div class="toolbar home-tools">' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
         '<button class="btn btn-sm" data-act="sound">' + (st.sound ? '🔊 音效开' : '🔇 音效关') + '</button>' +
         '<button class="btn btn-sm" data-act="reset">🔄 重置进度</button>' +
       '</div>' +
-      funHtml() +
-      '<div class="subject-grid">' + cards + '</div>';
+      funHtml();
     maybeAutoSync();
   }
   function funHtml() {
@@ -6438,7 +6447,7 @@ window.Lesson = (function () {
     }).join('') + '</div>';
   }
 
-  /* ---------- 学科课程列表（闯关地图：每课一颗星球） ---------- */
+  /* ---------- 学科课程列表（星球路线：统一左对齐、不左右交错） ---------- */
   function renderList() {
     var sub = state.subjectId;
     var m = window.SUBJECT_META[sub];
@@ -6449,19 +6458,16 @@ window.Lesson = (function () {
       var stars = st.stars[l.id] || 0;
       var starHtml = '';
       for (var k = 0; k < 3; k++) starHtml += '<span class="' + (k < stars ? '' : 'off') + '">★</span>';
-      return '<div class="map-row ' + (i % 2 ? 'r' : 'l') + '">' +
-        '<div class="map-dot' + (stars >= 1 ? ' done' : '') + '">' + (stars >= 1 ? '✔' : (i + 1)) + '</div>' +
-        '<button class="lesson-card map-card" data-lesson="' + l.id + '" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
-          '<div class="ln-num">' + (i + 1) + '</div>' +
-          '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
-          '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 3 ? '三星通关' : stars >= 1 ? '已学完' : '未挑战') + '</span></div>' +
-        '</button>' +
-      '</div>';
+      return '<button class="lesson-card map-card2" data-lesson="' + l.id + '" style="--sc:' + m.color + '">' +
+        '<div class="mc-no' + (stars >= 1 ? ' done' : '') + '">' + (i + 1) + '</div>' +
+        '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
+        '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 3 ? '三星通关' : stars >= 1 ? '已学完' : '未挑战') + '</span></div>' +
+      '</button>';
     }).join('');
     app.innerHTML =
       '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2><span class="dot"></span>' + curTerm().name + ' · ' + m.name + ' · ' + ls.length + ' 节互动课</h2></div>' +
-      '<div class="map-head"><span class="map-planet" style="--sc:' + m.color + '">' + m.icon + '</span><div><b>🗺️ ' + m.name + '星球路线</b><span>已通关 ' + doneN + ' / ' + ls.length + ' 颗星球 · 点星球开始闯关</span></div></div>' +
-      '<div class="map-path" style="--sc:' + m.color + '">' + items + '</div>' +
+      '<div class="map-head"><span class="map-planet" style="--sc:' + m.color + '">' + m.icon + '</span><div><b>🗺️ ' + m.name + '星球路线</b><span>已通关 ' + doneN + ' / ' + ls.length + ' 节 · 按顺序一关一关往下闯</span></div></div>' +
+      '<div class="lesson-list map-list" style="--sc:' + m.color + '">' + items + '</div>' +
       '<div class="toolbar" style="margin-top:22px"><button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button></div>';
   }
 

@@ -65,12 +65,7 @@
   function maxStars() { return termLessons().length * 3; }
   function termStars() { return termLessons().reduce(function (a, l) { return a + (C.Store.get().stars[l.id] || 0); }, 0); }
   function heroChars(str) {
-    var out = '';
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charAt(i);
-      out += '<span style="animation-delay:' + (i * 0.05) + 's">' + ch + '</span>';
-    }
-    return out;
+    return str;
   }
 
   /* ---------- 首页 ---------- */
@@ -82,7 +77,7 @@
     var cos = C.Store.getCos();
     var nm = myName();
     var meChip = '<button class="me-chip" data-act="' + (nm ? 'rank' : 'gate') + '">' +
-      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' · 改名/排行') : '👋 点这里起名字') + '</button>';
+      (nm ? (cos.av + ' ' + C.esc(nm) + (cos.title ? ' · ' + C.esc(cos.title) : '') + ' ✏️') : '👋 点这里起名字') + '</button>';
     var termTabs = TERMS.map(function (tm) {
       var act = tm.id === state.term;
       var cnt = termLessons(tm.id).length;
@@ -92,19 +87,13 @@
       '</button>';
     }).join('');
     var heroHtml =
-      '<div class="hero">' +
-        '<div class="hero-tag">🔥 初中三年 · 六学期 · ' + term.name + '</div>' +
-        meChip +
+      '<div class="hero hero-compact">' +
+        '<div class="hero-top"><span class="hero-tag">🔥 初中三年 · ' + term.name + '</span>' + meChip + '</div>' +
         '<h1>' + heroChars('看一遍就记住') + '</h1>' +
         '<p class="sub">' + (term.live ? '53 节互动仿真课件 · 每课 1 个专属动画 · <b>1 秒记住一个考点</b>' : '这一学期的课件正在备课，位置已预留，先把已上线的学期学透～') + '</p>' +
-        '<div class="hero-stats">' +
-          '<div class="hs"><b>' + LESSONS.length + '</b><span>已上线互动课</span></div>' +
-          '<div class="hs"><b>' + TERMS.length + '</b><span>规划学期</span></div>' +
-          '<div class="hs"><b>7</b><span>大科目</span></div>' +
-          '<div class="hs"><b>3</b><span>年长期更新</span></div>' +
-        '</div>' +
+        '<div class="hero-line"><span><b>' + LESSONS.length + '</b> 节已上线</span><i>·</i><span><b>' + TERMS.length + '</b> 学期规划</span><i>·</i><span><b>7</b> 大科目</span><i>·</i><span><b>3</b> 年长期更新</span></div>' +
       '</div>' +
-      '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期版面已预留、陆续更新</span></div>' +
+      '<div class="term-head"><h3>📚 我的学期</h3><span>初一上已上线，其余学期陆续更新</span></div>' +
       '<div class="term-tabs">' + termTabs + '</div>';
     if (!term.live) {
       var locks = ORDER.map(function (sub, i) {
@@ -149,19 +138,21 @@
         '<div class="stat">⭐ <b>' + total + '</b> / ' + max + '</div>' +
       '</div>' +
       '<div class="xp-row"><span class="xp-lv">Lv.' + li.lv + ' ' + C.lvTitle(li.lv) + '</span><div class="xp-bar"><i style="width:' + li.pct + '%"></i></div><span class="xp-num">' + li.cur + ' / ' + li.need + ' XP</span></div>' +
-      '<div class="toolbar">' +
+      '<div class="subject-grid">' + cards + '</div>' +
+      '<div class="toolbar home-toolbar">' +
         (allDone ? '<button class="btn btn-gold btn-sm" data-act="cert">🏆 领取通关证书</button>' : '') +
         '<button class="btn btn-sm btn-gold" data-act="exam">📝 期末模拟卷</button>' +
+        '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="growth">📊 成长与道具</button>' +
         '<button class="btn btn-sm" data-act="rank">🏆 排行榜</button>' +
-        '<button class="btn btn-sm" data-act="boss">👹 期末大魔王</button>' +
         '<button class="btn btn-sm" data-act="poster">📤 分享成绩卡</button>' +
+      '</div>' +
+      '<div class="toolbar home-tools">' +
         '<button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button>' +
         '<button class="btn btn-sm" data-act="sound">' + (st.sound ? '🔊 音效开' : '🔇 音效关') + '</button>' +
         '<button class="btn btn-sm" data-act="reset">🔄 重置进度</button>' +
       '</div>' +
-      funHtml() +
-      '<div class="subject-grid">' + cards + '</div>';
+      funHtml();
     maybeAutoSync();
   }
   function funHtml() {
@@ -183,7 +174,7 @@
     }).join('') + '</div>';
   }
 
-  /* ---------- 学科课程列表（闯关地图：每课一颗星球） ---------- */
+  /* ---------- 学科课程列表（星球路线：统一左对齐、不左右交错） ---------- */
   function renderList() {
     var sub = state.subjectId;
     var m = window.SUBJECT_META[sub];
@@ -194,19 +185,16 @@
       var stars = st.stars[l.id] || 0;
       var starHtml = '';
       for (var k = 0; k < 3; k++) starHtml += '<span class="' + (k < stars ? '' : 'off') + '">★</span>';
-      return '<div class="map-row ' + (i % 2 ? 'r' : 'l') + '">' +
-        '<div class="map-dot' + (stars >= 1 ? ' done' : '') + '">' + (stars >= 1 ? '✔' : (i + 1)) + '</div>' +
-        '<button class="lesson-card map-card" data-lesson="' + l.id + '" style="--sc:' + m.color + ';animation-delay:' + (i * 0.05) + 's">' +
-          '<div class="ln-num">' + (i + 1) + '</div>' +
-          '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
-          '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 3 ? '三星通关' : stars >= 1 ? '已学完' : '未挑战') + '</span></div>' +
-        '</button>' +
-      '</div>';
+      return '<button class="lesson-card map-card2" data-lesson="' + l.id + '" style="--sc:' + m.color + '">' +
+        '<div class="mc-no' + (stars >= 1 ? ' done' : '') + '">' + (i + 1) + '</div>' +
+        '<div class="ln-body"><h4>' + l.name + '</h4><p>' + l.goal[0] + '</p></div>' +
+        '<div class="ln-right"><span class="ln-stars">' + starHtml + '</span><span class="ln-state">' + (stars >= 3 ? '三星通关' : stars >= 1 ? '已学完' : '未挑战') + '</span></div>' +
+      '</button>';
     }).join('');
     app.innerHTML =
       '<div class="topbar"><button class="back" data-act="home">← 返回</button><h2><span class="dot"></span>' + curTerm().name + ' · ' + m.name + ' · ' + ls.length + ' 节互动课</h2></div>' +
-      '<div class="map-head"><span class="map-planet" style="--sc:' + m.color + '">' + m.icon + '</span><div><b>🗺️ ' + m.name + '星球路线</b><span>已通关 ' + doneN + ' / ' + ls.length + ' 颗星球 · 点星球开始闯关</span></div></div>' +
-      '<div class="map-path" style="--sc:' + m.color + '">' + items + '</div>' +
+      '<div class="map-head"><span class="map-planet" style="--sc:' + m.color + '">' + m.icon + '</span><div><b>🗺️ ' + m.name + '星球路线</b><span>已通关 ' + doneN + ' / ' + ls.length + ' 节 · 按顺序一关一关往下闯</span></div></div>' +
+      '<div class="lesson-list map-list" style="--sc:' + m.color + '">' + items + '</div>' +
       '<div class="toolbar" style="margin-top:22px"><button class="btn btn-sm" data-act="wrong">📕 错题本（' + st.wrong.length + '）</button></div>';
   }
 
